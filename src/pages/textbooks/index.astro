@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import EditorialCharts from '../../components/EditorialCharts.astro';
 import PresentationDeck, { type PresSlide } from '../../components/PresentationDeck.astro';
 import { SITE } from '../../data/site';
 import tb from '../../data/textbooks-6.json';
@@ -22,30 +23,17 @@ const slides: PresSlide[] = [
     ],
   },
   {
-    layout: 'columns',
-    section: '一、三年能力进阶阶梯',
+    layout: 'chart',
+    section: '一、六册能力阶梯与修订图谱',
     title: '由“通用阅读法”到“文体分编”再到“思辨与审美”',
-    subtitle: '修订版清晰划定初中三年的语文能力梯度，彻底理顺了旧版九上、九下教学节奏冲突。',
-    columns: [
-      {
-        tag: '第一阶段 · 七年级',
-        title: '衔接筑基期',
-        body: '不分文体、文白混编，夯实通用语文阅读基本功与记叙抒情写作。',
-        bullets: ['专攻朗读、默读、精读、略读、浏览、批注六法', '整本书《钢铁是怎样炼成的》移入七下', '新增《阅读综合实践》打通读写'],
-      },
-      {
-        tag: '第二阶段 · 八年级（分水岭）',
-        title: '文体爬坡期',
-        body: '转入分文体 + 文白分编，能力跨度最大，决定中考阅读底盘。',
-        bullets: ['新闻、传记、事理/事物说明文、演讲集中训练', '双经典文言单元（《孟子》三章在八上）', '《红岩》正式增入八上必读书目'],
-      },
-      {
-        tag: '第三阶段 · 九年级（收官）',
-        title: '思辨审美与攻坚',
-        body: '九上、九下关键单元互换，大幅减轻初三下学期总复习背诵压力。',
-        bullets: ['史传文言整体前移九上，《出师表》《邹忌》提前学完', '明清白话小说后移九下，九上配齐双议论单元', '新增《学会深入思考》《我们的数字时代》与《唐诗三百首》'],
-      },
+    highlightValue: '七上 → 九下',
+    highlightLabel: '2024 秋至 2027 春全套闭环，九上变动幅度最大',
+    bullets: [
+      '七年级筑基：不分文体、文白混编，打牢六大通用阅读基本功。',
+      '八年级分水岭：转入分文体 + 文白分编，配齐新闻、传记与说明文。',
+      '九年级攻坚：史传文言前移九上，明清小说后移九下，彻底理顺初三复习节奏。',
     ],
+    chartKind: 'textbooks',
   },
   {
     layout: 'metrics',
@@ -54,7 +42,7 @@ const slides: PresSlide[] = [
     metrics: [
       { value: '7 项', label: '系统级重构', sub: '含阅读综合实践、活动探究升级、九年级单元互换等' },
       { value: '12 部', label: '整本书精简', sub: '由 36 部（12必+24选）收束为每册“1导读+1自主”共 12 部' },
-      { value: '五去五增', label: '写作专题重组', sub: '删弱化文体，新增《学会深入思考》《学会写小传》等' },
+      { value: '五去五增', label: '写作专题重组', sub: '删弱化文体，新增《学会深入思考》《考虑目的和对象》等' },
       { value: '2027 届', label: '首届完整迎考', sub: '从七上到九下全程使用新版教材的首届山西中考生' },
     ],
     takeaway: '核心判断：新教材全面向“真实情境任务、逻辑思辨、跨媒介素养”靠拢，与山西省中考语文近年命题改革同频共振。',
@@ -71,12 +59,7 @@ const slides: PresSlide[] = [
     section: '四、七上至九下逐册变动与山西中考对应',
     title: '六册新版教材修订要点与山西卷直接落点',
     headers: ['册次', '启用时间', '结构与重点变动', '山西中考对应题型'],
-    rows: tb.volumes.map((v) => [
-      v.code,
-      v.launch,
-      v.changes,
-      v.shanxiLink,
-    ]),
+    rows: tb.volumes.map((v) => [v.code, v.launch, v.changes, v.shanxiLink]),
   },
   {
     layout: 'proofing',
@@ -122,7 +105,7 @@ const slides: PresSlide[] = [
 ---
 <BaseLayout
   title="新版部编初中语文六册教材展厅"
-  description="2024—2026 新课标修订版部编人教版初中语文七上至九下六册深度调研、交互展板、七大升级与古诗文校勘字速查。"
+  description="2024—2026 新课标修订版部编人教版初中语文七上至九下六册深度调研、交互图谱与展板、七大升级与古诗文校勘字自测。"
 >
   <!-- 展厅扉页 -->
   <section class="band">
@@ -132,7 +115,7 @@ const slides: PresSlide[] = [
           <p class="kicker">展厅二 · 2024—2026 修订教材</p>
           <h1 class="page-title">新版部编初中语文六册</h1>
           <p class="lead">
-            2017 年启用以来首次系统修订，2027 届为首届全套新版迎考毕业生。
+            2017 年统编教材启用以来首次系统性修订，2027 届为首届全套新版迎考毕业生。支持六册图谱联动、逐册对照与古诗文校勘字遮罩自测。
           </p>
 
           <div class="hero-links">
@@ -148,7 +131,7 @@ const slides: PresSlide[] = [
         <aside class="hero-aside" aria-label="教材展厅导览">
           <p class="hero-aside-title">章节直达</p>
           <ul class="hero-aside-list">
-            <li><a href="#explorer">01 · 七上至九下六册对照</a><span>按册切换</span></li>
+            <li><a href="#explorer">01 · 六册交互图谱与对照</a><span>点击图柱联动</span></li>
             <li><a href="#proofing">02 · 2027 古诗文校勘自测</a><span>支持遮罩背诵</span></li>
             <li><a href="#upgrades">03 · 七项系统升级总览</a><span>结构变化</span></li>
             <li><a href="#tb-docs">04 · 全文报告与速查表</a><span>2 份长文</span></li>
@@ -156,105 +139,109 @@ const slides: PresSlide[] = [
         </aside>
       </div>
 
-      <!-- 三年能力进阶阶梯（去三色方框，改典籍序数） -->
-      <div class="ladder-grid" style="margin-block-start:2.5rem;">
-        <div class="ladder-col">
-          <span class="ladder-num">一 · 七年级</span>
+      <!-- 三年能力进阶阶梯 -->
+      <div class="ladder-grid" style="margin-block-start:2.4rem;">
+        <article class="ladder-card">
+          <span class="badge badge--jade">第一阶段 · 七年级</span>
           <h3>衔接筑基期</h3>
-          <p>不分文体、文白混编。主攻朗读、默读、精读、略读、浏览、批注六法与记叙抒情。</p>
-        </div>
-        <div class="ladder-col">
-          <span class="ladder-num">二 · 八年级</span>
+          <p>不分文体、文白混编。主攻朗读、默读、精读、略读、浏览、批注六法与记叙抒情写作底座。</p>
+        </article>
+        <article class="ladder-card">
+          <span class="badge badge--indigo">第二阶段 · 八年级</span>
           <h3>文体爬坡期</h3>
-          <p>转入分文体 + 文白分编。主攻新闻、传记、说明文、演讲与双经典文言单元。</p>
-        </div>
-        <div class="ladder-col">
-          <span class="ladder-num ladder-num--accent">三 · 九年级</span>
+          <p>转入分文体 + 文白分编。主攻新闻、传记、说明文、演讲与双经典文言单元，直通中考阅读底盘。</p>
+        </article>
+        <article class="ladder-card ladder-card--accent">
+          <span class="badge badge--accent">第三阶段 · 九年级</span>
           <h3>思辨与攻坚期</h3>
-          <p>史传文言前移九上、明清小说后移九下；配齐双议论单元与《学会深入思考》。</p>
-        </div>
+          <p>史传文言前移九上、明清小说后移九下；配齐双议论单元与《学会深入思考》《我们的数字时代》。</p>
+        </article>
       </div>
     </div>
   </section>
 
-  <!-- 六册交互式展示展板 -->
+  <!-- 六册交互图谱 + 逐册对照展板 -->
   <section class="band band--subtle" id="explorer">
     <div class="container">
       <div class="section-head">
         <div>
-          <p class="kicker">六册对照</p>
-          <h2 class="section-title">七上至九下六册修订交互展板</h2>
+          <p class="kicker">六册交互图谱与对照</p>
+          <h2 class="section-title">七上至九下六册修订全景与逐册详解</h2>
         </div>
-        <span style="font-size:0.84rem; color:var(--ink-tertiary);">点击册次即时切换变动亮点与山西中考落点</span>
+        <span style="font-size:0.82rem; color:var(--ink-tertiary);">点击图中任意册次柱或下方页签即时联动切换</span>
       </div>
 
-      <div class="vol-tabs" role="tablist" aria-label="初中语文六册切换">
+      <EditorialCharts kind="textbooks" />
+
+      <div class="vol-shell">
+        <div class="vol-tabs" role="tablist" aria-label="初中语文六册切换">
+          {tb.volumes.map((v, idx) => (
+            <button
+              type="button"
+              class="vol-tab"
+              role="tab"
+              id={`vol-tab-${v.id}`}
+              aria-controls={`vol-panel-${v.id}`}
+              aria-selected={idx === 4 ? 'true' : 'false'}
+            >
+              <strong>{v.code}</strong>
+              <span>{v.launch}</span>
+            </button>
+          ))}
+        </div>
+
         {tb.volumes.map((v, idx) => (
-          <button
-            type="button"
-            class="vol-tab"
-            role="tab"
-            id={`vol-tab-${v.id}`}
-            aria-controls={`vol-panel-${v.id}`}
-            aria-selected={idx === 4 ? 'true' : 'false'}
+          <div
+            class="vol-panel"
+            role="tabpanel"
+            id={`vol-panel-${v.id}`}
+            aria-labelledby={`vol-tab-${v.id}`}
+            hidden={idx !== 4}
           >
-            <strong>{v.code}</strong>
-            <span>{v.launch}</span>
-          </button>
+            <div class="vol-panel-top">
+              <div>
+                <div style="display:flex; flex-wrap:wrap; gap:0.45rem; margin-block-end:0.5rem;">
+                  <span class="badge badge--accent">{v.stage}</span>
+                  <span class="badge badge--indigo">{v.structure}</span>
+                  <span class="badge">{v.launch}</span>
+                </div>
+                <h3>{v.name}</h3>
+              </div>
+            </div>
+
+            <p class="vol-pos">{v.positioning}</p>
+
+            <div class="vol-detail-grid">
+              <div class="vol-block">
+                <h4>核心选文与结构变动</h4>
+                <p>{v.changes}</p>
+                <h4>活动 · 探究单元</h4>
+                <p>{v.activity}</p>
+              </div>
+
+              <div class="vol-block">
+                <h4>整本书阅读「1 + 1」</h4>
+                <p><strong>重点导读：</strong>{v.books.guided}<br /><strong>自主迁移：</strong>{v.books.independent}</p>
+                <h4>本册写作专题</h4>
+                <ul class="writing-list">
+                  {v.writing.map((w) => (
+                    <li class:list={[w.includes('新增') || w.includes('升级') ? 'is-new' : '']}>{w}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div class="vol-shanxi">
+              <span class="badge badge--accent">与山西中考的对应</span>
+              <p>{v.shanxiLink}</p>
+            </div>
+          </div>
         ))}
       </div>
-
-      {tb.volumes.map((v, idx) => (
-        <div
-          class="vol-panel"
-          role="tabpanel"
-          id={`vol-panel-${v.id}`}
-          aria-labelledby={`vol-tab-${v.id}`}
-          hidden={idx !== 4}
-        >
-          <div class="vol-panel-top">
-            <div>
-              <div style="display:flex; flex-wrap:wrap; gap:0.45rem; margin-block-end:0.45rem;">
-                <span class="badge badge--accent">{v.stage}</span>
-                <span class="badge badge--slate">{v.structure}</span>
-                <span class="badge">{v.launch}</span>
-              </div>
-              <h3>{v.name}</h3>
-            </div>
-          </div>
-
-          <p class="vol-pos">{v.positioning}</p>
-
-          <div class="vol-detail-grid">
-            <div class="vol-block">
-              <h4>核心选文与结构变动</h4>
-              <p>{v.changes}</p>
-              <h4>活动 · 探究单元</h4>
-              <p>{v.activity}</p>
-            </div>
-
-            <div class="vol-block">
-              <h4>整本书阅读「1 + 1」</h4>
-              <p><strong>重点导读：</strong>{v.books.guided}<br /><strong>自主迁移：</strong>{v.books.independent}</p>
-              <h4>本册写作专题</h4>
-              <ul class="writing-list">
-                {v.writing.map((w) => (
-                  <li class:list={[w.includes('新增') || w.includes('升级') ? 'is-new' : '']}>{w}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          <div class="vol-shanxi">
-            <span class="badge badge--accent">与山西中考的对应</span>
-            <p>{v.shanxiLink}</p>
-          </div>
-        </div>
-      ))}
     </div>
   </section>
 
-  <!-- 新版古诗文校勘字红印速览（附遮罩自测） -->
+  <!-- 新版古诗文校勘字红印速览（附遮罩自测与核对进度） -->
   <section class="band" id="proofing">
     <div class="container">
       <div class="section-head">
@@ -262,9 +249,12 @@ const slides: PresSlide[] = [
           <p class="kicker">古诗文校勘</p>
           <h2 class="section-title">新版古诗文权威校勘字（2027 首考必改）</h2>
         </div>
-        <button type="button" class="btn" id="proofing-quiz-toggle" aria-pressed="false">
-          遮罩自测
-        </button>
+        <div class="proof-tools">
+          <span class="proof-progress tabular" id="proofing-progress" hidden>已核对 0 / {tb.proofingChars.length} 处</span>
+          <button type="button" class="btn btn--sm" id="proofing-quiz-toggle" aria-pressed="false">
+            进入遮罩自测
+          </button>
+        </div>
       </div>
 
       <div class="proof-grid" id="proofing-grid">
@@ -295,7 +285,7 @@ const slides: PresSlide[] = [
         </div>
       </div>
 
-      <div class="upgrade-list">
+      <div class="upgrade-card">
         {tb.upgrades.map((u) => (
           <div class="upgrade-row">
             <span class="upgrade-num tabular">{u.num}</span>
@@ -321,8 +311,8 @@ const slides: PresSlide[] = [
         {docs.map((d) => (
           <a class="doc-row" href={`${SITE.base}/textbooks/${d.id}/`}>
             <div>
-              <div style="display:flex; gap:0.5rem; margin-block-end:0.35rem;">
-                <span class="badge badge--slate">{d.data.scope}</span>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem; margin-block-end:0.4rem;">
+                <span class="badge badge--indigo">{d.data.scope}</span>
                 <span style="font-size:0.8rem; color:var(--ink-tertiary);">{d.data.edition}</span>
               </div>
               <h3>{d.data.title}</h3>
@@ -339,44 +329,51 @@ const slides: PresSlide[] = [
 </BaseLayout>
 
 <style>
-  .hero-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.65rem;
-    margin-block: 1.5rem 2.25rem;
-  }
-
   .ladder-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    border-block: 1.5px solid var(--ink);
+    gap: 1.15rem;
   }
 
-  .ladder-col {
-    padding: 1.35rem 1.25rem;
+  .ladder-card {
+    padding: 1.35rem 1.45rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
   }
 
-  .ladder-col + .ladder-col {
-    border-inline-start: 1px solid var(--rule);
+  .ladder-card--accent {
+    border-block-start: 2.5px solid var(--accent);
   }
 
-  .ladder-col h3 {
-    margin: 0.6rem 0 0.45rem;
+  .ladder-card h3 {
+    margin: 0.7rem 0 0.45rem;
     font-family: var(--font-serif);
-    font-size: 1.15rem;
+    font-size: 1.16rem;
   }
 
-  .ladder-col p {
+  .ladder-card p {
     margin: 0;
     font-size: 0.88rem;
     color: var(--ink-secondary);
-    line-height: 1.65;
+    line-height: 1.66;
+  }
+
+  .vol-shell {
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    margin-block-start: 1.5rem;
   }
 
   .vol-tabs {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    border-block-end: 1px solid var(--rule-strong);
+    border-block-end: 1px solid var(--rule);
+    background: var(--bg);
   }
 
   .vol-tab {
@@ -384,7 +381,7 @@ const slides: PresSlide[] = [
     flex-direction: column;
     align-items: flex-start;
     gap: 0.12rem;
-    padding: 0.8rem 0.9rem;
+    padding: 0.85rem 0.95rem;
     border: 0;
     border-block-end: 2.5px solid transparent;
     margin-block-end: -1px;
@@ -392,12 +389,12 @@ const slides: PresSlide[] = [
     color: var(--ink-tertiary);
     cursor: pointer;
     text-align: start;
-    transition: color 0.18s, background-color 0.18s, border-color 0.18s;
+    transition: color 0.16s, background-color 0.16s, border-color 0.16s;
   }
 
   .vol-tab:hover {
     color: var(--ink);
-    background: var(--surface);
+    background: var(--surface-hover);
   }
 
   .vol-tab[aria-selected="true"] {
@@ -411,14 +408,9 @@ const slides: PresSlide[] = [
     font-size: 1.05rem;
   }
 
-  .vol-tab span {
-    font-size: 0.72rem;
-  }
+  .vol-tab span { font-size: 0.72rem; }
 
   .vol-panel {
-    background: var(--surface);
-    border: 1px solid var(--rule);
-    border-block-start: 0;
     padding: clamp(1.35rem, 3vw, 2.2rem);
   }
 
@@ -432,7 +424,7 @@ const slides: PresSlide[] = [
 
   .vol-pos {
     margin: 0.65rem 0 1.35rem;
-    font-size: 0.98rem;
+    font-size: 0.96rem;
     color: var(--ink-secondary);
     max-inline-size: 66ch;
   }
@@ -449,18 +441,16 @@ const slides: PresSlide[] = [
     margin: 0 0 0.35rem;
     font-family: var(--font-serif);
     font-size: 0.95rem;
-    color: var(--slate);
+    color: var(--indigo);
   }
 
-  .vol-block h4:not(:first-child) {
-    margin-block-start: 1.1rem;
-  }
+  .vol-block h4:not(:first-child) { margin-block-start: 1.1rem; }
 
   .vol-block p {
     margin: 0;
     font-size: 0.89rem;
     color: var(--ink-secondary);
-    line-height: 1.65;
+    line-height: 1.66;
   }
 
   .writing-list {
@@ -469,11 +459,12 @@ const slides: PresSlide[] = [
     padding: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: 0.42rem;
   }
 
   .writing-list li {
-    padding: 0.2rem 0.55rem;
+    padding: 0.22rem 0.6rem;
+    border-radius: var(--radius-sm);
     border: 1px solid var(--rule);
     background: var(--bg-subtle);
     font-size: 0.82rem;
@@ -492,31 +483,48 @@ const slides: PresSlide[] = [
     align-items: baseline;
     gap: 0.75rem;
     margin-block-start: 1.15rem;
+    padding: 0.85rem 1.05rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
   }
 
   .vol-shanxi p {
     margin: 0;
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     color: var(--ink);
+  }
+
+  .proof-tools {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .proof-progress {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--jade);
   }
 
   .proof-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.25rem;
+    gap: 1.15rem;
   }
 
   .proof-item {
-    padding: 1.15rem 1.25rem;
+    padding: 1.2rem 1.35rem;
+    border-radius: var(--radius-md);
     border: 1px solid var(--rule);
-    border-inline-start: 3px solid var(--accent);
-    background: var(--bg-subtle);
+    border-inline-start: 3.5px solid var(--accent);
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
   }
 
   .proof-title {
     font-family: var(--font-serif);
     font-weight: 700;
-    margin-block-end: 0.35rem;
+    margin-block-end: 0.4rem;
   }
 
   .proof-diff {
@@ -524,7 +532,7 @@ const slides: PresSlide[] = [
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0.5rem;
-    margin-block-end: 0.4rem;
+    margin-block-end: 0.45rem;
     font-size: 0.96rem;
   }
 
@@ -537,6 +545,9 @@ const slides: PresSlide[] = [
     color: var(--accent);
     font-family: var(--font-serif);
     font-size: 1.08rem;
+    padding: 0.08rem 0.38rem;
+    border-radius: 0.25rem;
+    background: var(--accent-soft);
   }
 
   .proof-item p {
@@ -545,18 +556,46 @@ const slides: PresSlide[] = [
     color: var(--ink-secondary);
   }
 
-  .upgrade-list {
-    border-block-start: 1px solid var(--rule-strong);
+  .proof-reveal {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .proof-grid.is-quiz .proof-item:not(.is-revealed) .proof-new {
+    color: transparent;
+    background: var(--bg-muted);
+    user-select: none;
+  }
+
+  .proof-grid.is-quiz .proof-item:not(.is-revealed) .proof-reveal::after {
+    content: "点击核对答案";
+    margin-inline-start: 0.5rem;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .upgrade-card {
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+    padding: 0.4rem 1.45rem;
   }
 
   .upgrade-row {
     display: grid;
-    grid-template-columns: 2.8rem 15.5rem minmax(0, 1fr);
+    grid-template-columns: 2.6rem 15.5rem minmax(0, 1fr);
     gap: 1rem;
     align-items: baseline;
-    padding-block: 0.95rem;
+    padding-block: 1rem;
     border-block-end: 1px solid var(--rule);
   }
+
+  .upgrade-row:last-child { border-block-end: 0; }
 
   .upgrade-num {
     font-family: var(--font-serif);
@@ -576,7 +615,8 @@ const slides: PresSlide[] = [
   }
 
   .doc-list {
-    border-block-start: 1px solid var(--rule-strong);
+    display: grid;
+    gap: 0.85rem;
   }
 
   .doc-row {
@@ -584,49 +624,23 @@ const slides: PresSlide[] = [
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 1.5rem;
     align-items: center;
-    padding-block: 1.35rem;
-    border-block-end: 1px solid var(--rule);
+    padding: 1.35rem 1.5rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
     text-decoration: none;
+    transition: border-color 0.18s, transform 0.18s var(--ease-out), box-shadow 0.18s;
   }
 
+  .doc-row:hover {
+    border-color: var(--accent-border);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+  }
   .doc-row:hover h3 { color: var(--accent); }
-  .doc-row h3 { margin: 0 0 0.35rem; font-family: var(--font-serif); font-size: 1.18rem; }
+  .doc-row h3 { margin: 0 0 0.35rem; font-family: var(--font-serif); font-size: 1.16rem; }
   .doc-row p { margin: 0; font-size: 0.9rem; color: var(--ink-secondary); max-inline-size: 62ch; }
-
-  .ladder-num {
-    display: inline-block;
-    font-family: var(--font-serif);
-    font-size: 0.84rem;
-    font-weight: 700;
-    color: var(--ink-tertiary);
-    letter-spacing: 0.04em;
-  }
-
-  .ladder-num--accent {
-    color: var(--accent);
-  }
-
-  .proof-reveal {
-    border: 0;
-    padding: 0;
-    background: transparent;
-    font: inherit;
-    cursor: pointer;
-  }
-
-  .proof-grid.is-quiz .proof-item:not(.is-revealed) .proof-new {
-    color: transparent;
-    background: var(--bg-muted);
-    border-color: var(--rule-strong);
-    user-select: none;
-  }
-
-  .proof-grid.is-quiz .proof-item:not(.is-revealed) .proof-reveal::after {
-    content: "点击核对";
-    margin-inline-start: 0.45rem;
-    font-size: 0.76rem;
-    color: var(--ink-tertiary);
-  }
 
   @media (max-width: 58rem) {
     .ladder-grid,
@@ -636,7 +650,6 @@ const slides: PresSlide[] = [
     .doc-row {
       grid-template-columns: minmax(0, 1fr);
     }
-    .ladder-col + .ladder-col { border-inline-start: 0; border-block-start: 1px solid var(--rule); }
     .vol-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 </style>
@@ -662,21 +675,32 @@ const slides: PresSlide[] = [
       });
     });
 
-    // 校勘字遮罩自测开关
+    // 校勘字遮罩自测 + 核对进度统计
     const quizBtn = document.getElementById('proofing-quiz-toggle');
     const proofGrid = document.getElementById('proofing-grid');
+    const progEl = document.getElementById('proofing-progress');
     const cards = Array.from(document.querySelectorAll('[data-proof-card]'));
+
+    function syncProgress() {
+      const done = cards.filter((c) => c.classList.contains('is-revealed')).length;
+      if (progEl) progEl.textContent = `已核对 ${done} / ${cards.length} 处`;
+    }
+
     quizBtn?.addEventListener('click', () => {
       const on = !proofGrid?.classList.contains('is-quiz');
       proofGrid?.classList.toggle('is-quiz', on);
       cards.forEach((c) => c.classList.remove('is-revealed'));
       quizBtn.setAttribute('aria-pressed', String(on));
-      quizBtn.textContent = on ? '显示全部校勘字' : '遮罩自测';
+      quizBtn.textContent = on ? '显示全部校勘字' : '进入遮罩自测';
+      if (progEl) progEl.hidden = !on;
+      syncProgress();
     });
+
     cards.forEach((card) => {
       card.querySelector('[data-proof-btn]')?.addEventListener('click', () => {
         if (proofGrid?.classList.contains('is-quiz')) {
           card.classList.toggle('is-revealed');
+          syncProgress();
         }
       });
     });

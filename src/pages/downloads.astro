@@ -26,10 +26,18 @@ const countByCat = (key: string) =>
   key === 'all'
     ? resources.files.length
     : resources.files.filter((f) => f.category === key).length;
+
+function parseSizeBytes(sizeText: string): number {
+  const m = sizeText.trim().match(/^(\d+(?:\.\d+)?)\s*(B|KB|MB|GB)$/i);
+  if (!m) return 0;
+  const n = Number(m[1]);
+  const u = m[2].toUpperCase();
+  return Math.round(n * (u === 'GB' ? 1e9 : u === 'MB' ? 1e6 : u === 'KB' ? 1e3 : 1));
+}
 ---
 <BaseLayout
   title="谷歌云开放资料馆"
-  description="全站 35 份可公开 PDF、DOCX、PPTX、高清图表与 2021–2026 历年原卷的一站式检索、在线预览与直链下载中心。"
+  description="全站 35 份可公开 PDF、DOCX、PPTX、原始图版与 2021–2026 历年原卷的一站式排序检索、在线预览与直链下载中心。"
 >
   <!-- 扉页 -->
   <section class="band">
@@ -39,7 +47,7 @@ const countByCat = (key: string) =>
           <p class="kicker">资料云库 · 谷歌云</p>
           <h1 class="page-title">谷歌云资料馆</h1>
           <p class="lead">
-            35 份公开只读原件（PDF、Word、PPT、图表与六年原卷），支持预览与直链下载。
+            35 份公开只读原件（PDF、Word、PPT、打印图版与六年原卷），支持按板块、格式、文件大小排序与一键复制直链。
           </p>
 
           <div class="hero-links">
@@ -53,7 +61,7 @@ const countByCat = (key: string) =>
         <aside class="hero-aside" aria-label="云库体量概览">
           <p class="hero-aside-title">云端资料结构</p>
           <ul class="hero-aside-list">
-            <li><span>中考考情、图表与汇报 PPT</span><span class="tabular">12 份</span></li>
+            <li><span>中考考情、图版与汇报 PPT</span><span class="tabular">12 份</span></li>
             <li><span>2027 原创示范卷（PDF/Word/MD）</span><span class="tabular">3 份</span></li>
             <li><span>新版统编六册教材深研</span><span class="tabular">2 份</span></li>
             <li><span>逐课教研与课堂实录</span><span class="tabular">5 份</span></li>
@@ -80,10 +88,10 @@ const countByCat = (key: string) =>
     <div class="container">
       <div class="section-head">
         <div>
-          <p class="kicker">全部文件（35 份）</p>
+          <p class="kicker">全部文件（{resources.files.length} 份）</p>
           <h2 class="section-title">全量开放文件清单</h2>
         </div>
-        <span class="live-status" id="dl-count" aria-live="polite">
+        <span class="live-status" id="dl-count" role="status">
           当前显示 {resources.files.length} / {resources.files.length} 份文件
         </span>
       </div>
@@ -91,11 +99,7 @@ const countByCat = (key: string) =>
       <div class="dl-controls">
         <div class="dl-cats" role="group" aria-label="按资源板块筛选">
           {categories.map((c, idx) => (
-            <button
-              type="button"
-              class:list={['dl-btn', idx === 0 && 'is-active']}
-              data-cat={c.key}
-            >
+            <button type="button" class:list={['dl-btn', idx === 0 && 'is-active']} data-cat={c.key}>
               {c.label} <span class="tabular">({countByCat(c.key)})</span>
             </button>
           ))}
@@ -104,36 +108,35 @@ const countByCat = (key: string) =>
         <div class="dl-subbar">
           <div class="dl-exts" role="group" aria-label="按文件格式筛选">
             {formats.map((ext, idx) => (
-              <button
-                type="button"
-                class:list={['dl-btn dl-btn--sm', idx === 0 && 'is-active']}
-                data-ext={ext}
-              >
+              <button type="button" class:list={['ext-chip', idx === 0 && 'is-active']} data-ext={ext}>
                 {ext === 'ALL' ? '全部格式' : ext}
               </button>
             ))}
           </div>
 
-          <label for="dl-search" class="visually-hidden">搜索文件名或内容简介</label>
-          <input
-            id="dl-search"
-            type="search"
-            class="dl-search"
-            placeholder="搜文件名、年份或关键词（如：2026 / 示范卷 / 图1）"
-          />
+          <div class="dl-search-box">
+            <label for="dl-search" class="visually-hidden">搜索文件名或内容简介</label>
+            <input
+              id="dl-search"
+              type="search"
+              class="dl-search"
+              placeholder="搜文件名、年份或关键词（如：2026 / 示范卷）"
+            />
+            <button type="button" class="btn btn--sm" id="dl-reset" hidden>重置</button>
+          </div>
         </div>
       </div>
 
-      <div class="table-wrap">
-        <table class="data-table" id="dl-table">
+      <div class="table-wrap" tabindex="0" role="region" aria-label="三晋语研谷歌云公开资料馆35份全量文件清单">
+        <table class="data-table" id="dl-table" data-external-filter="true">
           <caption class="visually-hidden">三晋语研谷歌云公开资料馆35份全量文件清单</caption>
           <thead>
             <tr>
               <th scope="col">格式</th>
               <th scope="col">文件名称与简介</th>
               <th scope="col">归属目录</th>
-              <th scope="col">大小</th>
-              <th scope="col">获取方式</th>
+              <th scope="col" data-type="number">大小</th>
+              <th scope="col" data-sortable="false">获取方式</th>
             </tr>
           </thead>
           <tbody>
@@ -150,7 +153,7 @@ const countByCat = (key: string) =>
                       f.ext === 'PDF'
                         ? 'badge--accent'
                         : f.ext === 'DOCX' || f.ext === 'PPTX'
-                          ? 'badge--slate'
+                          ? 'badge--indigo'
                           : f.ext === 'PNG'
                             ? 'badge--ochre'
                             : 'badge--jade',
@@ -164,7 +167,7 @@ const countByCat = (key: string) =>
                   <div class="file-desc">{f.description}</div>
                 </td>
                 <td class="file-folder">{f.folderLabel.replace(/^0\d_/, '')}</td>
-                <td class="tabular file-size">{f.sizeText}</td>
+                <td class="tabular file-size" data-value={parseSizeBytes(f.sizeText)}>{f.sizeText}</td>
                 <td>
                   <div class="file-actions">
                     <a href={f.viewUrl} target="_blank" rel="noopener noreferrer">预览 ↗</a>
@@ -180,40 +183,36 @@ const countByCat = (key: string) =>
         </table>
       </div>
 
-      <p class="visually-hidden" id="copy-announce" aria-live="polite"></p>
+      <p class="visually-hidden" id="copy-announce" role="status"></p>
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  .hero-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.65rem;
-    margin-block-start: 1.5rem;
-  }
-
   .vault-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-block-start: 2rem;
-    border-block: 1px solid var(--rule-strong);
-    border-inline-start: 1px solid var(--rule);
+    gap: 0.9rem;
+    margin-block-start: 2.2rem;
   }
 
   .vault-card {
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
-    padding: 1.2rem 1.25rem;
-    border-inline-end: 1px solid var(--rule);
-    border-block-end: 1px solid var(--rule);
+    padding: 1.2rem 1.3rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
     text-decoration: none;
-    transition: background-color 0.18s;
+    transition: border-color 0.16s, transform 0.16s var(--ease-out), box-shadow 0.16s;
   }
 
   .vault-card:hover {
-    background: var(--bg-subtle);
+    border-color: var(--accent-border);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
   }
 
   .vault-num {
@@ -237,26 +236,31 @@ const countByCat = (key: string) =>
     color: var(--ink-tertiary);
   }
 
-  .vault-card:hover .vault-link {
-    color: var(--accent);
-  }
+  .vault-card:hover .vault-link { color: var(--accent); }
 
-  .live-status {
-    font-size: 0.84rem;
-    color: var(--ink-tertiary);
-  }
+  .live-status { font-size: 0.84rem; color: var(--ink-tertiary); }
 
   .dl-controls {
+    padding: 1rem 1.2rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
     display: grid;
     gap: 0.8rem;
     margin-block-end: 1.25rem;
   }
 
-  .dl-cats,
+  .dl-cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.1rem;
+  }
+
   .dl-exts {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.35rem 1.15rem;
+    gap: 0.32rem;
   }
 
   .dl-subbar {
@@ -265,13 +269,13 @@ const countByCat = (key: string) =>
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem 1.25rem;
-    padding-block-start: 0.65rem;
-    border-block-start: 1px solid var(--rule);
+    padding-block-start: 0.75rem;
+    border-block-start: 1px dashed var(--rule);
   }
 
   .dl-btn {
     min-block-size: 2.05rem;
-    padding: 0.25rem 0.1rem;
+    padding: 0.25rem 0.12rem;
     border: 0;
     border-block-end: 2px solid transparent;
     background: transparent;
@@ -283,27 +287,49 @@ const countByCat = (key: string) =>
     transition: border-color 0.16s, color 0.16s;
   }
 
-  .dl-btn--sm {
-    min-block-size: 1.85rem;
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-  }
-
-  .dl-btn:hover {
-    color: var(--ink);
-  }
+  .dl-btn:hover { color: var(--ink); }
 
   .dl-btn.is-active {
     color: var(--accent);
     border-block-end-color: var(--accent);
   }
 
+  .ext-chip {
+    min-block-size: 1.85rem;
+    padding: 0.16rem 0.56rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--rule);
+    background: var(--bg-subtle);
+    color: var(--ink-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+  }
+
+  .ext-chip:hover { color: var(--ink); border-color: var(--rule-strong); }
+
+  .ext-chip.is-active {
+    color: var(--accent);
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
+  }
+
+  .dl-search-box {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex: 1 1 15rem;
+    max-inline-size: 21rem;
+  }
+
   .dl-search {
     min-block-size: 2.1rem;
-    inline-size: min(100%, 19rem);
+    inline-size: 100%;
     padding: 0.3rem 0.72rem;
     border: 1px solid var(--rule-strong);
-    border-radius: 0.25rem;
+    border-radius: var(--radius-sm);
     background: var(--bg);
     color: var(--ink);
     font-family: var(--font-sans);
@@ -356,10 +382,10 @@ const countByCat = (key: string) =>
   }
 
   .copy-btn {
-    padding: 0.16rem 0.5rem;
+    padding: 0.18rem 0.55rem;
     border: 1px solid var(--rule-strong);
-    border-radius: 0.2rem;
-    background: transparent;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
     color: var(--ink-secondary);
     font-family: var(--font-sans);
     font-size: 0.76rem;
@@ -368,21 +394,14 @@ const countByCat = (key: string) =>
     transition: border-color 0.16s, color 0.16s;
   }
 
-  .copy-btn:hover {
-    border-color: var(--ink);
-    color: var(--ink);
-  }
+  .copy-btn:hover { border-color: var(--ink); color: var(--ink); }
 
   @media (max-width: 56rem) {
-    .vault-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+    .vault-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
   @media (max-width: 34rem) {
-    .vault-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
+    .vault-grid { grid-template-columns: minmax(0, 1fr); }
   }
 </style>
 
@@ -395,6 +414,7 @@ const countByCat = (key: string) =>
     const rows = Array.from(document.querySelectorAll('#dl-table tbody tr'));
     const countEl = document.getElementById('dl-count');
     const searchEl = document.getElementById('dl-search');
+    const resetBtn = document.getElementById('dl-reset');
     const announceEl = document.getElementById('copy-announce');
     if (searchEl && params.get('q')) searchEl.value = params.get('q');
 
@@ -419,6 +439,8 @@ const countByCat = (key: string) =>
         tr.hidden = !visible;
         if (visible) shown++;
       });
+      const dirty = activeCat !== 'all' || activeExt !== 'ALL' || Boolean(q);
+      if (resetBtn) resetBtn.hidden = !dirty;
       if (countEl) countEl.textContent = `当前显示 ${shown} / ${rows.length} 份文件`;
       if (updateUrl) syncUrl();
     }
@@ -433,14 +455,23 @@ const countByCat = (key: string) =>
       });
     });
 
-    document.querySelectorAll('.dl-btn[data-ext]').forEach((btn) => {
+    document.querySelectorAll('.ext-chip[data-ext]').forEach((btn) => {
       btn.classList.toggle('is-active', btn.dataset.ext === activeExt);
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.dl-btn[data-ext]').forEach((b) => b.classList.remove('is-active'));
+        document.querySelectorAll('.ext-chip[data-ext]').forEach((b) => b.classList.remove('is-active'));
         btn.classList.add('is-active');
         activeExt = btn.dataset.ext || 'ALL';
         applyFilter(true);
       });
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      activeCat = 'all';
+      activeExt = 'ALL';
+      if (searchEl) searchEl.value = '';
+      document.querySelectorAll('.dl-btn[data-cat]').forEach((b) => b.classList.toggle('is-active', b.dataset.cat === 'all'));
+      document.querySelectorAll('.ext-chip[data-ext]').forEach((b) => b.classList.toggle('is-active', b.dataset.ext === 'ALL'));
+      applyFilter(true);
     });
 
     searchEl?.addEventListener('input', () => applyFilter(true));
@@ -454,9 +485,7 @@ const countByCat = (key: string) =>
           const orig = btn.textContent;
           btn.textContent = '已复制 ✓';
           if (announceEl) announceEl.textContent = '谷歌云分享链接已复制到剪贴板';
-          setTimeout(() => {
-            btn.textContent = orig;
-          }, 1800);
+          setTimeout(() => { btn.textContent = orig; }, 1800);
         } catch {
           window.open(url, '_blank', 'noopener');
         }

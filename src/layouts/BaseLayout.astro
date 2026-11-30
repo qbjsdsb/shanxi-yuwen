@@ -32,6 +32,9 @@ const fullTitle = title === SITE.name ? SITE.fullTitle : `${title} | ${SITE.name
         if (saved === 'light' || saved === 'dark') {
           document.querySelector('meta[name="color-scheme"]').content = saved;
         }
+        const ps = localStorage.getItem('prose-size');
+        if (ps === 'sm' || ps === 'lg') document.documentElement.dataset.proseSize = ps;
+        if (localStorage.getItem('prose-wide') === '1') document.documentElement.dataset.proseWide = '1';
       } catch {}
     </script>
     <link rel="preload" as="font" type="font/woff2" crossorigin href={`${SITE.base}/fonts/serif-sc-bold.woff2`} />
@@ -49,69 +52,57 @@ const fullTitle = title === SITE.name ? SITE.fullTitle : `${title} | ${SITE.name
     <Footer />
     <SearchDialog />
 
-    <!-- 全局图片灯箱弹窗（点击文章或展厅内任何高清图表均可放大查看） -->
-    <dialog id="lightbox-dialog" class="lightbox-dialog" aria-label="图表大图预览">
-      <div class="lightbox-bar">
-        <span id="lightbox-caption"></span>
-        <button type="button" class="btn" id="lightbox-close">关闭 ✕</button>
+    <button type="button" id="back-to-top" class="back-to-top no-print" aria-label="返回页面顶部">
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="18 15 12 9 6 15" />
+      </svg>
+      <span>顶部</span>
+    </button>
+
+    <!-- 交互式矢量图表大图精览弹窗（非静态截图，弹窗内完整保留筛选、悬停、试算与数据表） -->
+    <dialog id="chart-zoom-dialog" class="chart-zoom-dialog" aria-labelledby="chart-zoom-caption">
+      <div class="chart-zoom-bar">
+        <strong id="chart-zoom-caption">交互矢量图表精览</strong>
+        <button type="button" class="btn btn--sm" id="chart-zoom-close">关闭 ✕</button>
       </div>
-      <img id="lightbox-img" alt="" />
+      <div id="chart-zoom-host" class="chart-zoom-host"></div>
     </dialog>
 
     <style>
-      .lightbox-dialog {
-        max-inline-size: min(94dvw, 76rem);
+      .chart-zoom-dialog {
+        inline-size: min(95dvw, 76rem);
         max-block-size: 92dvh;
-        padding: 1rem 1.25rem 1.25rem;
+        padding: 1.1rem 1.35rem 1.35rem;
         border: 1px solid var(--rule-strong);
+        border-radius: var(--radius-lg);
         background: var(--bg);
         color: var(--ink);
-        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
+        box-shadow: var(--shadow-float);
+        overflow: auto;
       }
-      .lightbox-dialog::backdrop {
-        background: rgba(15, 16, 18, 0.72);
-        backdrop-filter: blur(4px);
+      .chart-zoom-dialog::backdrop {
+        background: rgba(16, 17, 20, 0.68);
+        backdrop-filter: blur(5px);
       }
-      .lightbox-bar {
+      .chart-zoom-bar {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 1rem;
-        margin-block-end: 0.75rem;
-        font-size: 0.88rem;
-        color: var(--ink-secondary);
+        margin-block-end: 0.9rem;
+        padding-block-end: 0.65rem;
+        border-block-end: 1px solid var(--rule);
       }
-      #lightbox-img {
-        display: block;
-        max-inline-size: 100%;
-        max-block-size: 78dvh;
-        margin-inline: auto;
-        background: #FFFFFF;
+      .chart-zoom-bar strong {
+        font-family: var(--font-serif);
+        font-size: 1.02rem;
+      }
+      .chart-zoom-host :global(.ic-card) {
+        margin: 0;
+        box-shadow: none;
       }
     </style>
 
-    <script is:inline>
-      // 图片灯箱统一绑定
-      const lb = document.getElementById('lightbox-dialog');
-      const lbImg = document.getElementById('lightbox-img');
-      const lbCap = document.getElementById('lightbox-caption');
-      const lbClose = document.getElementById('lightbox-close');
-
-      document.addEventListener('click', (e) => {
-        const img = e.target.closest('[data-zoomable], .prose img');
-        if (!img || !lb) return;
-        lbImg.src = img.getAttribute('src') || '';
-        lbImg.alt = img.getAttribute('alt') || '图表预览';
-        lbCap.textContent = img.getAttribute('data-caption') || img.getAttribute('alt') || '高清图表预览';
-        lb.showModal();
-      });
-      lbClose?.addEventListener('click', () => lb.close());
-      lb?.addEventListener('click', (e) => {
-        if (e.target === lb) lb.close();
-      });
-      lb?.addEventListener('close', () => {
-        lbImg?.removeAttribute('src');
-      });
-    </script>
+    <script src="../scripts/site-init.ts"></script>
   </body>
 </html>

@@ -1,63 +1,120 @@
 ---
 import { SITE } from '../data/site';
+
+const hotQueries = ['孟子', '岳阳楼记', 'SOLO', '720分', '夜雨寄北', '2027示范卷'];
 ---
 <dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title">
   <div class="search-head">
-    <h2 id="search-title">全站中文教研检索</h2>
-    <button type="button" class="btn" id="close-search">关闭 ✕</button>
+    <div>
+      <h2 id="search-title">全站中文教研检索</h2>
+      <p class="search-sub">支持键盘 ↑ / ↓ 选择结果，Enter 直达，Esc 关闭</p>
+    </div>
+    <button type="button" class="btn btn--sm" id="close-search">关闭 ✕</button>
   </div>
+
   <div class="search-input-wrap">
     <label for="site-search-input" class="visually-hidden">搜索关键词</label>
     <input
       id="site-search-input"
       type="search"
-      placeholder="输入篇目、考点或关键词（如：孟子、夜雨寄北、霪雨、SOLO、720分、口袋公园）"
+      placeholder="输入篇目、考点或关键词（如：孟子、夜雨寄北、霪雨、SOLO、720分）"
       autocomplete="off"
     />
   </div>
-  <p class="search-status" id="search-status">支持全站报告、真题、示范卷、六册教材与逐课设计全文检索。</p>
+
+  <div class="search-hot" aria-label="常用高频检索词">
+    <span class="hot-lbl">常搜：</span>
+    {hotQueries.map((q) => (
+      <button type="button" class="hot-chip" data-hot-query={q}>{q}</button>
+    ))}
+  </div>
+
+  <p class="search-status" id="search-status" role="status">支持全站报告、真题、示范卷、六册教材与逐课设计全文检索。</p>
   <ul class="search-results" id="search-results"></ul>
 </dialog>
 
 <style>
   .search-dialog {
-    inline-size: min(92dvw, 44rem);
+    inline-size: min(92dvw, 45rem);
     max-block-size: 84dvh;
-    padding: 1.4rem 1.6rem;
+    padding: 1.45rem 1.65rem;
     border: 1px solid var(--rule-strong);
-    border-radius: 0.35rem;
-    background: var(--bg);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
     color: var(--ink);
-    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.3);
+    box-shadow: var(--shadow-float);
   }
   .search-dialog::backdrop {
-    background: rgba(16, 17, 20, 0.58);
-    backdrop-filter: blur(4px);
+    background: rgba(16, 17, 20, 0.56);
+    backdrop-filter: blur(5px);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .search-dialog[open] {
+      animation: dlgPop 0.2s var(--ease-out);
+    }
+  }
+  @keyframes dlgPop {
+    from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
   }
   .search-head {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
-    margin-block-end: 1rem;
+    gap: 1rem;
+    margin-block-end: 0.95rem;
   }
   .search-head h2 {
     margin: 0;
     font-family: var(--font-serif);
-    font-size: 1.15rem;
+    font-size: 1.18rem;
+  }
+  .search-sub {
+    margin: 0.15rem 0 0;
+    font-size: 0.76rem;
+    color: var(--ink-tertiary);
   }
   .search-input-wrap input {
     inline-size: 100%;
-    min-block-size: 2.75rem;
-    padding: 0.55rem 0.9rem;
+    min-block-size: 2.85rem;
+    padding: 0.58rem 0.95rem;
     border: 1px solid var(--rule-strong);
-    border-radius: 0.25rem;
-    background: var(--bg-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg);
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: 0.96rem;
   }
+  .search-hot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    margin-block-start: 0.7rem;
+  }
+  .hot-lbl {
+    font-size: 0.76rem;
+    color: var(--ink-tertiary);
+  }
+  .hot-chip {
+    padding: 0.18rem 0.58rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--rule);
+    background: var(--bg-subtle);
+    color: var(--ink-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.76rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+  }
+  .hot-chip:hover {
+    border-color: var(--accent-border);
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
   .search-status {
-    margin: 0.65rem 0 0.9rem;
+    margin: 0.7rem 0 0.85rem;
     font-size: 0.8rem;
     color: var(--ink-tertiary);
   }
@@ -65,7 +122,7 @@ import { SITE } from '../data/site';
     list-style: none;
     margin: 0;
     padding: 0;
-    max-block-size: 52dvh;
+    max-block-size: 48dvh;
     overflow-y: auto;
     border-block-start: 1px solid var(--rule);
   }
@@ -74,11 +131,17 @@ import { SITE } from '../data/site';
   }
   .search-results :global(a) {
     display: block;
-    padding: 0.8rem 0.35rem;
+    padding: 0.82rem 0.65rem;
+    border-radius: var(--radius-sm);
     text-decoration: none;
+    transition: background-color 0.14s;
   }
-  .search-results :global(a:hover) {
+  .search-results :global(a:hover),
+  .search-results :global(a.is-active) {
     background: var(--bg-subtle);
+  }
+  .search-results :global(a.is-active strong) {
+    color: var(--accent);
   }
   .search-results :global(strong) {
     display: block;
@@ -90,13 +153,14 @@ import { SITE } from '../data/site';
     margin: 0;
     font-size: 0.84rem;
     color: var(--ink-secondary);
-    line-height: 1.55;
+    line-height: 1.56;
   }
   .search-results :global(mark) {
     background: var(--accent-soft);
     color: var(--accent);
     font-weight: 700;
-    padding: 0 0.12rem;
+    padding: 0 0.14rem;
+    border-radius: 2px;
   }
 </style>
 
@@ -110,6 +174,8 @@ import { SITE } from '../data/site';
     const list = document.getElementById('search-results');
 
     let pagefind = null;
+    let activeIdx = -1;
+
     async function loadPagefind() {
       if (pagefind) return pagefind;
       try {
@@ -129,9 +195,52 @@ import { SITE } from '../data/site';
       loadPagefind();
     }
 
+    function syncActive() {
+      const links = Array.from(list.querySelectorAll('a'));
+      links.forEach((a, i) => a.classList.toggle('is-active', i === activeIdx));
+      if (activeIdx >= 0 && links[activeIdx]) {
+        links[activeIdx].scrollIntoView({ block: 'nearest' });
+      }
+    }
+
+    async function runSearch(q) {
+      activeIdx = -1;
+      if (!q) {
+        list.innerHTML = '';
+        status.textContent = '支持全站报告、真题、示范卷、六册教材与逐课设计全文检索。';
+        return;
+      }
+      const pf = await loadPagefind();
+      if (!pf) return;
+      const res = await pf.search(q);
+      const top = await Promise.all(res.results.slice(0, 12).map((r) => r.data()));
+      status.textContent = top.length
+        ? `共找到 ${res.results.length} 条相关内容（展示前 ${top.length} 条）`
+        : `未找到包含“${q}”的内容`;
+      list.innerHTML = top
+        .map((item) => {
+          const url = item.url.startsWith(base)
+            ? item.url
+            : `${base}${item.url.startsWith('/') ? '' : '/'}${item.url}`;
+          return `<li><a href="${url}"><strong>${item.meta?.title || url}</strong><p>${item.excerpt || ''}</p></a></li>`;
+        })
+        .join('');
+    }
+
     openBtn?.addEventListener('click', openDialog);
     closeBtn?.addEventListener('click', () => dlg?.close());
     dlg?.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+
+    document.querySelectorAll('[data-hot-query]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const q = btn.getAttribute('data-hot-query') || '';
+        if (input) {
+          input.value = q;
+          input.focus();
+        }
+        runSearch(q);
+      });
+    });
 
     document.addEventListener('keydown', (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -140,30 +249,28 @@ import { SITE } from '../data/site';
       }
     });
 
+    input?.addEventListener('keydown', (e) => {
+      const links = Array.from(list.querySelectorAll('a'));
+      if (!links.length) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        activeIdx = (activeIdx + 1) % links.length;
+        syncActive();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        activeIdx = (activeIdx - 1 + links.length) % links.length;
+        syncActive();
+      } else if (e.key === 'Enter' && activeIdx >= 0 && links[activeIdx]) {
+        e.preventDefault();
+        window.location.href = links[activeIdx].getAttribute('href') || '';
+      }
+    });
+
     let timer = null;
     input?.addEventListener('input', () => {
       clearTimeout(timer);
       const q = input.value.trim();
-      if (!q) {
-        list.innerHTML = '';
-        status.textContent = '支持全站报告、真题、示范卷、六册教材与逐课设计全文检索。';
-        return;
-      }
-      timer = setTimeout(async () => {
-        const pf = await loadPagefind();
-        if (!pf) return;
-        const res = await pf.search(q);
-        const top = await Promise.all(res.results.slice(0, 12).map((r) => r.data()));
-        status.textContent = top.length ? `共找到 ${res.results.length} 条相关内容（展示前 ${top.length} 条）` : `未找到包含“${q}”的内容`;
-        list.innerHTML = top
-          .map((item) => {
-            const url = item.url.startsWith(base)
-              ? item.url
-              : `${base}${item.url.startsWith('/') ? '' : '/'}${item.url}`;
-            return `<li><a href="${url}"><strong>${item.meta?.title || url}</strong><p>${item.excerpt || ''}</p></a></li>`;
-          })
-          .join('');
-      }, 160);
+      timer = setTimeout(() => runSearch(q), 150);
     });
   })();
 </script>

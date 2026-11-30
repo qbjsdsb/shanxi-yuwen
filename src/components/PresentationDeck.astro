@@ -30,9 +30,7 @@ export interface PresSlide {
   takeaway?: string;
   meta?: { label: string; value: string }[];
   metrics?: PresMetric[];
-  chartKind?: 'evolution' | 'policy' | 'dictation' | 'writing';
-  chartSrc?: string;
-  chartAlt?: string;
+  chartKind?: 'evolution' | 'structure' | 'writing' | 'policy' | 'dictation' | 'national' | 'textbooks';
   bullets?: string[];
   highlightValue?: string;
   highlightLabel?: string;
@@ -70,7 +68,7 @@ const { id, deckTitle, slides } = Astro.props;
         <span class="pres-counter tabular" data-pres-counter aria-live="polite">
           01 / {String(slides.length).padStart(2, '0')}
         </span>
-        <button type="button" class="pres-tool-btn" data-pres-dark title="切换亮室 / 暗室投影">
+        <button type="button" class="pres-tool-btn" data-pres-dark title="切换宣纸亮室 / 松烟暗室投影">
           暗室投影
         </button>
         <button type="button" class="pres-tool-btn" data-pres-fs title="切换全屏 (F)">
@@ -149,12 +147,8 @@ const { id, deckTitle, slides } = Astro.props;
                 )}
                 {s.takeaway && <p class="slide-takeaway">{s.takeaway}</p>}
               </div>
-              <div class:list={['slide-chart-mat', s.chartKind && 'slide-chart-mat--svg']}>
-                {s.chartKind ? (
-                  <EditorialCharts kind={s.chartKind} />
-                ) : (
-                  s.chartSrc && <img src={s.chartSrc} alt={s.chartAlt || s.title} />
-                )}
+              <div class="slide-chart-mat slide-chart-mat--svg">
+                {s.chartKind && <EditorialCharts kind={s.chartKind} inDeck={true} />}
               </div>
             </div>
           )}
@@ -193,8 +187,9 @@ const { id, deckTitle, slides } = Astro.props;
               <h2 class="slide-title">{s.title}</h2>
               {s.subtitle && <p class="slide-sub">{s.subtitle}</p>}
               {s.headers && s.rows && (
-                <div class="pres-table-wrap">
+                <div class="pres-table-wrap" tabindex="0" role="region" aria-label={s.title}>
                   <table class="pres-table">
+                    <caption class="visually-hidden">{s.title}</caption>
                     <thead>
                       <tr>
                         {s.headers.map((h) => <th scope="col">{h}</th>)}
@@ -253,7 +248,7 @@ const { id, deckTitle, slides } = Astro.props;
       </div>
 
       <div class="pres-bottom-inner">
-        <span class="pres-hint">键盘 ← / → 翻页 · 空格下一页 · F 全屏 · Esc 退出</span>
+        <span class="pres-hint">← / → 翻页 · F 全屏 · 点击表头排序 / 点击图元细读 · Esc 退出</span>
 
         <div class="pres-dots" role="tablist" aria-label="跳转至指定页">
           {slides.map((s, idx) => (
@@ -290,30 +285,51 @@ const { id, deckTitle, slides } = Astro.props;
   }
 
   .pres-dialog::backdrop {
-    background: #141517;
+    background: #141619;
   }
 
   .pres-shell {
-    --p-bg: #FAF9F5;
-    --p-surface: #FFFFFF;
-    --p-subtle: #F1EFE8;
-    --p-ink: #141413;
-    --p-ink-2: #4E4D49;
-    --p-ink-3: #7D7B74;
-    --p-rule: #DDD9CE;
-    --p-rule-strong: #BDB6A8;
-    --p-accent: #9E2A22;
-    --p-accent-soft: rgba(158, 42, 34, 0.08);
+    --p-bg: #F8F5EE;
+    --p-surface: #FFFDF9;
+    --p-subtle: #F1ECE1;
+    --p-muted: #E5DDD0;
+    --p-ink: #1F1D1A;
+    --p-ink-2: #4D4840;
+    --p-ink-3: #6B645A;
+    --p-rule: #E2DACB;
+    --p-rule-strong: #C5BAA6;
+    --p-accent: #A63329;
+    --p-accent-soft: rgba(166, 51, 41, 0.08);
+    --p-accent-border: rgba(166, 51, 41, 0.28);
+    --p-indigo: #2B536C;
+    --p-indigo-soft: rgba(43, 83, 108, 0.08);
+    --p-jade: #2D6351;
+    --p-jade-soft: rgba(45, 99, 81, 0.08);
+    --p-ochre: #8F5F1E;
+    --p-ochre-soft: rgba(143, 95, 30, 0.09);
+    --p-slate: #3F454F;
 
-    /* 同步给原生 SVG 图表使用，暗室投影自动反转 */
+    /* 同步给所有交互矢量图和表格使用，暗室投影一键联动 */
     --bg: var(--p-bg);
-    --bg-muted: var(--p-subtle);
+    --surface: var(--p-surface);
+    --surface-hover: var(--p-subtle);
+    --bg-subtle: var(--p-subtle);
+    --bg-muted: var(--p-muted);
     --ink: var(--p-ink);
     --ink-secondary: var(--p-ink-2);
     --ink-tertiary: var(--p-ink-3);
     --rule: var(--p-rule);
     --rule-strong: var(--p-rule-strong);
     --accent: var(--p-accent);
+    --accent-soft: var(--p-accent-soft);
+    --accent-border: var(--p-accent-border);
+    --indigo: var(--p-indigo);
+    --indigo-soft: var(--p-indigo-soft);
+    --jade: var(--p-jade);
+    --jade-soft: var(--p-jade-soft);
+    --ochre: var(--p-ochre);
+    --ochre-soft: var(--p-ochre-soft);
+    --slate: var(--p-slate);
 
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto;
@@ -325,16 +341,25 @@ const { id, deckTitle, slides } = Astro.props;
   }
 
   .pres-shell[data-pres-theme="dark"] {
-    --p-bg: #141517;
-    --p-surface: #1B1D21;
-    --p-subtle: #202227;
-    --p-ink: #F2F1EC;
-    --p-ink-2: #BFC3CA;
-    --p-ink-3: #8D929B;
-    --p-rule: #2D3037;
-    --p-rule-strong: #454A54;
-    --p-accent: #E5736B;
-    --p-accent-soft: rgba(229, 115, 107, 0.14);
+    --p-bg: #141619;
+    --p-surface: #1D2026;
+    --p-subtle: #1A1D22;
+    --p-muted: #242830;
+    --p-ink: #F3EFE7;
+    --p-ink-2: #CBC5B9;
+    --p-ink-3: #ACA69C;
+    --p-rule: #2C3039;
+    --p-rule-strong: #464C59;
+    --p-accent: #E57A6E;
+    --p-accent-soft: rgba(229, 122, 110, 0.14);
+    --p-accent-border: rgba(229, 122, 110, 0.36);
+    --p-indigo: #7DB0CF;
+    --p-indigo-soft: rgba(125, 176, 207, 0.14);
+    --p-jade: #7BC0A8;
+    --p-jade-soft: rgba(123, 192, 168, 0.14);
+    --p-ochre: #DFB372;
+    --p-ochre-soft: rgba(223, 179, 114, 0.15);
+    --p-slate: #B5BDC9;
   }
 
   .pres-topbar {
@@ -344,7 +369,7 @@ const { id, deckTitle, slides } = Astro.props;
     gap: 1rem;
     padding: 0.75rem clamp(1.25rem, 3.5vw, 3rem);
     border-block-end: 1px solid var(--p-rule);
-    background: var(--p-bg);
+    background: var(--p-surface);
   }
 
   .pres-brand {
@@ -357,26 +382,25 @@ const { id, deckTitle, slides } = Astro.props;
   .pres-seal {
     display: inline-grid;
     place-items: center;
-    inline-size: 1.55rem;
-    block-size: 1.55rem;
+    inline-size: 1.65rem;
+    block-size: 1.65rem;
     background: var(--p-accent);
     color: #FFFFFF;
     font-family: var(--font-serif);
-    font-size: 0.88rem;
+    font-size: 0.9rem;
     font-weight: 700;
-    border-radius: 0.15rem;
+    border-radius: 0.28rem;
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.28);
     flex-shrink: 0;
   }
 
   .pres-deck-title {
     font-family: var(--font-serif);
-    font-size: 0.94rem;
+    font-size: 0.96rem;
     white-space: nowrap;
   }
 
-  .pres-sep {
-    color: var(--p-rule-strong);
-  }
+  .pres-sep { color: var(--p-rule-strong); }
 
   .pres-sec-label {
     font-size: 0.84rem;
@@ -402,10 +426,10 @@ const { id, deckTitle, slides } = Astro.props;
   }
 
   .pres-tool-btn {
-    padding: 0.32rem 0.7rem;
+    padding: 0.34rem 0.74rem;
     border: 1px solid var(--p-rule-strong);
-    border-radius: 0.22rem;
-    background: transparent;
+    border-radius: var(--radius-sm);
+    background: var(--p-bg);
     color: var(--p-ink-2);
     font-family: var(--font-sans);
     font-size: 0.8rem;
@@ -436,29 +460,27 @@ const { id, deckTitle, slides } = Astro.props;
   .pres-stage {
     position: relative;
     overflow: auto;
-    padding: clamp(1.5rem, 4dvh, 3.25rem) clamp(1.5rem, 5vw, 5.5rem);
+    padding: clamp(1.35rem, 3.6dvh, 2.8rem) clamp(1.35rem, 4.5vw, 4.5rem);
     display: grid;
     place-items: center;
   }
 
   .pres-slide {
     display: none;
-    inline-size: min(100%, 78rem);
+    inline-size: min(100%, 82rem);
     max-block-size: 100%;
   }
 
-  .pres-slide.is-active {
-    display: block;
-  }
+  .pres-slide.is-active { display: block; }
 
   @media (prefers-reduced-motion: no-preference) {
     .pres-slide.is-active {
-      animation: presFade 0.22s ease-out;
+      animation: presFade 0.24s var(--ease-out);
     }
   }
 
   @keyframes presFade {
-    from { opacity: 0; transform: translateY(6px); }
+    from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: translateY(0); }
   }
 
@@ -473,38 +495,39 @@ const { id, deckTitle, slides } = Astro.props;
   .slide-title {
     margin: 0;
     font-family: var(--font-serif);
-    font-size: clamp(1.65rem, 2.5vw, 2.55rem);
-    line-height: 1.25;
+    font-size: clamp(1.55rem, 2.3vw, 2.4rem);
+    line-height: 1.26;
     color: var(--p-ink);
     word-break: auto-phrase;
   }
 
   .slide-sub {
-    margin: 0.75rem 0 0;
+    margin: 0.72rem 0 0;
     max-inline-size: 62ch;
-    font-size: clamp(0.98rem, 1.15vw, 1.18rem);
+    font-size: clamp(0.95rem, 1.1vw, 1.14rem);
     line-height: 1.65;
     color: var(--p-ink-2);
   }
 
   .slide-takeaway {
-    margin: clamp(1.35rem, 3dvh, 2.1rem) 0 0;
+    margin: clamp(1.15rem, 2.5dvh, 1.85rem) 0 0;
     padding: 0.85rem 1.2rem;
-    border-inline-start: 3px solid var(--p-accent);
-    background: var(--p-subtle);
-    font-size: clamp(0.92rem, 1.05vw, 1.08rem);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    border: 1px solid var(--p-rule);
+    border-inline-start: 3.5px solid var(--p-accent);
+    background: var(--p-surface);
+    font-size: clamp(0.9rem, 1.02vw, 1.04rem);
     line-height: 1.65;
     color: var(--p-ink);
   }
 
   /* 封面版式 */
-  .slide-cover {
-    padding-block: clamp(1rem, 4dvh, 2.5rem);
-  }
+  .slide-cover { padding-block: clamp(1rem, 4dvh, 2.5rem); }
 
   .cover-rule {
     inline-size: 4.5rem;
     block-size: 3px;
+    border-radius: 2px;
     background: var(--p-accent);
     margin-block-end: 1.5rem;
   }
@@ -512,7 +535,7 @@ const { id, deckTitle, slides } = Astro.props;
   .cover-title {
     margin: 0;
     font-family: var(--font-serif);
-    font-size: clamp(2.15rem, 4vw, 3.6rem);
+    font-size: clamp(2.1rem, 3.9vw, 3.55rem);
     line-height: 1.2;
     letter-spacing: -0.01em;
     color: var(--p-ink);
@@ -521,7 +544,7 @@ const { id, deckTitle, slides } = Astro.props;
   .cover-sub {
     margin: 1.1rem 0 0;
     max-inline-size: 56ch;
-    font-size: clamp(1.05rem, 1.35vw, 1.32rem);
+    font-size: clamp(1.02rem, 1.3vw, 1.28rem);
     line-height: 1.68;
     color: var(--p-ink-2);
   }
@@ -530,9 +553,9 @@ const { id, deckTitle, slides } = Astro.props;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
     gap: 1rem 2rem;
-    margin: clamp(2rem, 5dvh, 3.5rem) 0 0;
+    margin: clamp(2rem, 5dvh, 3.4rem) 0 0;
     padding-block-start: 1.4rem;
-    border-block-start: 1.5px solid var(--p-ink);
+    border-block-start: 1.5px solid var(--p-rule-strong);
   }
 
   .cover-meta dt {
@@ -553,23 +576,22 @@ const { id, deckTitle, slides } = Astro.props;
   .pres-metrics-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    margin-block-start: clamp(1.5rem, 3.5dvh, 2.5rem);
-    border-block: 1.5px solid var(--p-ink);
+    gap: 1rem;
+    margin-block-start: clamp(1.4rem, 3.2dvh, 2.3rem);
   }
 
   .pres-metric {
-    padding: clamp(1.2rem, 2.5vw, 2rem) clamp(1rem, 1.8vw, 1.6rem);
-    border-inline-end: 1px solid var(--p-rule);
-  }
-
-  .pres-metric:last-child {
-    border-inline-end: 0;
+    padding: clamp(1.15rem, 2.2vw, 1.75rem);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--p-rule);
+    border-block-start: 2.5px solid var(--p-accent);
+    background: var(--p-surface);
   }
 
   .pres-metric-val {
     display: block;
     font-family: var(--font-serif);
-    font-size: clamp(2.1rem, 3.6vw, 3.4rem);
+    font-size: clamp(2rem, 3.4vw, 3.2rem);
     font-weight: 700;
     line-height: 1.1;
     color: var(--p-accent);
@@ -578,13 +600,13 @@ const { id, deckTitle, slides } = Astro.props;
 
   .pres-metric strong {
     display: block;
-    font-size: clamp(0.98rem, 1.15vw, 1.15rem);
+    font-size: clamp(0.96rem, 1.1vw, 1.12rem);
     margin-block-end: 0.35rem;
   }
 
   .pres-metric p {
     margin: 0;
-    font-size: clamp(0.84rem, 0.95vw, 0.94rem);
+    font-size: clamp(0.84rem, 0.94vw, 0.94rem);
     line-height: 1.55;
     color: var(--p-ink-2);
   }
@@ -592,8 +614,8 @@ const { id, deckTitle, slides } = Astro.props;
   /* 图表双栏版式 */
   .slide-chart-grid {
     display: grid;
-    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
-    gap: clamp(1.5rem, 3.5vw, 3.25rem);
+    grid-template-columns: minmax(0, 0.66fr) minmax(0, 1.34fr);
+    gap: clamp(1.25rem, 2.8vw, 2.5rem);
     align-items: center;
   }
 
@@ -601,15 +623,15 @@ const { id, deckTitle, slides } = Astro.props;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.25rem;
-    margin-block: 1.1rem;
-    padding-block: 0.8rem;
+    gap: 0.22rem;
+    margin-block: 1rem;
+    padding-block: 0.75rem;
     border-block: 1px solid var(--p-rule-strong);
   }
 
   .chart-stat-val {
     font-family: var(--font-serif);
-    font-size: clamp(1.8rem, 2.5vw, 2.5rem);
+    font-size: clamp(1.65rem, 2.3vw, 2.35rem);
     font-weight: 700;
     line-height: 1.15;
     white-space: nowrap;
@@ -617,66 +639,60 @@ const { id, deckTitle, slides } = Astro.props;
   }
 
   .chart-stat-lbl {
-    font-size: 0.94rem;
+    font-size: 0.9rem;
     font-weight: 600;
     color: var(--p-ink-2);
   }
 
   .slide-bullets {
-    margin: 1rem 0 0;
-    padding-inline-start: 1.2rem;
-    font-size: clamp(0.94rem, 1.05vw, 1.06rem);
+    margin: 0.9rem 0 0;
+    padding-inline-start: 1.15rem;
+    font-size: clamp(0.9rem, 1vw, 1.02rem);
     line-height: 1.72;
     color: var(--p-ink-2);
   }
 
-  .slide-bullets li {
-    margin-block-end: 0.5rem;
+  .slide-bullets li { margin-block-end: 0.45rem; }
+
+  .slide-chart-mat--svg :global(.ic-card) {
+    margin: 0;
   }
 
-  .slide-chart-mat {
-    padding: 0.85rem;
-    border: 1px solid var(--p-rule-strong);
-    background: #FFFFFF;
+  .slide-chart-mat--svg :global(.ic-head) {
+    padding: 0.7rem 1rem;
   }
 
-  .slide-chart-mat--svg {
-    padding: 1.5rem 1.75rem;
-    border: 1px solid var(--p-rule);
-    background: var(--p-surface);
+  .slide-chart-mat--svg :global(.ic-body) {
+    padding: 0.75rem 1rem 0.7rem;
   }
 
-  .slide-chart-mat img {
-    display: block;
-    inline-size: 100%;
-    max-block-size: 62dvh;
-    object-fit: contain;
-    margin-inline: auto;
+  .slide-chart-mat--svg :global(.ic-readout) {
+    padding: 0.65rem 1rem;
+    font-size: 0.8rem;
+  }
+
+  .slide-chart-mat--svg :global(.ic-svg) {
+    max-block-size: 46dvh;
   }
 
   /* 多栏要点版式 */
   .pres-cols {
     display: grid;
     grid-template-columns: repeat(var(--col-count, 3), minmax(0, 1fr));
-    gap: clamp(1.1rem, 2.2vw, 2rem);
-    margin-block-start: clamp(1.4rem, 3dvh, 2.25rem);
-    padding-block-start: 1.4rem;
-    border-block-start: 1.5px solid var(--p-ink);
+    gap: clamp(1rem, 2vw, 1.6rem);
+    margin-block-start: clamp(1.3rem, 2.8dvh, 2rem);
   }
 
   .pres-col {
-    padding-inline-end: 0.75rem;
-    border-inline-end: 1px solid var(--p-rule);
-  }
-
-  .pres-col:last-child {
-    border-inline-end: 0;
-    padding-inline-end: 0;
+    padding: 1.25rem 1.35rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--p-rule);
+    background: var(--p-surface);
   }
 
   .pres-col-tag {
     display: inline-block;
-    margin-block-end: 0.55rem;
+    margin-block-end: 0.5rem;
     font-size: 0.78rem;
     font-weight: 700;
     letter-spacing: 0.06em;
@@ -684,43 +700,45 @@ const { id, deckTitle, slides } = Astro.props;
   }
 
   .pres-col h3 {
-    margin: 0 0 0.55rem;
+    margin: 0 0 0.5rem;
     font-family: var(--font-serif);
-    font-size: clamp(1.1rem, 1.35vw, 1.35rem);
+    font-size: clamp(1.08rem, 1.3vw, 1.3rem);
     line-height: 1.35;
   }
 
   .pres-col p {
     margin: 0;
-    font-size: clamp(0.9rem, 1vw, 1rem);
-    line-height: 1.68;
+    font-size: clamp(0.88rem, 0.98vw, 0.98rem);
+    line-height: 1.66;
     color: var(--p-ink-2);
   }
 
   .pres-col ul {
     margin: 0.65rem 0 0;
     padding-inline-start: 1.15rem;
-    font-size: clamp(0.86rem, 0.94vw, 0.95rem);
+    font-size: clamp(0.85rem, 0.92vw, 0.94rem);
     line-height: 1.65;
     color: var(--p-ink-2);
   }
 
-  .pres-col li {
-    margin-block-end: 0.35rem;
-  }
+  .pres-col li { margin-block-end: 0.35rem; }
 
-  /* 表格版式 */
+  /* 交互表格版式 */
   .pres-table-wrap {
-    margin-block-start: 1.4rem;
-    overflow-x: auto;
-    border-block: 1.5px solid var(--p-ink);
+    margin-block-start: 1.3rem;
+    overflow: auto;
+    max-block-size: 56dvh;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--p-rule-strong);
+    background: var(--p-surface);
   }
 
   .pres-table {
     inline-size: 100%;
-    border-collapse: collapse;
-    font-size: clamp(0.86rem, 1vw, 1rem);
-    line-height: 1.55;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: clamp(0.85rem, 0.96vw, 0.96rem);
+    line-height: 1.56;
   }
 
   .pres-table th,
@@ -734,7 +752,7 @@ const { id, deckTitle, slides } = Astro.props;
   .pres-table thead th {
     background: var(--p-subtle);
     font-weight: 700;
-    border-block-end: 1px solid var(--p-rule-strong);
+    border-block-end: 1.5px solid var(--p-rule-strong);
     white-space: nowrap;
   }
 
@@ -754,10 +772,11 @@ const { id, deckTitle, slides } = Astro.props;
   }
 
   .pres-proof-card {
-    padding: 1.1rem 1.25rem;
+    padding: 1.15rem 1.3rem;
+    border-radius: var(--radius-md);
     background: var(--p-surface);
     border: 1px solid var(--p-rule-strong);
-    border-block-start: 2.5px solid var(--p-accent);
+    border-block-start: 3px solid var(--p-accent);
   }
 
   .pres-proof-top {
@@ -785,7 +804,7 @@ const { id, deckTitle, slides } = Astro.props;
     gap: 0.55rem;
     margin-block-end: 0.6rem;
     font-family: var(--font-serif);
-    font-size: 1.18rem;
+    font-size: 1.16rem;
   }
 
   .diff-old {
@@ -796,7 +815,8 @@ const { id, deckTitle, slides } = Astro.props;
   .diff-new {
     color: var(--p-accent);
     font-weight: 700;
-    padding: 0.05rem 0.35rem;
+    padding: 0.06rem 0.42rem;
+    border-radius: 0.25rem;
     border: 1px solid var(--p-accent);
     background: var(--p-accent-soft);
   }
@@ -810,7 +830,7 @@ const { id, deckTitle, slides } = Astro.props;
 
   /* 底部控制条 */
   .pres-bottombar {
-    background: var(--p-bg);
+    background: var(--p-surface);
     border-block-start: 1px solid var(--p-rule);
   }
 
@@ -822,7 +842,7 @@ const { id, deckTitle, slides } = Astro.props;
   .pres-progress-fill {
     block-size: 100%;
     background: var(--p-accent);
-    transition: inline-size 0.2s ease-out;
+    transition: inline-size 0.22s var(--ease-out);
   }
 
   .pres-bottom-inner {
@@ -834,14 +854,14 @@ const { id, deckTitle, slides } = Astro.props;
   }
 
   .pres-hint {
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     color: var(--p-ink-3);
   }
 
   .pres-dots {
     display: flex;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.42rem;
   }
 
   .pres-dot {
@@ -856,7 +876,7 @@ const { id, deckTitle, slides } = Astro.props;
   }
 
   .pres-dot.is-active {
-    inline-size: 1.45rem;
+    inline-size: 1.5rem;
     background: var(--p-accent);
   }
 
@@ -866,9 +886,9 @@ const { id, deckTitle, slides } = Astro.props;
   }
 
   .pres-nav-btn {
-    padding: 0.38rem 0.9rem;
+    padding: 0.38rem 0.92rem;
     border: 1px solid var(--p-rule-strong);
-    border-radius: 0.22rem;
+    border-radius: var(--radius-sm);
     background: transparent;
     color: var(--p-ink);
     font-family: var(--font-sans);
@@ -899,13 +919,6 @@ const { id, deckTitle, slides } = Astro.props;
     .slide-chart-grid,
     .pres-cols {
       grid-template-columns: minmax(0, 1fr);
-    }
-    .pres-metric,
-    .pres-col {
-      border-inline-end: 0;
-      border-block-end: 1px solid var(--p-rule);
-      padding-inline: 0;
-      padding-block: 0.9rem;
     }
     .pres-hint,
     .pres-sec-label,
@@ -996,7 +1009,11 @@ const { id, deckTitle, slides } = Astro.props;
       });
 
       dlg.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+        const active = document.activeElement;
+        const inControl = active && (active.tagName === 'INPUT' || active.closest('svg[role="img"]'));
+        if (inControl && (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === ' ')) return;
+
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && active?.tagName !== 'BUTTON')) {
           e.preventDefault();
           show(current + 1);
         } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {

@@ -35,6 +35,10 @@ const {
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 ---
 <BaseLayout title={title} description={subtitle || title}>
+  <div class="reading-progress no-print" aria-hidden="true">
+    <div class="reading-progress-bar" id="reading-progress-bar"></div>
+  </div>
+
   <article class="article-shell" id="top">
     <header class="article-hero">
       <div class="container">
@@ -58,9 +62,16 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
               ))}
             </dl>
             <div class="article-actions no-print">
-              <button type="button" class="btn" onclick="window.print()">打印 / 存 PDF</button>
+              <div class="read-prefs" role="group" aria-label="阅读字号与版面调节">
+                <button type="button" class="pref-btn" data-prose-sz="sm" aria-pressed="false" title="紧凑字号">小</button>
+                <button type="button" class="pref-btn is-active" data-prose-sz="md" aria-pressed="true" title="标准字号">标</button>
+                <button type="button" class="pref-btn" data-prose-sz="lg" aria-pressed="false" title="舒适大字">大</button>
+                <span class="pref-sep" aria-hidden="true"></span>
+                <button type="button" class="pref-btn" id="toggle-prose-wide" aria-pressed="false" title="展开为宽幅阅读版面">宽栏</button>
+              </div>
+              <button type="button" class="btn btn--sm" onclick="window.print()">打印 / PDF</button>
               {driveUrl && (
-                <a class="btn btn--primary" href={driveUrl} target="_blank" rel="noopener noreferrer">
+                <a class="btn btn--primary btn--sm" href={driveUrl} target="_blank" rel="noopener noreferrer">
                   谷歌云原件 ↗
                 </a>
               )}
@@ -98,7 +109,7 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
       {tocHeadings.length > 0 && (
         <aside class="article-toc" aria-label="本文章节目录">
-          <div class="toc-sticky">
+          <div class="toc-sticky" id="toc-sticky">
             <p class="toc-label">目录导航</p>
             <ol class="toc-list">
               {tocHeadings.map((h) => (
@@ -119,10 +130,29 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 </BaseLayout>
 
 <style>
+  .reading-progress {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    block-size: 2.5px;
+    z-index: 80;
+    background: transparent;
+    pointer-events: none;
+  }
+
+  .reading-progress-bar {
+    block-size: 100%;
+    inline-size: 100%;
+    transform-origin: left center;
+    transform: scaleX(0);
+    background: linear-gradient(90deg, var(--accent), var(--ochre));
+    transition: transform 0.08s linear;
+  }
+
   .article-hero {
     background: var(--bg-subtle);
     border-block-end: 1px solid var(--rule);
-    padding-block: clamp(2rem, 4.5dvh, 3.25rem) clamp(1.6rem, 3.5dvh, 2.5rem);
+    padding-block: clamp(2.1rem, 4.5dvh, 3.4rem) clamp(1.65rem, 3.5dvh, 2.5rem);
   }
 
   .article-crumb {
@@ -153,7 +183,7 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
     justify-content: space-between;
     gap: 1rem 2rem;
     margin-block-start: 1.5rem;
-    padding-block-start: 1.1rem;
+    padding-block-start: 1.15rem;
     border-block-start: 1px solid var(--rule);
   }
 
@@ -167,7 +197,7 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
   .meta-dl dt {
     font-size: 0.74rem;
     color: var(--ink-tertiary);
-    margin-block-end: 0.1rem;
+    margin-block-end: 0.12rem;
   }
 
   .meta-dl dd {
@@ -180,21 +210,65 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
   .article-actions {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 0.5rem;
+  }
+
+  .read-prefs {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.18rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--rule-strong);
+    background: var(--surface);
+  }
+
+  .pref-btn {
+    min-inline-size: 1.85rem;
+    min-block-size: 1.72rem;
+    padding: 0.12rem 0.45rem;
+    border: 0;
+    border-radius: 0.25rem;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+  }
+
+  .pref-btn:hover {
+    color: var(--ink);
+    background: var(--bg-subtle);
+  }
+
+  .pref-btn.is-active,
+  .pref-btn[aria-pressed="true"] {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .pref-sep {
+    inline-size: 1px;
+    block-size: 1rem;
+    background: var(--rule);
+    margin-inline: 0.15rem;
   }
 
   .article-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-block-start: 1rem;
+    gap: 0.42rem;
+    margin-block-start: 1.05rem;
   }
 
   .article-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 15.5rem;
+    grid-template-columns: minmax(0, 1fr) 15.75rem;
     gap: clamp(2rem, 4.5vw, 4rem);
-    padding-block: clamp(2rem, 5dvh, 3.5rem) clamp(3rem, 7dvh, 5rem);
+    padding-block: clamp(2.1rem, 5dvh, 3.5rem) clamp(3.25rem, 7dvh, 5rem);
     align-items: start;
   }
 
@@ -209,18 +283,21 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
   .toc-sticky {
     position: sticky;
     inset-block-start: 5.25rem;
-    max-block-size: calc(100dvh - 6.5rem);
+    max-block-size: calc(100dvh - 6.75rem);
     overflow-y: auto;
-    padding-inline-start: 1rem;
-    border-inline-start: 1px solid var(--rule);
+    padding: 1rem 0.9rem 1rem 1.05rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
   }
 
   .toc-label {
-    margin: 0 0 0.65rem;
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
+    margin: 0 0 0.7rem;
+    font-family: var(--font-serif);
+    font-size: 0.8rem;
     font-weight: 700;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.08em;
     color: var(--ink-tertiary);
   }
 
@@ -229,29 +306,38 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
     margin: 0;
     padding: 0;
     font-size: 0.82rem;
-    line-height: 1.5;
+    line-height: 1.52;
   }
 
   .toc-list li {
-    margin-block-end: 0.42rem;
+    margin-block-end: 0.22rem;
   }
 
   .toc-sub {
-    padding-inline-start: 0.8rem;
-    font-size: 0.78rem;
+    padding-inline-start: 0.78rem;
+    font-size: 0.77rem;
   }
 
   .toc-list a {
     display: block;
+    padding: 0.24rem 0.45rem;
+    border-radius: 0.28rem;
+    border-inline-start: 2px solid transparent;
     text-decoration: none;
     color: var(--ink-tertiary);
-    transition: color 0.18s;
+    transition: color 0.16s, background-color 0.16s, border-color 0.16s;
   }
 
-  .toc-list a:hover,
+  .toc-list a:hover {
+    color: var(--ink);
+    background: var(--bg-subtle);
+  }
+
   .toc-list a.is-current {
     color: var(--accent);
     font-weight: 600;
+    background: var(--accent-soft);
+    border-inline-start-color: var(--accent);
   }
 
   .toc-foot {
@@ -259,15 +345,15 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 0.5rem 0.75rem;
-    margin-block-start: 1.15rem;
-    padding-block-start: 0.85rem;
-    border-block-start: 1px solid var(--rule);
+    margin-block-start: 1rem;
+    padding-block-start: 0.8rem;
+    border-block-start: 1px dashed var(--rule);
     font-size: 0.78rem;
   }
 
   .mobile-toc {
     display: none;
-    margin-block: 0 0.5rem;
+    margin-block: 0 0.75rem;
   }
 
   .toc-foot a {
@@ -290,100 +376,268 @@ const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
       display: block;
     }
   }
-
-  :global(.mermaid-figure) {
-    margin: 1.75rem 0;
-    padding: 1.25rem;
-    border: 1px solid var(--rule);
-    background: var(--bg-subtle);
-    overflow-x: auto;
-    text-align: center;
-  }
-
-  :global(.mermaid-figure svg) {
-    max-inline-size: 100%;
-    block-size: auto;
-  }
 </style>
 
 <script is:inline>
-  // 1. 自动包裹正文宽表格，确保移动端横向平滑滚动
-  document.querySelectorAll('#article-prose table').forEach((tbl) => {
-    if (tbl.parentElement?.classList.contains('table-wrap')) return;
-    const wrap = document.createElement('div');
-    wrap.className = 'table-wrap';
-    tbl.parentNode?.insertBefore(wrap, tbl);
-    wrap.appendChild(tbl);
-  });
+  (() => {
+    // 1. 顶部阅读进度条
+    const progBar = document.getElementById('reading-progress-bar');
+    if (progBar) {
+      const syncProg = () => {
+        const doc = document.documentElement;
+        const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+        const ratio = Math.max(0, Math.min(1, window.scrollY / max));
+        progBar.style.transform = `scaleX(${ratio})`;
+      };
+      window.addEventListener('scroll', syncProg, { passive: true });
+      window.addEventListener('resize', syncProg, { passive: true });
+      syncProg();
+    }
 
-  // 2. 右侧目录阅读定位高亮 + 自动展开被折叠的 <details> 锚点目标
-  const tocLinks = Array.from(document.querySelectorAll('.toc-list a'));
-  tocLinks.forEach((a) => {
-    a.addEventListener('click', () => {
-      const id = decodeURIComponent(a.getAttribute('href')?.slice(1) || '');
-      const el = document.getElementById(id);
-      const ancestorDetails = el?.closest('details');
-      if (ancestorDetails && !ancestorDetails.open) {
-        ancestorDetails.open = true;
-      }
-    });
-  });
-
-  if (tocLinks.length > 0 && 'IntersectionObserver' in window) {
-    const map = new Map();
-    tocLinks.forEach((a) => {
-      const id = decodeURIComponent(a.getAttribute('href')?.slice(1) || '');
-      const el = document.getElementById(id);
-      if (el) map.set(el, a);
-    });
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            tocLinks.forEach((l) => l.classList.remove('is-current'));
-            map.get(entry.target)?.classList.add('is-current');
-          }
-        });
-      },
-      { rootMargin: '-15% 0px -75% 0px' }
-    );
-    map.forEach((_, el) => io.observe(el));
-  }
-
-  // 3. 渐进增强渲染 Mermaid 架构图（离线时优雅保留代码块原貌）
-  const mermaidBlocks = Array.from(document.querySelectorAll('#article-prose pre[data-language="mermaid"]'));
-  if (mermaidBlocks.length > 0) {
-    import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs')
-      .then(async ({ default: mermaid }) => {
-        const isDark =
-          document.querySelector('meta[name="color-scheme"]')?.getAttribute('content') === 'dark' ||
-          (!document.querySelector('meta[name="color-scheme"]')?.getAttribute('content') &&
-            window.matchMedia('(prefers-color-scheme: dark)').matches);
-        mermaid.initialize({
-          startOnLoad: false,
-          securityLevel: 'loose',
-          theme: isDark ? 'dark' : 'base',
-          themeVariables: isDark
-            ? { primaryColor: '#25272B', primaryTextColor: '#F2F1EC', lineColor: '#E5736B', primaryBorderColor: '#444851' }
-            : { primaryColor: '#F7F6F2', primaryTextColor: '#18181B', primaryBorderColor: '#A32B24', lineColor: '#4B5058', secondaryColor: '#EFECE5', tertiaryColor: '#FFFFFF' },
-        });
-        for (let i = 0; i < mermaidBlocks.length; i++) {
-          const pre = mermaidBlocks[i];
-          const src = pre.textContent?.trim();
-          if (!src) continue;
-          try {
-            const { svg } = await mermaid.render(`mmd-graph-${i}`, src);
-            const fig = document.createElement('figure');
-            fig.className = 'mermaid-figure';
-            fig.innerHTML = svg;
-            pre.replaceWith(fig);
-          } catch {
-            // 保留原始代码块作为优雅降级
-          }
-        }
-      })
-      .catch(() => {
-        // 离线或 CDN 不可达时静默降级
+    // 2. 阅读字号与宽栏舒适度调节
+    const szBtns = Array.from(document.querySelectorAll('[data-prose-sz]'));
+    const curSz = document.documentElement.dataset.proseSize || 'md';
+    function applySize(sz) {
+      if (sz === 'md') delete document.documentElement.dataset.proseSize;
+      else document.documentElement.dataset.proseSize = sz;
+      try {
+        if (sz === 'md') localStorage.removeItem('prose-size');
+        else localStorage.setItem('prose-size', sz);
+      } catch {}
+      szBtns.forEach((b) => {
+        const on = b.getAttribute('data-prose-sz') === sz;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', String(on));
       });
-  }
+    }
+    szBtns.forEach((b) => {
+      const on = b.getAttribute('data-prose-sz') === curSz;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', String(on));
+      b.addEventListener('click', () => applySize(b.getAttribute('data-prose-sz') || 'md'));
+    });
+
+    const wideBtn = document.getElementById('toggle-prose-wide');
+    if (wideBtn) {
+      const syncWide = (on) => {
+        if (on) document.documentElement.dataset.proseWide = '1';
+        else delete document.documentElement.dataset.proseWide;
+        wideBtn.setAttribute('aria-pressed', String(on));
+        wideBtn.classList.toggle('is-active', on);
+      };
+      syncWide(document.documentElement.dataset.proseWide === '1');
+      wideBtn.addEventListener('click', () => {
+        const next = document.documentElement.dataset.proseWide !== '1';
+        syncWide(next);
+        try {
+          if (next) localStorage.setItem('prose-wide', '1');
+          else localStorage.removeItem('prose-wide');
+        } catch {}
+      });
+    }
+
+    // 3. 右侧目录阅读定位高亮 + 自动展开 <details> + 自动滚动目录可见
+    const tocSticky = document.getElementById('toc-sticky');
+    const tocLinks = Array.from(document.querySelectorAll('.toc-list a'));
+    tocLinks.forEach((a) => {
+      a.addEventListener('click', () => {
+        const id = decodeURIComponent(a.getAttribute('href')?.slice(1) || '');
+        const el = document.getElementById(id);
+        const ancestorDetails = el?.closest('details');
+        if (ancestorDetails && !ancestorDetails.open) ancestorDetails.open = true;
+      });
+    });
+
+    if (tocLinks.length > 0 && 'IntersectionObserver' in window) {
+      const map = new Map();
+      tocLinks.forEach((a) => {
+        const id = decodeURIComponent(a.getAttribute('href')?.slice(1) || '');
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+      });
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              tocLinks.forEach((l) => l.classList.remove('is-current'));
+              const activeLink = map.get(entry.target);
+              if (activeLink) {
+                activeLink.classList.add('is-current');
+                if (tocSticky && activeLink.closest('#toc-sticky')) {
+                  const linkTop = activeLink.offsetTop;
+                  const viewTop = tocSticky.scrollTop;
+                  const viewBot = viewTop + tocSticky.clientHeight;
+                  if (linkTop < viewTop + 40 || linkTop > viewBot - 60) {
+                    tocSticky.scrollTo({ top: Math.max(0, linkTop - tocSticky.clientHeight * 0.35), behavior: 'smooth' });
+                  }
+                }
+              }
+            }
+          });
+        },
+        { rootMargin: '-14% 0px -74% 0px' }
+      );
+      map.forEach((_, el) => io.observe(el));
+    }
+
+    // 4. 交互式 Mermaid 架构图（支持缩放、拖拽漫游、点击节点聚焦关联路径与昼夜主题联动）
+    const mermaidPres = Array.from(document.querySelectorAll('#article-prose pre[data-language="mermaid"]'));
+    if (mermaidPres.length > 0) {
+      const diagramEntries = mermaidPres.map((pre, idx) => {
+        const src = pre.textContent?.trim() || '';
+        const shell = document.createElement('figure');
+        shell.className = 'mermaid-shell';
+        shell.innerHTML = `
+          <div class="mermaid-bar no-print">
+            <span class="mermaid-bar-title">交互结构图谱 ${String(idx + 1).padStart(2, '0')}</span>
+            <div class="mermaid-bar-tools">
+              <button type="button" class="ic-icon-btn" data-mmd-out aria-label="缩小图谱">−</button>
+              <span class="tabular" data-mmd-zoom style="min-inline-size:3rem; text-align:center; font-size:0.74rem;">100%</span>
+              <button type="button" class="ic-icon-btn" data-mmd-in aria-label="放大图谱">＋</button>
+              <button type="button" class="ic-icon-btn" data-mmd-reset>重置</button>
+            </div>
+          </div>
+          <div class="mermaid-viewport" tabindex="0" role="region" aria-label="可拖拽缩放结构图谱">
+            <div class="mermaid-canvas"></div>
+          </div>
+          <figcaption class="mermaid-hint" data-mmd-hint>点击任意节点可聚焦查看；支持缩放、滚轮与按住拖拽平移</figcaption>
+        `;
+        pre.replaceWith(shell);
+        return { shell, src, idx, scale: 1 };
+      });
+
+      function isDarkMode() {
+        const metaVal = document.querySelector('meta[name="color-scheme"]')?.getAttribute('content');
+        if (metaVal === 'dark') return true;
+        if (metaVal === 'light') return false;
+        return window.matchMedia('(prefers-color-scheme: dark)').matches;
+      }
+
+      function wireInteractiveSvg(entry) {
+        const viewport = entry.shell.querySelector('.mermaid-viewport');
+        const canvas = entry.shell.querySelector('.mermaid-canvas');
+        const zoomLbl = entry.shell.querySelector('[data-mmd-zoom]');
+        const hintEl = entry.shell.querySelector('[data-mmd-hint]');
+        if (!viewport || !canvas) return;
+
+        const setScale = (next) => {
+          entry.scale = Math.max(0.65, Math.min(2.1, Number(next.toFixed(2))));
+          canvas.style.transform = `scale(${entry.scale})`;
+          if (zoomLbl) zoomLbl.textContent = `${Math.round(entry.scale * 100)}%`;
+        };
+
+        if (!entry.wired) {
+          entry.wired = true;
+          entry.shell.querySelector('[data-mmd-in]')?.addEventListener('click', () => setScale(entry.scale + 0.15));
+          entry.shell.querySelector('[data-mmd-out]')?.addEventListener('click', () => setScale(entry.scale - 0.15));
+          entry.shell.querySelector('[data-mmd-reset]')?.addEventListener('click', () => {
+            setScale(1);
+            canvas.classList.remove('has-node-focus');
+            canvas.querySelectorAll('.is-focused').forEach((n) => n.classList.remove('is-focused'));
+            viewport.scrollTo({ left: 0, top: 0, behavior: 'smooth' });
+            if (hintEl) hintEl.textContent = '点击任意节点可聚焦查看；支持缩放与按住拖拽平移';
+          });
+
+          // 鼠标拖拽平移
+          let dragging = false, sx = 0, sy = 0, sl = 0, st = 0;
+          viewport.addEventListener('pointerdown', (e) => {
+            if (e.target.closest('.node')) return;
+            dragging = true;
+            viewport.classList.add('is-dragging');
+            sx = e.clientX; sy = e.clientY;
+            sl = viewport.scrollLeft; st = viewport.scrollTop;
+          });
+          window.addEventListener('pointermove', (e) => {
+            if (!dragging) return;
+            viewport.scrollLeft = sl - (e.clientX - sx);
+            viewport.scrollTop = st - (e.clientY - sy);
+          });
+          window.addEventListener('pointerup', () => {
+            dragging = false;
+            viewport.classList.remove('is-dragging');
+          });
+        }
+
+        // 点击节点高亮聚焦
+        const nodes = Array.from(canvas.querySelectorAll('svg .node'));
+        nodes.forEach((node) => {
+          node.setAttribute('tabindex', '0');
+          node.setAttribute('role', 'button');
+          const focusNode = () => {
+            const already = node.classList.contains('is-focused') && canvas.classList.contains('has-node-focus');
+            canvas.querySelectorAll('.is-focused').forEach((n) => n.classList.remove('is-focused'));
+            if (already) {
+              canvas.classList.remove('has-node-focus');
+              if (hintEl) hintEl.textContent = '已取消聚焦 · 点击任意节点可再次高亮';
+              return;
+            }
+            canvas.classList.add('has-node-focus');
+            node.classList.add('is-focused');
+            const label = (node.textContent || '').replace(/\s+/g, ' ').trim();
+            if (hintEl) hintEl.textContent = `当前聚焦节点：${label}（再次点击取消聚焦）`;
+          };
+          node.addEventListener('click', (e) => { e.stopPropagation(); focusNode(); });
+          node.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); focusNode(); }
+          });
+        });
+      }
+
+      import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs')
+        .then(async ({ default: mermaid }) => {
+          let renderCount = 0;
+          async function renderAll() {
+            const dark = isDarkMode();
+            mermaid.initialize({
+              startOnLoad: false,
+              securityLevel: 'loose',
+              theme: dark ? 'dark' : 'base',
+              themeVariables: dark
+                ? {
+                    primaryColor: '#232730',
+                    primaryTextColor: '#F0ECE3',
+                    primaryBorderColor: '#7DB0CF',
+                    lineColor: '#E57A6E',
+                    secondaryColor: '#1A1D22',
+                    tertiaryColor: '#1D2026',
+                    fontFamily: '"ShanxiSans", sans-serif',
+                  }
+                : {
+                    primaryColor: '#FFFDF9',
+                    primaryTextColor: '#1F1D1A',
+                    primaryBorderColor: '#A63329',
+                    lineColor: '#2B536C',
+                    secondaryColor: '#F1ECE1',
+                    tertiaryColor: '#F8F5EE',
+                    fontFamily: '"ShanxiSans", sans-serif',
+                  },
+            });
+            renderCount += 1;
+            for (const entry of diagramEntries) {
+              if (!entry.src) continue;
+              try {
+                const { svg } = await mermaid.render(`mmd-g-${entry.idx}-${renderCount}`, entry.src);
+                const canvas = entry.shell.querySelector('.mermaid-canvas');
+                if (canvas) {
+                  canvas.innerHTML = svg;
+                  canvas.classList.remove('has-node-focus');
+                  wireInteractiveSvg(entry);
+                }
+              } catch {
+                const canvas = entry.shell.querySelector('.mermaid-canvas');
+                if (canvas) canvas.innerHTML = `<pre style="margin:0;"><code>${entry.src.replaceAll('<', '&lt;')}</code></pre>`;
+              }
+            }
+          }
+          await renderAll();
+          window.addEventListener('shanxi:themechange', () => renderAll());
+        })
+        .catch(() => {
+          diagramEntries.forEach((entry) => {
+            const canvas = entry.shell.querySelector('.mermaid-canvas');
+            if (canvas) canvas.innerHTML = `<pre style="margin:0;"><code>${entry.src.replaceAll('<', '&lt;')}</code></pre>`;
+          });
+        });
+    }
+  })();
 </script>

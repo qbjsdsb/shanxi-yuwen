@@ -1,48 +1,180 @@
 ---
 import soloSamples from '../data/solo-samples.json';
+
+const sample5 = soloSamples[1];
+const sample10 = soloSamples[3];
 ---
-<div class="solo-bench">
-  <div class="solo-tabs" role="tablist" aria-label="SOLO评分四档切换">
+<div class="solo-bench" id="solo-bench">
+  <div class="solo-topbar">
+    <div class="solo-mode-seg" role="group" aria-label="SOLO 对照模式切换">
+      <button type="button" class="solo-mode-btn is-active" data-solo-mode="tabs" aria-pressed="true">四档逐级精读</button>
+      <button type="button" class="solo-mode-btn" data-solo-mode="compare" aria-pressed="false">5 分痛点 vs 10 分满分并排对比</button>
+    </div>
+    <div class="solo-anatomy-tools" id="solo-anatomy-tools">
+      <span class="anatomy-lbl">10 分结构透视：</span>
+      <button type="button" class="anatomy-btn is-active" data-hl="all" aria-pressed="true">全部标出</button>
+      <button type="button" class="anatomy-btn" data-hl="slice" aria-pressed="false">原文短切片</button>
+      <button type="button" class="anatomy-btn" data-hl="contrast" aria-pressed="false">双重境界对照</button>
+      <button type="button" class="anatomy-btn" data-hl="theme" aria-pressed="false">哲理升华</button>
+    </div>
+  </div>
+
+  <!-- 模式一：四档切换 -->
+  <div id="solo-tabs-view">
+    <div class="solo-tabs" role="tablist" aria-label="SOLO评分四档切换">
+      {soloSamples.map((s, idx) => (
+        <button
+          type="button"
+          class="solo-tab"
+          role="tab"
+          id={`solo-tab-${idx}`}
+          aria-controls={`solo-panel-${idx}`}
+          aria-selected={idx === 3 ? 'true' : 'false'}
+        >
+          <span class="solo-tab-score tabular">{s.score}</span>
+          <span class="solo-tab-lvl">{s.level}</span>
+        </button>
+      ))}
+    </div>
+
     {soloSamples.map((s, idx) => (
-      <button
-        type="button"
-        class="solo-tab"
-        role="tab"
-        id={`solo-tab-${idx}`}
-        aria-controls={`solo-panel-${idx}`}
-        aria-selected={idx === 3 ? 'true' : 'false'}
+      <div
+        class="solo-panel"
+        role="tabpanel"
+        id={`solo-panel-${idx}`}
+        aria-labelledby={`solo-tab-${idx}`}
+        hidden={idx !== 3}
       >
-        <span class="solo-tab-score tabular">{s.score}</span>
-        <span class="solo-tab-lvl">{s.level}</span>
-      </button>
+        <div class="solo-panel-head">
+          <span class:list={['badge', idx === 3 ? 'badge--accent' : idx === 2 ? 'badge--indigo' : 'badge--ochre']}>
+            {s.tag}
+          </span>
+          <span class="solo-meta">2026 真题《千里寻恩记》实写样本 · {s.wordCount}</span>
+        </div>
+
+        {idx === 3 ? (
+          <blockquote class="solo-quote solo-annotated" data-hl-mode="all">
+            <span class="hl-contrast">难忘与遗忘，折射两种人生境界。</span>同一场 1942 年的风雪相救，却在岁月里生出截然相反的记忆走向：<span class="hl-contrast">于“我”而言，是刻骨的“难忘”</span>——<span class="hl-slice">十五年牢记笑貌、千里绕路寻访、在战火中每忆及便充满力量</span>，受恩者把善意铸成了生命底色，显出知恩笃行的赤子境界；<span class="hl-contrast">于白大爷而言，却是彻底的“遗忘”</span>——<span class="hl-slice">误认“赵本根”、“想了半天”才忆起、视二百元谢礼为“侮辱”而只求照片留念</span>，施恩者把舍命相救活成了不值一提的本分，显出超脱功利的澄明境界。<span class="hl-theme">看似矛盾的一记一忘，实则相映成辉：正因有人不忘，善意才有回响；正因有人不记，善良才归于纯粹。</span>
+          </blockquote>
+        ) : (
+          <blockquote class="solo-quote">{s.sample}</blockquote>
+        )}
+
+        <p class="solo-diag"><strong>阅卷诊断：</strong>{s.diagnosis}</p>
+      </div>
     ))}
   </div>
 
-  {soloSamples.map((s, idx) => (
-    <div
-      class="solo-panel"
-      role="tabpanel"
-      id={`solo-panel-${idx}`}
-      aria-labelledby={`solo-tab-${idx}`}
-      hidden={idx !== 3}
-    >
-      <div class="solo-panel-head">
-        <span class:list={['badge', idx === 3 ? 'badge--accent' : idx === 2 ? 'badge--slate' : 'badge--ochre']}>
-          {s.tag}
-        </span>
-        <span class="solo-meta">2026 真题《千里寻恩记》实写样本 · {s.wordCount}</span>
+  <!-- 模式二：5 分痛点 vs 10 分满分同屏手术对比 -->
+  <div class="solo-compare-grid" id="solo-compare-view" hidden>
+    <article class="compare-card compare-card--low">
+      <div class="compare-head">
+        <span class="badge badge--ochre">4–6 分 · 多点结构（复述痛点）</span>
+        <span class="solo-meta">{sample5.wordCount}</span>
       </div>
-      <blockquote class="solo-quote">{s.sample}</blockquote>
-      <p class="solo-diag"><strong>阅卷诊断：</strong>{s.diagnosis}</p>
-    </div>
-  ))}
+      <blockquote class="solo-quote solo-quote--muted">{sample5.sample}</blockquote>
+      <p class="solo-diag"><strong>为何卡死中档：</strong>{sample5.diagnosis}</p>
+    </article>
+
+    <article class="compare-card compare-card--high">
+      <div class="compare-head">
+        <span class="badge badge--accent">9–10 分 · 拓展抽象（满分标杆）</span>
+        <span class="solo-meta">{sample10.wordCount}</span>
+      </div>
+      <blockquote class="solo-quote solo-annotated" data-hl-mode="all">
+        <span class="hl-contrast">难忘与遗忘，折射两种人生境界。</span>同一场 1942 年的风雪相救，却在岁月里生出截然相反的记忆走向：<span class="hl-contrast">于“我”而言，是刻骨的“难忘”</span>——<span class="hl-slice">十五年牢记笑貌、千里绕路寻访、在战火中每忆及便充满力量</span>，受恩者把善意铸成了生命底色，显出知恩笃行的赤子境界；<span class="hl-contrast">于白大爷而言，却是彻底的“遗忘”</span>——<span class="hl-slice">误认“赵本根”、“想了半天”才忆起、视二百元谢礼为“侮辱”而只求照片留念</span>，施恩者把舍命相救活成了不值一提的本分，显出超脱功利的澄明境界。<span class="hl-theme">看似矛盾的一记一忘，实则相映成辉：正因有人不忘，善意才有回响；正因有人不记，善良才归于纯粹。</span>
+      </blockquote>
+      <p class="solo-diag"><strong>升格密钥：</strong>{sample10.diagnosis}</p>
+    </article>
+  </div>
 </div>
 
 <style>
+  .solo-bench {
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
+
+  .solo-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem 1rem;
+    padding: 0.8rem 1.2rem;
+    background: var(--bg-subtle);
+    border-block-end: 1px solid var(--rule);
+  }
+
+  .solo-mode-seg {
+    display: inline-flex;
+    padding: 0.18rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--rule-strong);
+    background: var(--bg);
+    gap: 0.18rem;
+  }
+
+  .solo-mode-btn {
+    min-block-size: 1.9rem;
+    padding: 0.2rem 0.68rem;
+    border: 0;
+    border-radius: 0.25rem;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+  }
+
+  .solo-mode-btn.is-active {
+    background: var(--surface);
+    color: var(--accent);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .solo-anatomy-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.32rem;
+  }
+
+  .anatomy-lbl {
+    font-size: 0.76rem;
+    color: var(--ink-tertiary);
+    margin-inline-end: 0.15rem;
+  }
+
+  .anatomy-btn {
+    padding: 0.18rem 0.52rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    color: var(--ink-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+  }
+
+  .anatomy-btn.is-active {
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
   .solo-tabs {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    border-block-end: 1px solid var(--rule-strong);
+    border-block-end: 1px solid var(--rule);
+    background: var(--bg);
   }
 
   .solo-tab {
@@ -50,7 +182,7 @@ import soloSamples from '../data/solo-samples.json';
     flex-direction: column;
     align-items: flex-start;
     gap: 0.15rem;
-    padding: 0.85rem 0.9rem;
+    padding: 0.88rem 1rem;
     border: 0;
     border-block-end: 2.5px solid transparent;
     margin-block-end: -1px;
@@ -58,18 +190,18 @@ import soloSamples from '../data/solo-samples.json';
     color: var(--ink-tertiary);
     text-align: start;
     cursor: pointer;
-    transition: color 0.18s, border-color 0.18s, background-color 0.18s;
+    transition: color 0.16s, border-color 0.16s, background-color 0.16s;
   }
 
   .solo-tab:hover {
     color: var(--ink);
-    background: var(--bg-subtle);
+    background: var(--surface-hover);
   }
 
   .solo-tab[aria-selected="true"] {
     color: var(--accent);
     border-block-end-color: var(--accent);
-    background: var(--bg-subtle);
+    background: var(--surface);
   }
 
   .solo-tab-score {
@@ -78,21 +210,17 @@ import soloSamples from '../data/solo-samples.json';
     font-weight: 700;
   }
 
-  .solo-tab-lvl {
-    font-size: 0.78rem;
-  }
+  .solo-tab-lvl { font-size: 0.78rem; }
 
   .solo-panel {
     padding: 1.4rem 1.5rem;
-    border-block-end: 1px solid var(--rule);
-    background: var(--bg);
+    background: var(--surface);
   }
 
-  .solo-panel[hidden] {
-    display: none;
-  }
+  .solo-panel[hidden] { display: none; }
 
-  .solo-panel-head {
+  .solo-panel-head,
+  .compare-head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -108,24 +236,82 @@ import soloSamples from '../data/solo-samples.json';
 
   .solo-quote {
     margin: 0 0 1rem;
-    padding: 1rem 1.25rem;
-    border-inline-start: 3px solid var(--accent);
-    background: var(--bg-subtle);
+    padding: 1.05rem 1.3rem;
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    border: 1px solid var(--rule);
+    border-inline-start: 3.5px solid var(--accent);
+    background: var(--bg);
     font-family: var(--font-kai);
-    font-size: 1.04rem;
-    line-height: 1.8;
+    font-size: 1.06rem;
+    line-height: 1.88;
     color: var(--ink);
+  }
+
+  .solo-quote--muted {
+    border-inline-start-color: var(--ochre);
+    color: var(--ink-secondary);
+  }
+
+  /* 结构透视高亮 */
+  .solo-annotated span {
+    border-radius: 0.22rem;
+    padding: 0.04rem 0.16rem;
+    transition: background-color 0.2s, color 0.2s;
+  }
+
+  .solo-annotated[data-hl-mode="all"] .hl-slice,
+  .solo-annotated[data-hl-mode="slice"] .hl-slice {
+    background: var(--indigo-soft);
+    border-block-end: 1.5px solid var(--indigo);
+  }
+
+  .solo-annotated[data-hl-mode="all"] .hl-contrast,
+  .solo-annotated[data-hl-mode="contrast"] .hl-contrast {
+    background: var(--ochre-soft);
+    border-block-end: 1.5px solid var(--ochre);
+  }
+
+  .solo-annotated[data-hl-mode="all"] .hl-theme,
+  .solo-annotated[data-hl-mode="theme"] .hl-theme {
+    background: var(--accent-soft);
+    border-block-end: 1.5px solid var(--accent);
+    color: var(--accent);
   }
 
   .solo-diag {
     margin: 0;
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     color: var(--ink-secondary);
+    line-height: 1.65;
   }
 
-  @media (max-width: 44rem) {
+  .solo-compare-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+    padding: 1.35rem 1.45rem;
+  }
+
+  .solo-compare-grid[hidden] { display: none; }
+
+  .compare-card {
+    padding: 1.15rem 1.25rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--rule);
+    background: var(--bg);
+  }
+
+  .compare-card--high {
+    border-color: var(--accent-border);
+    background: var(--surface);
+  }
+
+  @media (max-width: 52rem) {
     .solo-tabs {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .solo-compare-grid {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>
@@ -148,6 +334,38 @@ import soloSamples from '../data/solo-samples.json';
           next.focus();
           next.click();
         }
+      });
+    });
+
+    // 模式切换：四档精读 ↔ 5分 vs 10分并排对照
+    const modeBtns = Array.from(document.querySelectorAll('[data-solo-mode]'));
+    const tabsView = document.getElementById('solo-tabs-view');
+    const compareView = document.getElementById('solo-compare-view');
+    modeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-solo-mode') || 'tabs';
+        modeBtns.forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-pressed', String(on));
+        });
+        if (tabsView) tabsView.hidden = mode !== 'tabs';
+        if (compareView) compareView.hidden = mode !== 'compare';
+      });
+    });
+
+    // 10 分结构高亮按钮
+    const hlBtns = Array.from(document.querySelectorAll('[data-hl]'));
+    const annotatedBlocks = Array.from(document.querySelectorAll('.solo-annotated'));
+    hlBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-hl') || 'all';
+        hlBtns.forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-pressed', String(on));
+        });
+        annotatedBlocks.forEach((el) => el.setAttribute('data-hl-mode', mode));
       });
     });
   })();

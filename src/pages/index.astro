@@ -11,96 +11,129 @@ const lessonList = (await getCollection('lessons')).sort((a, b) => a.data.order 
 const examList = (await getCollection('exams')).sort((a, b) => a.data.order - b.data.order);
 ---
 <BaseLayout title={SITE.name} description={SITE.description} indexable={false}>
-  <!-- 极简扉页：大幅留白，一句定位，不自我推销 -->
+  <!-- 温润现代书院扉页：宣纸微韵 × 传统印记 × 现代结构 -->
   <section class="frontispiece">
-    <div class="container">
-      <p class="kicker">山西初中语文 · 2017—2027</p>
-      <h1 class="front-title">三晋语研</h1>
-      <p class="front-line">十年中考实证、新版六册教材与逐课教学档案。</p>
+    <svg class="front-ornament" aria-hidden="true" viewBox="0 0 320 320" fill="none">
+      <circle cx="160" cy="160" r="144" stroke="currentColor" stroke-width="0.9" stroke-dasharray="3 6" />
+      <circle cx="160" cy="160" r="106" stroke="currentColor" stroke-width="0.7" />
+      <rect x="78" y="78" width="164" height="164" stroke="currentColor" stroke-width="0.7" transform="rotate(45 160 160)" />
+    </svg>
 
-      <div class="hero-links">
-        <a class="btn btn--primary" href={`${SITE.base}/research/`}>中考调研展厅</a>
-        <a class="text-link" href={`${SITE.base}/textbooks/`}>新版教材展厅 →</a>
-        <a class="text-link" href={`${SITE.base}/lessons/`}>逐课教研 →</a>
-        <a class="text-link" href={`${SITE.base}/exams/`}>试卷与真题 →</a>
+    <div class="container front-inner">
+      <div class="front-head">
+        <p class="kicker">山西初中语文教研档案 · 2017—2027</p>
+        <div class="front-title-row">
+          <h1 class="front-title">三晋语研</h1>
+          <span class="front-seal" aria-hidden="true">教研<br />实证</span>
+        </div>
+        <p class="front-line">
+          以十年真卷实证为经，以修订六册教材为纬，兼收逐课教案与原创示范卷。
+        </p>
+        <p class="front-motto">—— 全站图谱均为交互式矢量绘制，全部数据表支持实时排序与检索</p>
+
+        <div class="hero-links">
+          <a class="btn btn--primary" href={`${SITE.base}/research/`}>进入中考调研展厅</a>
+          <a class="btn" href={`${SITE.base}/textbooks/`}>新版六册教材展厅</a>
+          <a class="text-link" href={`${SITE.base}/radar/`}>考情雷达与工作台 →</a>
+          <a class="text-link" href={`${SITE.base}/lessons/`}>逐课教研 →</a>
+          <a class="text-link" href={`${SITE.base}/exams/`}>试卷与真题 →</a>
+        </div>
       </div>
 
-      <!-- 四组实证数字直接排印于纸面，无多余边框 -->
-      <dl class="stat-bar">
-        <div>
-          <dd class="tabular">16.67%</dd>
-          <dt>2027 语文权重（120 / 720）</dt>
-        </div>
-        <div>
-          <dd class="tabular">99.17%</dd>
-          <dt>2026 纯主观建构占比</dt>
-        </div>
-        <div>
-          <dd class="tabular">84.2%</dd>
-          <dt>中高阶认知分值占比</dt>
-        </div>
-        <div>
-          <dd class="tabular">60 篇</dd>
-          <dt>课标古诗文六年审计</dt>
-        </div>
-      </dl>
+      <!-- 四组可点击直达证据源的核心实证数字 -->
+      <div class="stat-bar" aria-label="核心实证指标直达">
+        <a class="stat-card stat-card--accent" href={`${SITE.base}/research/#chart-3`}>
+          <span class="stat-val tabular">16.67%</span>
+          <strong class="stat-lbl">2027 语文新权重</strong>
+          <span class="stat-sub">120 / 720 分 · 同分第一顺位 →</span>
+        </a>
+        <a class="stat-card" href={`${SITE.base}/research/#chart-1`}>
+          <span class="stat-val tabular">99.17%</span>
+          <strong class="stat-lbl">2026 纯主观建构</strong>
+          <span class="stat-sub">传统四选一彻底清零 →</span>
+        </a>
+        <a class="stat-card" href={`${SITE.base}/research/#chart-2`}>
+          <span class="stat-val tabular">84.2%</span>
+          <strong class="stat-lbl">中高阶认知占比</strong>
+          <span class="stat-sub">70 分硬字数读写负荷 →</span>
+        </a>
+        <a class="stat-card" href={`${SITE.base}/radar/`}>
+          <span class="stat-val tabular">60 篇</span>
+          <strong class="stat-lbl">课标古诗文审计</strong>
+          <span class="stat-sub">含 25 篇六年零考预警 →</span>
+        </a>
+      </div>
     </div>
   </section>
 
-  <!-- 两大展厅：开放杂志双栏，无嵌套灰框 -->
+  <!-- 两大核心交互展厅 -->
   <section class="band band--subtle">
     <div class="container showcase-spread">
       <article class="spread-col">
         <p class="kicker">展厅一 · 中考实证</p>
         <h2 class="spread-title">山西省中考语文深度调研</h2>
-        <p class="spread-lead">六年 99 题原卷编码、作文演进、10 项勘误与 9 页全屏汇报模式。</p>
+        <p class="spread-lead">六年 99 题原卷编码、五组交互矢量图、全国七省市坐标对标与 10 页全屏汇报模式。</p>
 
         <div class="spread-visual">
           <EditorialCharts kind="evolution" compact />
         </div>
 
         <div class="spread-links">
-          <a class="more-link" href={`${SITE.base}/research/`}>进入中考展厅 →</a>
+          <a class="more-link" href={`${SITE.base}/research/`}>进入中考展厅（5 组交互图）→</a>
           <a class="text-muted-link" href={`${SITE.base}/radar/`}>60 篇古诗文雷达</a>
         </div>
       </article>
 
-      <article class="spread-col spread-col--right">
+      <article class="spread-col">
         <p class="kicker">展厅二 · 修订教材</p>
         <h2 class="spread-title">新版部编初中语文六册</h2>
-        <p class="spread-lead">七上至九下逐册对照、七项升级、古诗文校勘字与 7 页汇报模式。</p>
+        <p class="spread-lead">七上至九下逐册对照、七项系统升级、古诗文校勘自测与 7 页汇报模式。</p>
 
-        <div class="spread-visual proofing-board">
-          <p class="board-cap">2027 首考必改 · 新版古诗文校勘</p>
-          {textbooksData.proofingChars.map((p) => (
-            <div class="proof-line">
-              <span class="proof-work">{p.text}</span>
-              <span class="proof-old">{p.old}</span>
-              <span class="proof-arr" aria-hidden="true">→</span>
-              <strong class="proof-new">{p.new}</strong>
-            </div>
+        <div class="proofing-board" id="home-proofing-board">
+          <div class="board-head">
+            <span class="board-cap">2027 首考必改 · 新版古诗文校勘字</span>
+            <span class="board-hint">点击任意条查看考情提醒</span>
+          </div>
+          {textbooksData.proofingChars.map((p, idx) => (
+            <button
+              type="button"
+              class:list={['proof-row', idx === 0 && 'is-open']}
+              data-home-proof={idx}
+              aria-expanded={idx === 0 ? 'true' : 'false'}
+            >
+              <div class="proof-line">
+                <span class="proof-work">{p.text}</span>
+                <span class="proof-old">{p.old}</span>
+                <span class="proof-arr" aria-hidden="true">→</span>
+                <strong class="proof-new">{p.new}</strong>
+              </div>
+              <p class="proof-note">{p.note}</p>
+            </button>
           ))}
         </div>
 
         <div class="spread-links">
-          <a class="more-link" href={`${SITE.base}/textbooks/`}>进入教材展厅 →</a>
+          <a class="more-link" href={`${SITE.base}/textbooks/`}>进入教材展厅（六册交互图）→</a>
           <a class="text-muted-link" href={`${SITE.base}/textbooks/six-volumes-quickref/`}>六册速查表</a>
         </div>
       </article>
     </div>
   </section>
 
-  <!-- 极简全站编目：一行一条，零多余解释 -->
+  <!-- 典籍档案总目 -->
   <section class="band">
     <div class="container">
       <div class="section-head">
-        <h2 class="section-title">档案目录</h2>
-        <a class="more-link" href={`${SITE.base}/downloads/`}>谷歌云原件（{resourcesData.files.length} 份）→</a>
+        <div>
+          <p class="kicker">典籍编目</p>
+          <h2 class="section-title">全站教研档案目录</h2>
+        </div>
+        <a class="more-link" href={`${SITE.base}/downloads/`}>谷歌云原件馆（{resourcesData.files.length} 份）→</a>
       </div>
 
       <div class="catalog-grid">
-        <div>
-          <p class="cat-group-label">研究与试卷</p>
+        <div class="cat-card">
+          <p class="cat-group-label">研究报告与示范真卷</p>
           <ul class="cat-list">
             {researchList.map((item) => (
               <li>
@@ -121,8 +154,8 @@ const examList = (await getCollection('exams')).sort((a, b) => a.data.order - b.
           </ul>
         </div>
 
-        <div>
-          <p class="cat-group-label">逐课教研与工具</p>
+        <div class="cat-card">
+          <p class="cat-group-label">逐课教研与交互工作台</p>
           <ul class="cat-list">
             {lessonList.map((item) => (
               <li>
@@ -134,8 +167,8 @@ const examList = (await getCollection('exams')).sort((a, b) => a.data.order - b.
             ))}
             <li>
               <a href={`${SITE.base}/radar/`}>
-                <span>60 篇古诗文审计雷达 · 12 部名著 · SOLO 四档</span>
-                <time>交互工具</time>
+                <span>60 篇古诗文热力矩阵 · 12 部名著 · SOLO 对照 · 150 分钟配速</span>
+                <time>交互工作台</time>
               </a>
             </li>
           </ul>
@@ -147,110 +180,225 @@ const examList = (await getCollection('exams')).sort((a, b) => a.data.order - b.
 
 <style>
   .frontispiece {
-    padding-block: clamp(3.8rem, 10dvh, 6.75rem) clamp(2.5rem, 6dvh, 4.25rem);
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(3.4rem, 9dvh, 6rem) clamp(2.8rem, 6.5dvh, 4.5rem);
+    background:
+      radial-gradient(62rem 28rem at 88% 8%, var(--accent-soft), transparent 62%),
+      radial-gradient(46rem 24rem at 10% 95%, var(--indigo-soft), transparent 64%),
+      var(--bg);
+  }
+
+  .front-ornament {
+    position: absolute;
+    inset-block-start: -3.5rem;
+    inset-inline-end: max(-4rem, calc(50% - 42rem));
+    inline-size: clamp(16rem, 28vw, 24rem);
+    block-size: auto;
+    color: var(--accent);
+    opacity: 0.08;
+    pointer-events: none;
+  }
+
+  .front-inner {
+    position: relative;
+    z-index: 1;
+  }
+
+  .front-title-row {
+    display: flex;
+    align-items: center;
+    gap: 1.05rem;
   }
 
   .front-title {
     margin: 0;
     font-family: var(--font-serif);
-    font-size: clamp(2.75rem, 1.9rem + 3.4vw, 4.65rem);
+    font-size: clamp(2.85rem, 2rem + 3.4vw, 4.7rem);
     font-weight: 700;
     line-height: 1.08;
-    letter-spacing: -0.025em;
+    letter-spacing: 0.02em;
+  }
+
+  /* 传统书画压角闲章细节 */
+  .front-seal {
+    display: inline-grid;
+    place-items: center;
+    padding: 0.34rem 0.42rem;
+    border-radius: 0.28rem;
+    border: 1.5px solid var(--accent);
+    color: var(--accent);
+    background: var(--accent-soft);
+    font-family: var(--font-serif);
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: 0.08em;
+    text-align: center;
   }
 
   .front-line {
-    margin: 1.05rem 0 0;
+    margin: 1.15rem 0 0;
+    max-inline-size: 46ch;
     font-family: var(--font-serif);
     font-size: clamp(1.08rem, 0.96rem + 0.45vw, 1.32rem);
     color: var(--ink-secondary);
-    line-height: 1.55;
+    line-height: 1.62;
   }
 
+  .front-motto {
+    margin: 0.45rem 0 0;
+    font-family: var(--font-kai);
+    font-size: 0.98rem;
+    color: var(--ink-tertiary);
+  }
+
+  /* 四组直达实证卡片 */
   .stat-bar {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1.25rem 2rem;
-    margin: clamp(2.75rem, 6.5dvh, 4.5rem) 0 0;
-    padding-block-start: 1.6rem;
-    border-block-start: 1.5px solid var(--ink);
+    gap: 1rem;
+    margin-block-start: clamp(2.4rem, 5.5dvh, 3.8rem);
   }
 
-  .stat-bar dd {
-    margin: 0 0 0.25rem;
+  .stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+    padding: 1.2rem 1.3rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+    text-decoration: none;
+    transition: transform 0.18s var(--ease-out), border-color 0.18s, box-shadow 0.18s;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent-border);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .stat-card--accent {
+    border-block-start: 2.5px solid var(--accent);
+  }
+
+  .stat-val {
     font-family: var(--font-serif);
-    font-size: clamp(1.65rem, 1.25rem + 1.3vw, 2.35rem);
+    font-size: clamp(1.65rem, 1.25rem + 1.2vw, 2.25rem);
     font-weight: 700;
     line-height: 1.1;
     color: var(--ink);
   }
 
-  .stat-bar > div:first-child dd {
+  .stat-card--accent .stat-val {
     color: var(--accent);
   }
 
-  .stat-bar dt {
-    font-size: 0.82rem;
+  .stat-lbl {
+    font-size: 0.9rem;
+    color: var(--ink);
+    margin-block-start: 0.15rem;
+  }
+
+  .stat-sub {
+    font-size: 0.78rem;
     color: var(--ink-tertiary);
   }
 
-  /* 杂志双栏展厅 */
+  .stat-card:hover .stat-sub {
+    color: var(--accent);
+  }
+
+  /* 两大展厅 */
   .showcase-spread {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(2rem, 4.5vw, 4.5rem);
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: clamp(1.75rem, 4vw, 3.25rem);
     align-items: start;
   }
 
-  .spread-col--right {
-    padding-inline-start: clamp(0rem, 3vw, 2.5rem);
-    border-inline-start: 1px solid var(--rule-strong);
-  }
-
   .spread-title {
-    margin: 0 0 0.55rem;
+    margin: 0 0 0.5rem;
     font-family: var(--font-serif);
-    font-size: clamp(1.45rem, 1.15rem + 0.9vw, 1.95rem);
-    line-height: 1.25;
+    font-size: clamp(1.42rem, 1.12rem + 0.85vw, 1.9rem);
+    line-height: 1.26;
   }
 
   .spread-lead {
-    margin: 0 0 1.6rem;
-    font-size: 0.94rem;
+    margin: 0 0 1.35rem;
+    font-size: 0.92rem;
     color: var(--ink-secondary);
   }
 
   .spread-visual {
-    padding-block: 1.1rem;
-    border-block: 1px solid var(--rule);
-    margin-block-end: 1.25rem;
+    margin-block-end: 1.2rem;
+  }
+
+  .proofing-board {
+    border-radius: var(--radius-md);
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    margin-block-end: 1.2rem;
+  }
+
+  .board-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.8rem 1.15rem;
+    background: var(--bg-subtle);
+    border-block-end: 1px solid var(--rule);
   }
 
   .board-cap {
-    margin: 0 0 0.85rem;
-    font-size: 0.78rem;
-    font-weight: 600;
+    font-family: var(--font-serif);
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .board-hint {
+    font-size: 0.74rem;
     color: var(--ink-tertiary);
   }
+
+  .proof-row {
+    display: block;
+    inline-size: 100%;
+    padding: 0.85rem 1.15rem;
+    border: 0;
+    border-block-end: 1px solid var(--rule);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition: background-color 0.16s;
+  }
+
+  .proof-row:last-child { border-block-end: 0; }
+  .proof-row:hover { background: var(--surface-hover); }
+  .proof-row.is-open { background: var(--accent-soft); }
 
   .proof-line {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.45rem 0.65rem;
-    padding-block: 0.52rem;
-    border-block-end: 1px solid var(--rule);
+    gap: 0.4rem 0.6rem;
     font-size: 0.9rem;
-  }
-
-  .proof-line:last-child {
-    border-block-end: 0;
   }
 
   .proof-work {
     font-family: var(--font-serif);
     font-weight: 700;
     min-inline-size: 6.5rem;
+    color: var(--ink);
   }
 
   .proof-old {
@@ -259,13 +407,23 @@ const examList = (await getCollection('exams')).sort((a, b) => a.data.order - b.
     font-size: 0.84rem;
   }
 
-  .proof-arr {
-    color: var(--ink-tertiary);
-  }
+  .proof-arr { color: var(--ink-tertiary); }
 
   .proof-new {
     font-family: var(--font-serif);
     color: var(--accent);
+  }
+
+  .proof-note {
+    display: none;
+    margin: 0.45rem 0 0;
+    font-size: 0.82rem;
+    line-height: 1.58;
+    color: var(--ink-secondary);
+  }
+
+  .proof-row.is-open .proof-note {
+    display: block;
   }
 
   .spread-links {
@@ -282,65 +440,75 @@ const examList = (await getCollection('exams')).sort((a, b) => a.data.order - b.
   }
 
   .text-muted-link:hover {
-    color: var(--ink);
+    color: var(--accent);
     text-decoration: underline;
     text-underline-offset: 3px;
   }
 
-  /* 编目区 */
+  /* 典籍编目卡片 */
   .catalog-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(2rem, 4.5vw, 4rem);
+    gap: 1.5rem;
+  }
+
+  .cat-card {
+    padding: 1.35rem 1.5rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
   }
 
   .cat-group-label {
     margin: 0 0 0.75rem;
-    font-size: 0.78rem;
+    font-family: var(--font-serif);
+    font-size: 0.86rem;
     font-weight: 700;
-    letter-spacing: 0.08em;
-    color: var(--ink-tertiary);
+    letter-spacing: 0.06em;
+    color: var(--accent);
   }
 
   .cat-list {
     list-style: none;
     margin: 0;
     padding: 0;
-    border-block-start: 1px solid var(--rule-strong);
+    border-block-start: 1px solid var(--rule);
   }
 
-  .cat-list li {
-    border-block-end: 1px solid var(--rule);
-  }
+  .cat-list li { border-block-end: 1px solid var(--rule); }
+  .cat-list li:last-child { border-block-end: 0; }
 
   .cat-list a {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
     gap: 1rem;
-    padding-block: 0.88rem;
+    padding-block: 0.82rem;
     text-decoration: none;
-    transition: color 0.16s;
+    transition: color 0.16s, padding-inline-start 0.16s;
+  }
+
+  .cat-list a:hover {
+    padding-inline-start: 0.25rem;
   }
 
   .cat-list a span {
     font-family: var(--font-serif);
-    font-size: 0.98rem;
+    font-size: 0.96rem;
     font-weight: 700;
     color: var(--ink);
   }
 
-  .cat-list a:hover span {
-    color: var(--accent);
-  }
+  .cat-list a:hover span { color: var(--accent); }
 
   .cat-list time {
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     color: var(--ink-tertiary);
     white-space: nowrap;
   }
 
-  @media (max-width: 58rem) {
+  @media (max-width: 62rem) {
     .stat-bar {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -348,11 +516,24 @@ const examList = (await getCollection('exams')).sort((a, b) => a.data.order - b.
     .catalog-grid {
       grid-template-columns: minmax(0, 1fr);
     }
-    .spread-col--right {
-      padding-inline-start: 0;
-      padding-block-start: 2rem;
-      border-inline-start: 0;
-      border-block-start: 1px solid var(--rule-strong);
-    }
   }
 </style>
+
+<script is:inline>
+  (() => {
+    const rows = Array.from(document.querySelectorAll('[data-home-proof]'));
+    rows.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const isOpen = btn.classList.contains('is-open');
+        rows.forEach((r) => {
+          r.classList.remove('is-open');
+          r.setAttribute('aria-expanded', 'false');
+        });
+        if (!isOpen) {
+          btn.classList.add('is-open');
+          btn.setAttribute('aria-expanded', 'true');
+        }
+      });
+    });
+  })();
+</script>

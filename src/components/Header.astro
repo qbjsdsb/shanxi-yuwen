@@ -20,6 +20,7 @@ function isCurrent(href: string) {
       <span class="brand-seal" aria-hidden="true">语</span>
       <span class="brand-text">
         <strong>{SITE.name}</strong>
+        <span class="brand-sub">山西初中语文</span>
       </span>
     </a>
 
@@ -31,7 +32,7 @@ function isCurrent(href: string) {
         popovertargetaction="toggle"
         aria-controls="site-menu"
       >
-        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
           <line x1="3" y1="6" x2="21" y2="6" />
           <line x1="3" y1="12" x2="21" y2="12" />
           <line x1="3" y1="18" x2="21" y2="18" />
@@ -54,20 +55,21 @@ function isCurrent(href: string) {
     </nav>
 
     <div class="header-utils">
-      <button type="button" class="util-btn" id="open-search" aria-label="全站中文检索">
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <button type="button" class="util-btn util-btn--search" id="open-search" aria-label="全站中文检索（快捷键 Ctrl+K）">
+        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="8" />
           <line x1="21" y1="21" x2="16.65" y2="16.65" />
         </svg>
         <span class="util-label">检索</span>
+        <kbd class="util-kbd" aria-hidden="true">⌘K</kbd>
       </button>
 
-      <button type="button" class="util-btn theme-toggle" id="theme-toggle" aria-label="切换浅色或深色阅读模式">
+      <button type="button" class="util-btn theme-toggle" id="theme-toggle" aria-label="切换浅色宣纸或深色夜读模式">
         <span class="theme-opt theme-opt--to-dark">
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
           </svg>
-          <span class="visually-hidden">切换为深色阅读模式</span>
+          <span class="visually-hidden">切换为深色夜读模式</span>
         </span>
         <span class="theme-opt theme-opt--to-light">
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -81,7 +83,7 @@ function isCurrent(href: string) {
             <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
             <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
           </svg>
-          <span class="visually-hidden">切换为浅色阅读模式</span>
+          <span class="visually-hidden">切换为浅色宣纸模式</span>
         </span>
       </button>
     </div>
@@ -93,17 +95,29 @@ function isCurrent(href: string) {
     position: sticky;
     inset-block-start: 0;
     z-index: 50;
-    background: color-mix(in oklab, var(--bg) 92%, transparent);
-    backdrop-filter: blur(10px);
+    background: color-mix(in oklab, var(--bg) 90%, transparent);
+    backdrop-filter: blur(12px);
     border-block-end: 1px solid var(--rule);
+    transition: transform 0.24s var(--ease-out), box-shadow 0.2s;
+  }
+
+  /* 遵循 content-first-noise-reduction：向下阅读自动隐退，向上轻划或键盘聚焦即刻显现 */
+  @container scroll-state((scrolled: bottom) and (scrollable: top)) {
+    .site-header:not(:focus-within):not(:has(:popover-open)) {
+      transform: translateY(-100%);
+    }
+  }
+
+  .site-header.is-scroll-hidden:not(:focus-within) {
+    transform: translateY(-100%);
   }
 
   .header-inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1.5rem;
-    min-block-size: 4.15rem;
+    gap: 1.25rem;
+    min-block-size: 4.1rem;
   }
 
   .header-inner > * {
@@ -118,18 +132,25 @@ function isCurrent(href: string) {
     text-decoration: none;
   }
 
+  /* 传统朱砂印章徽记（现代微圆角与内嵌印框线） */
   .brand-seal {
     display: inline-grid;
     place-items: center;
-    inline-size: 1.85rem;
-    block-size: 1.85rem;
-    border-radius: 0.25rem;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: 0.34rem;
     background: var(--accent);
     color: #FFFFFF;
     font-family: var(--font-serif);
     font-weight: 700;
-    font-size: 1rem;
+    font-size: 1.04rem;
     line-height: 1;
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.32), var(--shadow-xs);
+    transition: transform 0.2s var(--ease-out);
+  }
+
+  .site-brand:hover .brand-seal {
+    transform: rotate(-3deg) scale(1.04);
   }
 
   .brand-text {
@@ -140,17 +161,19 @@ function isCurrent(href: string) {
 
   .brand-text strong {
     font-family: var(--font-serif);
-    font-size: 1.08rem;
+    font-size: 1.12rem;
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
   }
 
   .brand-sub {
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     color: var(--ink-tertiary);
+    padding-inline-start: 0.5rem;
+    border-inline-start: 1px solid var(--rule-strong);
   }
 
-  @media (max-width: 48rem) {
+  @media (max-width: 62rem) {
     .brand-sub { display: none; }
   }
 
@@ -163,12 +186,12 @@ function isCurrent(href: string) {
     anchor-name: --menu-button;
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: 0.38rem;
     min-block-size: 2.25rem;
-    padding: 0.35rem 0.75rem;
+    padding: 0.35rem 0.78rem;
     border: 1px solid var(--rule-strong);
-    border-radius: 0.25rem;
-    background: transparent;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: 0.84rem;
@@ -182,38 +205,44 @@ function isCurrent(href: string) {
     padding: 0.5rem;
     position: fixed;
     inset: auto;
-    inset-block-start: 4.1rem;
-    inset-block-start: anchor(--menu-button bottom);
+    inset-block-start: 4.35rem;
     inset-inline-end: 1rem;
-    inline-size: min(82dvw, 18rem);
+    inline-size: min(82dvw, 17.5rem);
     max-block-size: calc(100dvh - 5.5rem);
     overflow: auto;
     border: 1px solid var(--rule-strong);
-    border-radius: 0.35rem;
-    background: var(--bg);
+    border-radius: var(--radius-md);
+    background: var(--surface);
     color: var(--ink);
-    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.16);
+    box-shadow: var(--shadow-float);
+  }
+
+  @supports (top: anchor(bottom)) {
+    .site-menu {
+      inset-block-start: calc(anchor(--menu-button bottom) + 0.4rem);
+    }
   }
 
   .site-menu a {
     display: block;
-    padding: 0.58rem 0.85rem;
+    padding: 0.6rem 0.88rem;
+    border-radius: var(--radius-sm);
     text-decoration: none;
     font-size: 0.9rem;
     font-weight: 500;
     color: var(--ink-secondary);
-    border-block-end: 2px solid transparent;
-    transition: color 0.18s, border-color 0.18s;
+    transition: color 0.16s, background-color 0.16s;
   }
 
   .site-menu a:hover {
     color: var(--ink);
+    background: var(--bg-subtle);
   }
 
   .site-menu a[aria-current="page"] {
     color: var(--accent);
     font-weight: 700;
-    border-block-end-color: var(--accent);
+    background: var(--accent-soft);
   }
 
   /* 宽屏内联导航 */
@@ -225,19 +254,20 @@ function isCurrent(href: string) {
     position: static;
     display: flex;
     align-items: center;
-    gap: 0.2rem;
+    gap: 0.15rem;
     inline-size: auto;
     max-inline-size: none;
     max-block-size: none;
     overflow: visible;
     padding: 0;
     border: 0;
+    border-radius: 0;
     background: transparent;
     box-shadow: none;
   }
 
   .site-header.is-wide .site-menu a {
-    padding: 0.45rem 0.65rem;
+    padding: 0.44rem 0.72rem;
     font-size: 0.88rem;
   }
 
@@ -248,33 +278,51 @@ function isCurrent(href: string) {
   .header-utils {
     display: flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: 0.4rem;
   }
 
   .util-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.35rem;
-    min-inline-size: 2.2rem;
-    min-block-size: 2.2rem;
-    padding: 0.3rem 0.55rem;
-    border: 0;
-    border-radius: 0.25rem;
+    gap: 0.38rem;
+    min-inline-size: 2.25rem;
+    min-block-size: 2.25rem;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
     background: transparent;
     color: var(--ink-secondary);
     font-family: var(--font-sans);
     font-size: 0.84rem;
+    font-weight: 500;
     cursor: pointer;
-    transition: color 0.18s, background-color 0.18s;
+    transition: color 0.16s, background-color 0.16s, border-color 0.16s;
+  }
+
+  .util-btn--search {
+    border-color: var(--rule);
+    background: var(--surface);
+    padding-inline: 0.68rem;
   }
 
   .util-btn:hover {
     color: var(--ink);
-    background: var(--bg-subtle);
+    border-color: var(--rule-strong);
+    background: var(--surface);
   }
 
-  /* 主题切换图标根据实际生效 scheme 自动显隐（不依赖 JS class） */
+  .util-kbd {
+    padding: 0.04rem 0.34rem;
+    border-radius: 0.22rem;
+    border: 1px solid var(--rule);
+    background: var(--bg-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--ink-tertiary);
+  }
+
+  /* 主题切换图标根据实际生效 scheme 自动显隐 */
   .theme-opt--to-light { display: none; }
   .theme-opt--to-dark { display: inline-flex; }
 
@@ -285,14 +333,14 @@ function isCurrent(href: string) {
   :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-opt--to-dark { display: none; }
   :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-opt--to-light { display: inline-flex; }
 
-  @media (max-width: 34rem) {
-    .util-label { display: none; }
+  @media (max-width: 40rem) {
+    .util-label, .util-kbd { display: none; }
+    .util-btn--search { border-color: transparent; background: transparent; padding-inline: 0.45rem; }
   }
 </style>
 
 <script is:inline>
   (() => {
-    // 1. 自适应单语义导航栏（仅当整行放得下时切换为内联）
     const header = document.getElementById('site-header');
     const inner = document.getElementById('header-inner');
     const menu = document.getElementById('site-menu');
@@ -325,7 +373,7 @@ function isCurrent(href: string) {
     const ro = new ResizeObserver(syncNav);
     if (header) ro.observe(header);
 
-    // 2. 二态昼夜阅读切换（遵循 dark-mode-toggle：匹配系统时移除存储以恢复自动跟随）
+    // 二态昼夜阅读切换（遵循 dark-mode-toggle：匹配系统时移除存储以恢复自动跟随）
     const toggleBtn = document.getElementById('theme-toggle');
     const meta = document.querySelector('meta[name="color-scheme"]');
     const osDark = window.matchMedia('(prefers-color-scheme: dark)');
@@ -343,11 +391,13 @@ function isCurrent(href: string) {
         try { localStorage.setItem('color-scheme', target); } catch {}
         if (meta) meta.content = target;
       }
+      window.dispatchEvent(new CustomEvent('shanxi:themechange', { detail: { theme: target } }));
     });
 
     window.addEventListener('storage', (e) => {
       if (e.key === 'color-scheme' && meta) {
         meta.content = (e.newValue === 'light' || e.newValue === 'dark') ? e.newValue : 'light dark';
+        window.dispatchEvent(new CustomEvent('shanxi:themechange'));
       }
     });
   })();
