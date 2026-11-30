@@ -9,9 +9,15 @@ interface Props {
   title: string;
   description?: string;
   currentPath?: string;
+  indexable?: boolean;
 }
 
-const { title, description = SITE.description, currentPath = Astro.url.pathname } = Astro.props;
+const {
+  title,
+  description = SITE.description,
+  currentPath = Astro.url.pathname,
+  indexable = true,
+} = Astro.props;
 const fullTitle = title === SITE.name ? SITE.fullTitle : `${title} | ${SITE.name}`;
 ---
 <!DOCTYPE html>
@@ -28,6 +34,8 @@ const fullTitle = title === SITE.name ? SITE.fullTitle : `${title} | ${SITE.name
         }
       } catch {}
     </script>
+    <link rel="preload" as="font" type="font/woff2" crossorigin href={`${SITE.base}/fonts/serif-sc-bold.woff2`} />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href={`${SITE.base}/fonts/sans-sc-regular.woff2`} />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href={`${SITE.base}/favicon.svg`} />
@@ -35,7 +43,7 @@ const fullTitle = title === SITE.name ? SITE.fullTitle : `${title} | ${SITE.name
   <body>
     <a href="#main-content" class="skip-link visually-hidden">跳至正文内容</a>
     <Header currentPath={currentPath} />
-    <main id="main-content" tabindex="-1" data-pagefind-body>
+    <main id="main-content" tabindex="-1" data-pagefind-body={indexable ? '' : undefined}>
       <slot />
     </main>
     <Footer />

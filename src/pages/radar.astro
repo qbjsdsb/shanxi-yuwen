@@ -7,7 +7,7 @@ import stats from '../data/yearly-stats.json';
 import books from '../data/books-12.json';
 
 const pacing = [
-  { name: '一、古典之美', score: '27分', mins: 25, pct: 16.7, color: 'var(--accent)', tip: '默写3分 + 古诗微赏析4分 + 课内外文言18分；先稳拿确定分' },
+  { name: '一、古典之美', score: '27分', mins: 25, pct: 16.7, color: 'var(--accent)', tip: '默写3分 + 古诗微赏析4分 + 课内外文言18分；先拿确定的分' },
   { name: '二、文学之约', score: '27分', mins: 30, pct: 20.0, color: 'var(--slate)', tip: '基础+现代诗5分 + 名著6分（7分） + 文学大阅读15分（18分，10分短评写足200字）' },
   { name: '三、现实之思', score: '26分', mins: 30, pct: 20.0, color: 'var(--jade)', tip: '议论文10分（12分） + 非连3题16分（18分，Q15(2)两句分号、Q15(3)逐条回应气泡）' },
   { name: '四、心灵之旅', score: '40分', mins: 55, pct: 36.7, color: 'var(--ink)', tip: '审题列提纲8分 + 卷面工整成文45分（650–750字） + 题干核验2分' },
@@ -19,20 +19,31 @@ const pacing = [
   description="课标60篇古诗文六年热力审计表、60空默写学段结构、12部名著T0–T2雷达、2026文学短评SOLO四档样本及150分钟考场黄金配速。"
 >
   <!-- 顶栏导言 -->
-  <section class="band" data-pagefind-body>
+  <section class="band">
     <div class="container">
-      <p class="kicker">INTERACTIVE EXAM RADAR · 2021—2026 AUDIT</p>
-      <h1 class="page-title">山西中考语文考情雷达与工作台</h1>
-      <p class="lead">
-        将 2021—2026 连续六年原卷的 60 篇课标古诗文、60 空默写、12 部名著、SOLO 四档实写样本与 150 分钟配速转化为可即时筛选的教研工具，直服务于课堂切片与初三精准复习。
-      </p>
+      <div class="hero-split">
+        <div>
+          <p class="kicker">考情雷达 · 2021—2026</p>
+          <h1 class="page-title">山西中考语文考情雷达与工作台</h1>
+          <p class="lead">
+            将 2021—2026 连续六年原卷的 60 篇课标古诗文、60 空默写、12 部名著、SOLO 四档实写样本与 150 分钟配速整理为可即时筛选的教研工具，服务于课堂切片与初三复习。
+          </p>
+          <div class="hero-links">
+            <a class="btn btn--primary" href="#classics-audit">筛选 60 篇古诗文</a>
+            <a class="text-link" href={`${SITE.base}/research/`}>返回中考调研展厅 →</a>
+          </div>
+        </div>
 
-      <div class="jump-strip" aria-label="工作台板块快速跳转">
-        <a href="#classics-audit">01 · 60 篇古诗文审计</a>
-        <a href="#dictation-grade">02 · 60 空默写学段账本</a>
-        <a href="#books-radar">03 · 12 部名著雷达</a>
-        <a href="#solo-workbench">04 · SOLO 实写四档工作台</a>
-        <a href="#stylometry">05 · 官方腔调与 150 分钟配速</a>
+        <aside class="hero-aside" aria-label="本页工具索引">
+          <p class="hero-aside-title">工作台五项工具</p>
+          <ul class="hero-aside-list">
+            <li><a href="#classics-audit">01 · 课标 60 篇古诗文审计</a><span>25 篇零出镜</span></li>
+            <li><a href="#dictation-grade">02 · 六年 60 空默写学段账本</a><span>七下占 26.7%</span></li>
+            <li><a href="#books-radar">03 · 12 部名著考查雷达</a><span>5 部 T0 靶区</span></li>
+            <li><a href="#solo-workbench">04 · SOLO 文学短评四档样本</a><span>2026 真题</span></li>
+            <li><a href="#stylometry">05 · 官方句式与 150 分钟配速</a><span>≥1010 字</span></li>
+          </ul>
+        </aside>
       </div>
     </div>
   </section>
@@ -42,14 +53,14 @@ const pacing = [
     <div class="container">
       <div class="section-head">
         <div>
-          <p class="kicker">TOOL 01 · 60 CURRICULUM CLASSICS AUDIT</p>
+          <p class="kicker">工具一 · 60 篇古诗文</p>
           <h2 class="section-title" id="radar-heading">课标 60 篇古诗文六年全覆盖热力审计</h2>
         </div>
         <a class="more-link" href={`${SITE.base}/research/shanxi-zhongkao-2021-2026/`}>查看完整实证章节 →</a>
       </div>
 
       <p class="section-note">
-        支持按考查状态（六年 0 出镜 / 仅默未读 / 已考）、体裁（20 篇文言文 / 40 首古诗词）与篇目关键词实时检索。标红项为 2027 届高优先级“零考盲区”突击标的。
+        支持按考查状态（六年 0 出镜 / 仅默未读 / 已考）、体裁（20 篇文言文 / 40 首古诗词）与篇目关键词实时检索。标红项为 2027 届高优先级“零考盲区”重点复习篇目。
       </p>
 
       <ClassicsRadar />
@@ -61,7 +72,7 @@ const pacing = [
     <div class="container">
       <div class="section-head">
         <div>
-          <p class="kicker">TOOL 02 · SIX-YEAR 60-BLANK DICTATION LEDGER</p>
+          <p class="kicker">工具二 · 60 空默写</p>
           <h2 class="section-title">六年 60 空古诗文默写学段结构</h2>
         </div>
         <span class="meta-hint">数据来源：2021–2026 原卷第 1 题全量统计</span>
@@ -89,13 +100,13 @@ const pacing = [
         </div>
 
         <aside class="dictation-callout">
-          <p class="kicker">KEY INSIGHT · 破除初三突击误区</p>
+          <p class="kicker">要点</p>
           <h3>七八年级撑起 63.3% 默写江山</h3>
           <p>
             六年累计 60 空默写中，<strong>七年级下册独占 16 空（26.7%）</strong>高居六册第一，七八年级合计 38 空占比 63.3%。初一、初二的背诵过关直接决定中考第 1 题 10 分底盘。
           </p>
           <ul class="key-bullets">
-            <li><strong>高频铁盘</strong>：《岳阳楼记》4 考 5 空领跑，《观沧海》《次北固山下》稳居前列。</li>
+            <li><strong>高频篇目</strong>：《岳阳楼记》4 考 5 空领跑，《观沧海》《次北固山下》稳居前列。</li>
             <li><strong>2026 新信号</strong>：首创 2 空“不限篇目初中连续两句”全开放默写，重在主题归类与迁移。</li>
             <li><strong>新版校勘红线</strong>：2026 秋九上《岳阳楼记》恢复 <span class="proof-char">霪</span> 雨霏霏 / 日星隐 <span class="proof-char">耀</span>，须同步校准。</li>
           </ul>
@@ -110,7 +121,7 @@ const pacing = [
     <div class="container">
       <div class="section-head">
         <div>
-          <p class="kicker">TOOL 03 · 12 REQUIRED BOOKS RADAR</p>
+          <p class="kicker">工具三 · 12 部名著</p>
           <h2 class="section-title">12 部整本书阅读 2021–2026 考查雷达与 2027 突击梯队</h2>
         </div>
         <div class="tier-group" role="group" aria-label="按梯队筛选名著">
@@ -168,7 +179,7 @@ const pacing = [
     <div class="container">
       <div class="section-head">
         <div>
-          <p class="kicker">TOOL 04 · SOLO TAXONOMY GRADING BENCHMARK</p>
+          <p class="kicker">工具四 · SOLO 四档</p>
           <h2 class="section-title">10 分文学短评 SOLO 四档同题实写对照台</h2>
         </div>
         <span class="meta-hint">基于 2026 真题《千里寻恩记》 · 键盘左右键可切换</span>
@@ -187,7 +198,7 @@ const pacing = [
     <div class="container">
       <div class="section-head">
         <div>
-          <p class="kicker">TOOL 05 · OFFICIAL STYLOMETRY & 150-MIN PACING</p>
+          <p class="kicker">工具五 · 句式与配速</p>
           <h2 class="section-title">山西官方满分词句公式与 150 分钟考场黄金配速</h2>
         </div>
         <a class="more-link" href={`${SITE.base}/exams/2027-model-paper/`}>在 2027 示范卷中实战演练 →</a>
@@ -218,7 +229,7 @@ const pacing = [
             <strong>① 点明书名与读书方法</strong>（如精读跳读/专题归类/圈点批注）→ <strong>② 举 1–2 个具体人名+关键事件切片</strong>（禁空泛概括）→ <strong>③ 紧扣题干关键词落脚精神成长</strong>。
           </p>
           <p class="formula-tip">
-            <strong>阅卷避坑</strong>：只背“它告诉我要勇敢坚强”而无具体章回人物情节，最高落入 3 分档；写够 100 字以上且嵌入教材明确要求的读书方法名称，稳拿 5–6 分。
+            <strong>阅卷避坑</strong>：只背“它告诉我要勇敢坚强”而无具体章回人物情节，最高落入 3 分档；写够 100 字以上且嵌入教材明确要求的读书方法名称，通常可得 5–6 分。
           </p>
         </article>
       </div>

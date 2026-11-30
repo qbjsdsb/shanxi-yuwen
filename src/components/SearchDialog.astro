@@ -15,7 +15,7 @@ import { SITE } from '../data/site';
       autocomplete="off"
     />
   </div>
-  <p class="search-status" id="search-status">支持全站报告、真题、示范卷、六册教材与逐课设计毫秒级全文检索。</p>
+  <p class="search-status" id="search-status">支持全站报告、真题、示范卷、六册教材与逐课设计全文检索。</p>
   <ul class="search-results" id="search-results"></ul>
 </dialog>
 
@@ -146,7 +146,7 @@ import { SITE } from '../data/site';
       const q = input.value.trim();
       if (!q) {
         list.innerHTML = '';
-        status.textContent = '支持全站报告、真题、示范卷、六册教材与逐课设计毫秒级全文检索。';
+        status.textContent = '支持全站报告、真题、示范卷、六册教材与逐课设计全文检索。';
         return;
       }
       timer = setTimeout(async () => {

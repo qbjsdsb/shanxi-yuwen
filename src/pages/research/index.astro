@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PresentationDeck, { type PresSlide } from '../../components/PresentationDeck.astro';
 import { SITE } from '../../data/site';
 import stats from '../../data/yearly-stats.json';
 import errata from '../../data/errata.json';
@@ -42,9 +43,134 @@ const plates = [
   {
     num: '图版 05',
     title: '全国七大标杆省市中考语文多维特征对标',
-    takeaway: '客观定位“下限友好、上限极硬”：并非最晦涩偏怪，而是全国去选择最彻底、主观写作输出最极致的课改标杆。',
+    takeaway: '客观定位“下限友好、上限极硬”：并非最晦涩偏怪，而是去选择题最彻底、主观写作占比最高的一类。',
     src: `${SITE.base}/charts/图5_全国七大标杆省市中考语文多维特征对标.png`,
     wide: false,
+  },
+];
+
+const slides: PresSlide[] = [
+  {
+    layout: 'cover',
+    section: '山西中考语文实证调研汇报',
+    title: '山西省中考语文十年演进与 2027 新考制前瞻',
+    subtitle: '基于 2021—2026 六套扫描原卷逐题编码（99 题、60 空默写、79 幅多模态图卡）与 2017—2020 十年纵轴溯源',
+    meta: [
+      { label: '核心样本', value: '2021–2026 六套原卷 · 99 题' },
+      { label: '政策面向', value: '2027 届 720 分新考制' },
+      { label: '数据校验', value: '10 项原卷勘误 · 60 篇审计' },
+    ],
+  },
+  {
+    layout: 'metrics',
+    section: '一、战略坐标 · 2027 届 720 分新考制',
+    title: '四组核心实证指标界定山西语文的备考底盘',
+    subtitle: '总分由 850→839→720 分，语文 120 分保持不变，战略地位与思维门槛同步抬升。',
+    metrics: [
+      { value: '16.67%', label: '语文新权重', sub: '总分缩至 720，占 1/6；太原等地同分第一顺位先比语文' },
+      { value: '99.17%', label: '纯主观建构', sub: '传统四选一清零，全卷仅留 1 分字典义项择序' },
+      { value: '84.2%', label: '中高阶认知', sub: '布鲁姆中高阶 101 分，低阶识记六年降至 15.8%' },
+      { value: '70 分', label: '硬字数写作盘', sub: '5 道限定字数写作占 58.3%，150 分钟最低写满 1010 字' },
+    ],
+    takeaway: '结论：刷选择题与死记硬背的提分空间已压缩至 15.8%，备考重心必须转向高密度读写建构与 SOLO 思维分层训练。',
+  },
+  {
+    layout: 'chart',
+    section: '二、卷面演进 · 去选择题与高阶化',
+    title: '客观选择退至 0.83%，中高阶思维稳步抬升至 84.2%',
+    highlightValue: '75.0% → 84.2%',
+    highlightLabel: '六年布鲁姆中高阶认知占比净升 9.2 个百分点',
+    bullets: [
+      '2021 年尚有 8 分客观题（6.67%），2025—2026 压至仅 1 分字典义项选择。',
+      '2026 年取消延续多年的第 2 题书法考查，改设 3 分《诗经·蒹葭》古诗微赏析。',
+      '阅读理解全面情境化，要求考生在真实任务链中做分析、对比与评价。',
+    ],
+    chartSrc: plates[0].src,
+    chartAlt: plates[0].title,
+  },
+  {
+    layout: 'chart',
+    section: '三、分值账本 · 3.0 四板块与大读写负荷',
+    title: '2024 年 17 题缩为 16 题，大作文升至 40 分',
+    highlightValue: '≥ 1,010 字',
+    highlightLabel: '150 分钟考场最低硬性写作字数（占全卷 70 分）',
+    bullets: [
+      '四板块格局定型：古典之美 27 + 文学之约 27 + 现实之思 26 + 心灵之旅 40。',
+      '五道硬字数任务：名著 6 分（80字）、短评 10 分（150字）、说明 6 分（80字）、建言 8 分（100字）、作文 40 分（600字）。',
+      '考场胜负关键在于时间分配与“公式化精炼输出”（如 Q15(2) 两句分号 100–120 字）。',
+    ],
+    chartSrc: plates[1].src,
+    chartAlt: plates[1].title,
+  },
+  {
+    layout: 'chart',
+    section: '四、学段分布 · 60 空默写账本',
+    title: '七年级下册占 26.7% 居首，七八年级合计 63.3%',
+    highlightValue: '63.3%',
+    highlightLabel: '七、八年级古诗文在六年 60 空默写中的合计占比',
+    bullets: [
+      '七下 16 空居全学段第一，初一初二的默写基础直接决定第 1 题 10 分底盘。',
+      '《岳阳楼记》4 考 5 空领跑，但 2026 秋新版已校勘为“霪雨霏霏 / 日星隐耀”。',
+      '2026 年首创 2 空全开放哲理连续两句默写，平时需按主题储备通用名句。',
+    ],
+    chartSrc: plates[3].src,
+    chartAlt: plates[3].title,
+  },
+  {
+    layout: 'chart',
+    section: '五、全国对标 · 七省市坐标定位',
+    title: '山西中考语文客观定位：“下限友好、上限极硬”',
+    highlightValue: '全国标杆',
+    highlightLabel: '去选择最彻底、主观写作输出比重最高的一类课改卷',
+    bullets: [
+      '选文规范清晰，少见偏怪晦涩题，基础扎实的学生容易稳住及格线。',
+      '拉分集中在 10 分文学短评（SOLO 四档）、8 分跨学科建言与 40 分大作文。',
+      '教考高度同步：九上议论文与八上说明文单元要求直接对应真题设问。',
+    ],
+    chartSrc: plates[4].src,
+    chartAlt: plates[4].title,
+  },
+  {
+    layout: 'columns',
+    section: '六、2026 新拐点与 2027 零考盲区',
+    title: '面向 2027 届的三大新变化与重点突击清单',
+    columns: [
+      {
+        tag: '拐点 01 · 古典之美',
+        title: '第 2 题转古诗赏析 + 零考盲区',
+        body: '2026 首撤书法改考 3 分古诗赏析；课标 60 篇中仍有 25 篇六年 0 出镜。',
+        bullets: ['《孟子》全系六年 0 出镜（含新增《得道多助》）', '《邹忌讽齐王纳谏》前移九上且多年未考', '《夜雨寄北》《春望》《黄鹤楼》等 17 首古诗零出镜'],
+      },
+      {
+        tag: '拐点 02 · 整本书与读写',
+        title: '12 部名著精简 + SOLO 深析',
+        body: '2026 真题已提前对齐新版 12 部书单，10 分短评严格按 SOLO 四档给分。',
+        bullets: ['T0 零考名著：《水浒传》《儒林外史》《昆虫记》《经典常谈》', '新版九上新增《唐诗三百首》打通 Q2 古诗', '10 分短评必须引用原文词句切片并升华主旨'],
+      },
+      {
+        tag: '拐点 03 · 新考制落地',
+        title: '三步教学改进路线',
+        body: '以“一手真题 + 新版教材”双线推进，避免依赖网传二手资料。',
+        bullets: ['七八年级抓实默写与说明文，九年级主攻议论思辨与短评', '按 2026 秋新版统一校准霪/耀/谤议等校勘字', '用 2027 原创示范卷限时 150 分钟全真演练'],
+      },
+    ],
+    takeaway: '全套 10 项原卷勘误、60 篇交互雷达与 2027 全真示范卷均已入库本站，可随时在汇报后直接调阅核验。',
+  },
+  {
+    layout: 'table',
+    section: '七、六年原卷全量核验总览（2021—2026）',
+    title: '三代卷面架构与核心选文演进一览',
+    headers: ['年份', '架构', '客观分', '中高阶', '硬字数盘', '第 2 题演进', '大作文（含书写）'],
+    rows: stats.yearly.map((y) => [
+      String(y.year),
+      y.arch,
+      `${y.objectiveScore}分`,
+      `${y.midHighPct}%`,
+      `${y.writingScore}分/${y.minWords}字`,
+      y.q2,
+      y.essay,
+    ]),
+    takeaway: '以上全部数据均经 2021—2026 扫描原卷逐题复核，并已纠正早期资料中的 10 项事实错误。',
   },
 ];
 ---
@@ -53,26 +179,43 @@ const plates = [
   description="2017—2026 山西省中考语文十年演进、六年 99 题量化编码、5 幅高清实证图版与 10 项原卷勘误审计。"
 >
   <!-- 展厅扉页 -->
-  <section class="band" data-pagefind-body>
+  <section class="band">
     <div class="container">
-      <p class="kicker">EXHIBITION 01 · SHANXI ZHONGKAO EMPIRICAL RESEARCH</p>
-      <h1 class="page-title">山西省中考语文深度调研展厅</h1>
-      <p class="lead">
-        基于 2021—2026 连续六套真实扫描原卷逐题编码（99 题、60 空默写、79 幅多模态图卡）与 2017—2020 十年纵轴溯源，面向 2027 届 720 分新考制的全景实证展示。
-      </p>
+      <div class="hero-split">
+        <div>
+          <p class="kicker">展厅一 · 考情实证</p>
+          <h1 class="page-title">山西省中考语文深度调研展厅</h1>
+          <p class="lead">
+            基于 2021—2026 连续六套扫描原卷逐题编码（99 题、60 空默写、79 幅多模态图卡）与 2017—2020 十年纵轴溯源，面向 2027 届 720 分新考制的全景实证展示。
+          </p>
 
-      <div class="hero-bar">
-        <a class="btn btn--primary" href={`${SITE.base}/research/shanxi-zhongkao-2021-2026/`}>阅读全景主报告全文</a>
-        <a class="btn" href={`${SITE.base}/radar/`}>打开 60 篇交互审计雷达</a>
-        {pdfReport && (
-          <a class="btn" href={pdfReport.viewUrl} target="_blank" rel="noopener noreferrer">出版汇报版 PDF ↗</a>
-        )}
-        {pptxDeck && (
-          <a class="btn" href={pptxDeck.viewUrl} target="_blank" rel="noopener noreferrer">10 页旗舰 PPTX ↗</a>
-        )}
+          <div class="hero-links">
+            <button type="button" class="btn btn--primary" data-open-pres="research-deck">
+              进入汇报模式（8 页）
+            </button>
+            <a class="text-link" href={`${SITE.base}/research/shanxi-zhongkao-2021-2026/`}>阅读主报告全文 →</a>
+            <a class="text-link" href={`${SITE.base}/radar/`}>60 篇审计雷达 →</a>
+            {pdfReport && (
+              <a class="text-link" href={pdfReport.viewUrl} target="_blank" rel="noopener noreferrer">PDF 报告 ↗</a>
+            )}
+            {pptxDeck && (
+              <a class="text-link" href={pptxDeck.viewUrl} target="_blank" rel="noopener noreferrer">PPTX 原件 ↗</a>
+            )}
+          </div>
+        </div>
+
+        <aside class="hero-aside" aria-label="本展厅核心脉络">
+          <p class="hero-aside-title">展厅导览</p>
+          <ul class="hero-aside-list">
+            <li><a href="#plates">01 · 五幅实证数据图版</a><span>支持全屏放大</span></li>
+            <li><a href="#ledger">02 · 2021–2026 六年参数总表</a><span>99 题编码</span></li>
+            <li><a href="#errata">03 · 10 项一手原卷勘误审计</a><span>去伪存真</span></li>
+            <li><a href="#monographs">04 · 主报告与速查手册全文</a><span>2 份长文</span></li>
+          </ul>
+        </aside>
       </div>
 
-      <!-- 六大核心实证标尺 -->
+      <!-- 四大核心实证标尺 -->
       <div class="kpi-strip">
         <div class="kpi-cell">
           <span class="kpi-val tabular">16.67%</span>
@@ -87,7 +230,7 @@ const plates = [
         <div class="kpi-cell">
           <span class="kpi-val tabular">84.2%</span>
           <strong>中高阶思维占比</strong>
-          <span>低阶识记六年暴跌至 15.8%</span>
+          <span>低阶识记六年降至 15.8%</span>
         </div>
         <div class="kpi-cell">
           <span class="kpi-val tabular">70 分</span>
@@ -98,12 +241,12 @@ const plates = [
     </div>
   </section>
 
-  <!-- 核心图表展墙（点击任一图版全屏灯箱放大，极适合现场投屏展示！） -->
-  <section class="band band--subtle">
+  <!-- 核心图表展墙 -->
+  <section class="band band--subtle" id="plates">
     <div class="container">
       <div class="section-head">
         <div>
-          <p class="kicker">VISUAL EVIDENCE PLATES</p>
+          <p class="kicker">图版</p>
           <h2 class="section-title">五大实证数据图版（点击全屏放大展示）</h2>
         </div>
         <span style="font-size:0.84rem; color:var(--ink-tertiary);">所有数据均经一手原卷逐题核验</span>
@@ -133,11 +276,11 @@ const plates = [
   </section>
 
   <!-- 2021—2026 六年全卷量化编码表 -->
-  <section class="band">
+  <section class="band" id="ledger">
     <div class="container">
       <div class="section-head">
         <div>
-          <p class="kicker">SIX-YEAR QUANTITATIVE LEDGER</p>
+          <p class="kicker">六年总表</p>
           <h2 class="section-title">2021—2026 六年真题全卷参数一览</h2>
         </div>
         <a class="more-link" href={`${SITE.base}/research/six-year-archive/`}>查看完整速查手册 →</a>
@@ -178,11 +321,11 @@ const plates = [
   </section>
 
   <!-- 10 项一手扫描原卷勘误审计 -->
-  <section class="band band--subtle">
+  <section class="band band--subtle" id="errata">
     <div class="container">
       <div class="section-head">
         <div>
-          <p class="kicker">ACADEMIC RIGOR · FACT-CHECK AUDIT</p>
+          <p class="kicker">勘误审计</p>
           <h2 class="section-title">去伪存真：10 项旧研报与网传解析勘误审计</h2>
         </div>
         <span style="font-size:0.84rem; color:var(--ink-tertiary);">经 2021—2026 扫描原卷逐页对勘</span>
@@ -219,11 +362,11 @@ const plates = [
   </section>
 
   <!-- 完整文献精读入口 -->
-  <section class="band">
+  <section class="band" id="monographs">
     <div class="container">
       <div class="section-head">
         <div>
-          <p class="kicker">FULL MONOGRAPHS</p>
+          <p class="kicker">全文报告</p>
           <h2 class="section-title">深度研究全文文献</h2>
         </div>
       </div>
@@ -245,6 +388,8 @@ const plates = [
       </div>
     </div>
   </section>
+
+  <PresentationDeck id="research-deck" deckTitle="山西中考语文调研汇报" slides={slides} />
 </BaseLayout>
 
 <style>
@@ -258,6 +403,7 @@ const plates = [
   .kpi-strip {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-block-start: 2.25rem;
     border-block: 1.5px solid var(--ink);
   }
 

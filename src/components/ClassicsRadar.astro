@@ -151,13 +151,25 @@ const testedCount = classics.filter((c) => c.status === 'tested').length;
 
 <script is:inline>
   (() => {
-    let statusFilter = 'all';
-    let typeFilter = 'all';
+    const params = new URLSearchParams(window.location.search);
+    let statusFilter = params.get('status') || 'all';
+    let typeFilter = params.get('type') || 'all';
     const rows = Array.from(document.querySelectorAll('#radar-table tbody tr'));
     const countEl = document.getElementById('radar-count');
     const searchEl = document.getElementById('radar-search');
+    if (searchEl && params.get('q')) searchEl.value = params.get('q');
 
-    function applyFilter() {
+    function syncUrl() {
+      const next = new URLSearchParams(window.location.search);
+      if (statusFilter === 'all') next.delete('status'); else next.set('status', statusFilter);
+      if (typeFilter === 'all') next.delete('type'); else next.set('type', typeFilter);
+      const qVal = (searchEl?.value || '').trim();
+      if (!qVal) next.delete('q'); else next.set('q', qVal);
+      const qs = next.toString();
+      history.replaceState(null, '', `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`);
+    }
+
+    function applyFilter(updateUrl = true) {
       const q = (searchEl?.value || '').trim().toLowerCase();
       let shown = 0;
       rows.forEach((tr) => {
@@ -169,26 +181,30 @@ const testedCount = classics.filter((c) => c.status === 'tested').length;
         if (visible) shown++;
       });
       if (countEl) countEl.textContent = `当前显示 ${shown} / ${rows.length} 篇课标古诗文`;
+      if (updateUrl) syncUrl();
     }
 
     document.querySelectorAll('.filter-btn[data-status]').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.status === statusFilter);
       btn.addEventListener('click', () => {
         document.querySelectorAll('.filter-btn[data-status]').forEach((b) => b.classList.remove('is-active'));
         btn.classList.add('is-active');
         statusFilter = btn.dataset.status || 'all';
-        applyFilter();
+        applyFilter(true);
       });
     });
 
     document.querySelectorAll('.filter-btn[data-type]').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.type === typeFilter);
       btn.addEventListener('click', () => {
         document.querySelectorAll('.filter-btn[data-type]').forEach((b) => b.classList.remove('is-active'));
         btn.classList.add('is-active');
         typeFilter = btn.dataset.type || 'all';
-        applyFilter();
+        applyFilter(true);
       });
     });
 
-    searchEl?.addEventListener('input', applyFilter);
+    searchEl?.addEventListener('input', () => applyFilter(true));
+    if (statusFilter !== 'all' || typeFilter !== 'all' || searchEl?.value) applyFilter(false);
   })();
 </script>

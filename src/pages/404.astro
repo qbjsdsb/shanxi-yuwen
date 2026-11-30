@@ -2,10 +2,10 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE } from '../data/site';
 ---
-<BaseLayout title="页面未找到" description="未找到请求的页面，请返回三晋语研首页或使用全站搜索。">
+<BaseLayout title="页面未找到" description="未找到请求的页面，请返回三晋语研首页或使用全站搜索。" indexable={false}>
   <section class="band" data-pagefind-ignore>
     <div class="container" style="padding-block: 3rem;">
-      <p class="kicker">404 · PAGE NOT FOUND</p>
+      <p class="kicker">404 · 页面未找到</p>
       <h1 class="page-title">未找到该教研页面</h1>
       <p class="lead">该链接可能已调整或尚未发布。你可以返回首页，或按 <kbd>Ctrl+K</kbd> 使用全站中文搜索直达目标报告、教材与课例。</p>
       <div style="display:flex; flex-wrap:wrap; gap:0.65rem; margin-block-start:1.5rem;">

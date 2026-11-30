@@ -3,6 +3,47 @@
    原则：白纸黑字光学清晰、单一典籍朱砂强调、1px 建筑细线定序、拒绝暗黑发光卡片套娃
    ========================================================================== */
 
+/* ==========================================================================
+   随站子集字体（覆盖全站 2,547 字符，确保 Windows / 投影仪与设计稿一致）
+   ========================================================================== */
+@font-face {
+  font-family: "ShanxiSerif";
+  src: url("/shanxi-yuwen/fonts/serif-sc-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ShanxiSans";
+  src: url("/shanxi-yuwen/fonts/sans-sc-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ShanxiSans";
+  src: url("/shanxi-yuwen/fonts/sans-sc-bold.woff2") format("woff2");
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ShanxiKai";
+  src: url("/shanxi-yuwen/fonts/kai-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
 :root {
   color-scheme: light dark;
 
@@ -39,9 +80,9 @@
   --jade: light-dark(#245C4B, #6CC4A6);
   --jade-soft: light-dark(rgba(36, 92, 75, 0.09), rgba(108, 196, 166, 0.14));
 
-  --font-serif: "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
-  --font-sans: "Noto Sans CJK SC", "Source Han Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-  --font-kai: "LXGW WenKai", "霞鹜文楷", "Kaiti SC", "STKaiti", serif;
+  --font-serif: "ShanxiSerif", "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --font-sans: "ShanxiSans", "Noto Sans CJK SC", "Source Han Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-kai: "ShanxiKai", "LXGW WenKai", "霞鹜文楷", "Kaiti SC", "STKaiti", serif;
   --font-mono: ui-monospace, "SF Mono", "Noto Sans Mono CJK SC", Menlo, monospace;
 
   --container: 72rem;
@@ -139,12 +180,92 @@ a {
 
 .kicker {
   margin: 0 0 0.55rem;
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.08em;
   color: var(--accent);
-  text-transform: uppercase;
+}
+
+.hero-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(16.5rem, 0.72fr);
+  gap: clamp(1.75rem, 4.5vw, 3.75rem);
+  align-items: start;
+}
+
+.hero-aside {
+  border-block-start: 2px solid var(--ink);
+  padding-block-start: 1rem;
+}
+
+.hero-aside-title {
+  margin: 0 0 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-tertiary);
+}
+
+.hero-aside-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hero-aside-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding-block: 0.62rem;
+  border-block-end: 1px solid var(--rule);
+  font-size: 0.86rem;
+}
+
+.hero-aside-list a {
+  text-decoration: none;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.hero-aside-list a:hover {
+  color: var(--accent);
+}
+
+.hero-aside-list span {
+  font-size: 0.78rem;
+  color: var(--ink-tertiary);
+  white-space: nowrap;
+}
+
+.hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1.35rem;
+  margin-block-start: 1.45rem;
+}
+
+.hero-links .text-link {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  text-decoration: none;
+  border-block-end: 1px solid transparent;
+  padding-block: 0.15rem;
+  transition: color 0.18s, border-color 0.18s;
+}
+
+.hero-links .text-link:hover {
+  color: var(--accent);
+  border-block-end-color: var(--accent);
+}
+
+@media (max-width: 58rem) {
+  .hero-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .page-title {

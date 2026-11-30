@@ -20,13 +20,30 @@ const groupedRaw = years.map((yr) => ({
   description="2027年山西省中考语文全真命题示范卷（含双向细目表与SOLO评分细则）在线自测与2021–2026六年山西省中考原卷云端归档。"
 >
   <!-- 扉页 -->
-  <section class="band" data-pagefind-body>
+  <section class="band">
     <div class="container">
-      <p class="kicker">ORIGINAL MODEL EXAMS & 2021—2026 REAL ARCHIVES</p>
-      <h1 class="page-title">原创示范卷与历年真题库</h1>
-      <p class="lead">
-        将考情实证与修订版教材调研直接转化为可打印、可自测的命题成果，并同步沉淀 2021—2026 连续六年山西省中考语文空白原卷与参考答案。
-      </p>
+      <div class="hero-split">
+        <div>
+          <p class="kicker">示范卷与真题</p>
+          <h1 class="page-title">原创示范卷与历年真题库</h1>
+          <p class="lead">
+            将考情实证与修订版教材调研直接转化为可打印、可自测的命题成果，并同步沉淀 2021—2026 连续六年山西省中考语文空白原卷与参考答案。
+          </p>
+          <div class="hero-links">
+            <a class="btn btn--primary" href={`${SITE.base}/exams/2027-model-paper/`}>打开 2027 原创示范卷</a>
+            <a class="text-link" href="#raw-archive">2021–2026 真题原卷 ↓</a>
+          </div>
+        </div>
+
+        <aside class="hero-aside" aria-label="试卷库概览">
+          <p class="hero-aside-title">试卷归档一览</p>
+          <ul class="hero-aside-list">
+            <li><a href={`${SITE.base}/exams/2027-model-paper/`}>2027 全真命题示范卷</a><span>含答案与细则</span></li>
+            <li><a href="#raw-archive">2024–2026 卷面 3.0 真题</a><span>3 套原卷 + 解析</span></li>
+            <li><a href="#raw-archive">2021–2023 卷面 2.0 真题</a><span>3 套原卷 + 答案</span></li>
+          </ul>
+        </aside>
+      </div>
     </div>
   </section>
 
@@ -35,7 +52,7 @@ const groupedRaw = years.map((yr) => ({
     <div class="container">
       <div class="section-head">
         <div>
-          <p class="kicker">FLAGSHIP MODEL PAPER</p>
+          <p class="kicker">原创示范卷</p>
           <h2 class="section-title">原创全真命题示范卷</h2>
         </div>
         <a class="more-link" href={resources.folders.mockExams.url} target="_blank" rel="noopener noreferrer">
@@ -100,11 +117,11 @@ const groupedRaw = years.map((yr) => ({
   </section>
 
   <!-- 2021–2026 历年原卷云端归档 -->
-  <section class="band">
+  <section class="band" id="raw-archive">
     <div class="container">
       <div class="section-head">
         <div>
-          <p class="kicker">PRIMARY SOURCES · 2021—2026 SHANXI REAL EXAMS</p>
+          <p class="kicker">历年原卷</p>
           <h2 class="section-title">2021—2026 山西省中考语文历年真题原卷归档</h2>
         </div>
         <a class="more-link" href={resources.folders.rawExams.url} target="_blank" rel="noopener noreferrer">

@@ -1,34 +1,163 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PresentationDeck, { type PresSlide } from '../../components/PresentationDeck.astro';
 import { SITE } from '../../data/site';
 import tb from '../../data/textbooks-6.json';
 import resources from '../../data/resources.json';
 
 const docs = (await getCollection('textbooks')).sort((a, b) => a.data.order - b.data.order);
 const tbFolder = resources.folders.textbooks;
+
+const slides: PresSlide[] = [
+  {
+    layout: 'cover',
+    section: '新版部编初中语文教材调研汇报',
+    title: '2024—2026 新课标修订版部编初中语文六册全景调研',
+    subtitle: '2017 年统编教材启用以来首次系统性全面修订 · 面向 2027 届首届全套新教材考生的深度拆解与教考衔接方案',
+    meta: [
+      { label: '涵盖范围', value: '七上至九下共六册' },
+      { label: '推进节奏', value: '2024 秋→2027 春“三年三步走”' },
+      { label: '核心焦点', value: '七项升级 · 12 部名著 · 古诗文校勘' },
+    ],
+  },
+  {
+    layout: 'columns',
+    section: '一、三年能力进阶阶梯',
+    title: '由“通用阅读法”到“文体分编”再到“思辨与审美”',
+    subtitle: '修订版清晰划定初中三年的语文能力梯度，彻底理顺了旧版九上、九下教学节奏冲突。',
+    columns: [
+      {
+        tag: '第一阶段 · 七年级',
+        title: '衔接筑基期',
+        body: '不分文体、文白混编，夯实通用语文阅读基本功与记叙抒情写作。',
+        bullets: ['专攻朗读、默读、精读、略读、浏览、批注六法', '整本书《钢铁是怎样炼成的》移入七下', '新增《阅读综合实践》打通读写'],
+      },
+      {
+        tag: '第二阶段 · 八年级（分水岭）',
+        title: '文体爬坡期',
+        body: '转入分文体 + 文白分编，能力跨度最大，决定中考阅读底盘。',
+        bullets: ['新闻、传记、事理/事物说明文、演讲集中训练', '双经典文言单元（《孟子》三章在八上）', '《红岩》正式增入八上必读书目'],
+      },
+      {
+        tag: '第三阶段 · 九年级（收官）',
+        title: '思辨审美与攻坚',
+        body: '九上、九下关键单元互换，大幅减轻初三下学期总复习背诵压力。',
+        bullets: ['史传文言整体前移九上，《出师表》《邹忌》提前学完', '明清白话小说后移九下，九上配齐双议论单元', '新增《学会深入思考》《我们的数字时代》与《唐诗三百首》'],
+      },
+    ],
+  },
+  {
+    layout: 'metrics',
+    section: '二、全套修订核心量化变化',
+    title: '精简机械负担，强化读写综合实践与真实思辨',
+    metrics: [
+      { value: '7 项', label: '系统级重构', sub: '含阅读综合实践、活动探究升级、九年级单元互换等' },
+      { value: '12 部', label: '整本书精简', sub: '由 36 部（12必+24选）收束为每册“1导读+1自主”共 12 部' },
+      { value: '五去五增', label: '写作专题重组', sub: '删弱化文体，新增《学会深入思考》《学会写小传》等' },
+      { value: '2027 届', label: '首届完整迎考', sub: '从七上到九下全程使用新版教材的首届山西中考生' },
+    ],
+    takeaway: '核心判断：新教材全面向“真实情境任务、逻辑思辨、跨媒介素养”靠拢，与山西省中考语文近年命题改革同频共振。',
+  },
+  {
+    layout: 'table',
+    section: '三、七大系统升级总览',
+    title: '从“单篇精讲”转向“任务群与读写一体化”',
+    headers: ['序号', '升级维度', '核心修订内容'],
+    rows: tb.upgrades.map((u) => [u.num, u.title, u.detail]),
+  },
+  {
+    layout: 'table',
+    section: '四、七上至九下逐册变动与山西中考对应',
+    title: '六册新版教材修订要点与山西卷直接落点',
+    headers: ['册次', '启用时间', '结构与重点变动', '山西中考对应题型'],
+    rows: tb.volumes.map((v) => [
+      v.code,
+      v.launch,
+      v.changes,
+      v.shanxiLink,
+    ]),
+  },
+  {
+    layout: 'proofing',
+    section: '五、2027 首考必改 · 新版古诗文校勘字',
+    title: '默写错漏一字整空 0 分：必须按新版统一校勘',
+    subtitle: '2024—2026 修订版教材依据权威古籍底本对多处高频名句作了字形校勘，务必在初三一轮复习前统一纠偏。',
+    proofing: tb.proofingChars.map((p) => ({
+      text: p.text,
+      grade: p.note.includes('九') ? '九年级重点' : '初中必背',
+      oldStr: p.old,
+      newStr: p.new,
+      note: p.note,
+    })),
+    takeaway: '教学提醒：尤其是 2026 秋九上《岳阳楼记》（六年 4 考 5 空第一高频篇）已改为“霪雨霏霏”“日星隐耀”，全校须统一口径。',
+  },
+  {
+    layout: 'columns',
+    section: '六、教研落地建议',
+    title: '把新版教材优势直接转化为课堂提质增量',
+    columns: [
+      {
+        tag: '抓手 01 · 写作课',
+        title: '用好新增思辨写作专题',
+        body: '九上新增《学会深入思考》与山西卷 Q13–14 议论文及 40 分思辨材料作文直接贯通。',
+        bullets: ['在阅读课同步拆解“悬置判断、多维反推、辩证补充”', '将教材写作支架直接作为中考审题提纲模板'],
+      },
+      {
+        tag: '抓手 02 · 整本书',
+        title: '紧盯新版 12 部与读书方法',
+        body: '山西卷 Q11（6 分）已提前同步新版书单，明确要求“方法 + 具体情节 + 感悟”。',
+        bullets: ['九上新入《唐诗三百首》可兼顾 Q2 古诗微赏析', '重点补齐《水浒传》《昆虫记》《儒林外史》《经典常谈》'],
+      },
+      {
+        tag: '抓手 03 · 跨学科与文言',
+        title: '前置九上史传与数字主题',
+        body: '充分利用九上史传文言前移红利，提前完成《邹忌》《出师表》精读与迁移训练。',
+        bullets: ['联动九上《我们的数字时代》准备非连 Q15 科技文化建言', '用八上说明文单元标准固化 Q15(2) 6 分客观说明'],
+      },
+    ],
+    takeaway: '10 万字六册深研主报告与一页速查表均已收录本展厅，可按册次随时切换检索。',
+  },
+];
 ---
 <BaseLayout
   title="新版部编初中语文六册教材展厅"
   description="2024—2026 新课标修订版部编人教版初中语文七上至九下六册深度调研、交互展板、七大升级与古诗文校勘字速查。"
 >
   <!-- 展厅扉页 -->
-  <section class="band" data-pagefind-body>
+  <section class="band">
     <div class="container">
-      <p class="kicker">EXHIBITION 02 · 2024—2026 REVISED CURRICULUM TEXTBOOKS</p>
-      <h1 class="page-title">新版部编初中语文六册教材展厅</h1>
-      <p class="lead">
-        自 2017 年统编教材启用以来的首次系统性全面修订：按“三年三步走”推进，2027 届将是首届从七上到九下完整使用修订版教材迎考的毕业生。本展厅浓缩七大系统升级、逐册交互对比与教考衔接核心落点。
-      </p>
+      <div class="hero-split">
+        <div>
+          <p class="kicker">展厅二 · 2024—2026 修订教材</p>
+          <h1 class="page-title">新版部编初中语文六册教材展厅</h1>
+          <p class="lead">
+            自 2017 年统编教材启用以来的首次系统性全面修订：按“三年三步走”推进，2027 届将是首届从七上到九下完整使用修订版教材迎考的毕业生。本展厅浓缩七项系统升级、逐册对照与教考衔接落点。
+          </p>
 
-      <div class="hero-bar">
-        <a class="btn btn--primary" href={`${SITE.base}/textbooks/new-curriculum-2024-2026/`}>阅读 10 万字六册深研全文</a>
-        <a class="btn" href={`${SITE.base}/textbooks/six-volumes-quickref/`}>六册核心速查一览表</a>
-        <a class="btn" href={tbFolder.url} target="_blank" rel="noopener noreferrer">谷歌云教材原稿 ↗</a>
+          <div class="hero-links">
+            <button type="button" class="btn btn--primary" data-open-pres="textbook-deck">
+              进入汇报模式（7 页）
+            </button>
+            <a class="text-link" href={`${SITE.base}/textbooks/new-curriculum-2024-2026/`}>阅读 10 万字全文 →</a>
+            <a class="text-link" href={`${SITE.base}/textbooks/six-volumes-quickref/`}>六册速查一览表 →</a>
+            <a class="text-link" href={tbFolder.url} target="_blank" rel="noopener noreferrer">谷歌云原稿 ↗</a>
+          </div>
+        </div>
+
+        <aside class="hero-aside" aria-label="教材展厅导览">
+          <p class="hero-aside-title">展厅导览</p>
+          <ul class="hero-aside-list">
+            <li><a href="#explorer">01 · 七上至九下六册交互展板</a><span>按册切换</span></li>
+            <li><a href="#proofing">02 · 新版古诗文校勘字红印</a><span>2027 必改</span></li>
+            <li><a href="#upgrades">03 · 本轮修订七项系统升级</a><span>结构变化</span></li>
+            <li><a href="#tb-docs">04 · 10 万字报告与速查表</a><span>2 份全文</span></li>
+          </ul>
+        </aside>
       </div>
 
       <!-- 三年能力进阶阶梯 -->
-      <div class="ladder-grid">
+      <div class="ladder-grid" style="margin-block-start:2.25rem;">
         <div class="ladder-col">
           <span class="badge badge--jade">第一阶段 · 七年级</span>
           <h3>衔接筑基期</h3>
@@ -48,12 +177,12 @@ const tbFolder = resources.folders.textbooks;
     </div>
   </section>
 
-  <!-- 六册交互式展示展板（专为公开汇报与教研演示设计！） -->
-  <section class="band band--subtle">
+  <!-- 六册交互式展示展板 -->
+  <section class="band band--subtle" id="explorer">
     <div class="container">
       <div class="section-head">
         <div>
-          <p class="kicker">INTERACTIVE SIX-VOLUME EXPLORER</p>
+          <p class="kicker">六册对照</p>
           <h2 class="section-title">七上至九下六册修订交互展板</h2>
         </div>
         <span style="font-size:0.84rem; color:var(--ink-tertiary);">点击册次即时切换变动亮点与山西中考落点</span>
@@ -117,7 +246,7 @@ const tbFolder = resources.folders.textbooks;
           </div>
 
           <div class="vol-shanxi">
-            <span class="badge badge--accent">山西中考 1:1 教考衔接</span>
+            <span class="badge badge--accent">与山西中考的对应</span>
             <p>{v.shanxiLink}</p>
           </div>
         </div>
@@ -126,11 +255,11 @@ const tbFolder = resources.folders.textbooks;
   </section>
 
   <!-- 新版古诗文校勘字红印速览 -->
-  <section class="band">
+  <section class="band" id="proofing">
     <div class="container">
       <div class="section-head">
         <div>
-          <p class="kicker">CRITICAL TEXTUAL PROOFING</p>
+          <p class="kicker">古诗文校勘</p>
           <h2 class="section-title">新版古诗文权威校勘字（2027 首考必改）</h2>
         </div>
         <span style="font-size:0.84rem; color:var(--ink-tertiary);">默写错漏一字整空 0 分</span>
@@ -153,11 +282,11 @@ const tbFolder = resources.folders.textbooks;
   </section>
 
   <!-- 本轮修订七大系统升级 -->
-  <section class="band band--subtle">
+  <section class="band band--subtle" id="upgrades">
     <div class="container">
       <div class="section-head">
         <div>
-          <p class="kicker">SEVEN SYSTEM-LEVEL UPGRADES</p>
+          <p class="kicker">七项升级</p>
           <h2 class="section-title">本轮修订七大系统级升级总览</h2>
         </div>
       </div>
@@ -175,11 +304,11 @@ const tbFolder = resources.folders.textbooks;
   </section>
 
   <!-- 教材深度文献阅读入口 -->
-  <section class="band">
+  <section class="band" id="tb-docs">
     <div class="container">
       <div class="section-head">
         <div>
-          <p class="kicker">FULL TEXTBOOK STUDIES</p>
+          <p class="kicker">全文报告</p>
           <h2 class="section-title">完整调研报告与速查表</h2>
         </div>
       </div>
@@ -201,6 +330,8 @@ const tbFolder = resources.folders.textbooks;
       </div>
     </div>
   </section>
+
+  <PresentationDeck id="textbook-deck" deckTitle="新版统编教材六册汇报" slides={slides} />
 </BaseLayout>
 
 <style>

@@ -17,20 +17,34 @@ const gradeFolders = Object.entries(resources.folders.gradeFolders);
   description="覆盖七年级上册至九年级下册及中考专题的长期生长型单篇教研库，支持按学段、文体与课型三维检索，同步对接谷歌云资料夹。"
 >
   <!-- 扉页 -->
-  <section class="band" data-pagefind-body>
+  <section class="band">
     <div class="container">
-      <p class="kicker">LIVING CURRICULUM LIBRARY · GRADE 7 TO GRADE 9</p>
-      <h1 class="page-title">逐课教研与教学设计库</h1>
-      <p class="lead">
-        面向整个初中语文学科的长期沉淀中枢：统一容纳每一篇课文的深度教研全案、常规教学设计、秒表级无生试讲逐字稿、名师课堂实录与中考专题课，按「学段 × 文体 × 课型」三维索引，持续生长。
-      </p>
+      <div class="hero-split">
+        <div>
+          <p class="kicker">逐课备课 · 七年级至九年级</p>
+          <h1 class="page-title">逐课教研与教学设计库</h1>
+          <p class="lead">
+            面向初中语文全学科的长期教研沉淀库：统一收录每篇课文的教研全案、常规教学设计、无生试讲逐字稿、课堂实录与中考专题课，按「学段 × 文体 × 课型」持续积累。
+          </p>
 
-      <div class="hero-bar">
-        <a class="btn btn--primary" href="#lesson-catalog">按学段检索课程</a>
-        <a class="btn" href={resources.folders.lessons.url} target="_blank" rel="noopener noreferrer">
-          打开谷歌云逐课总目录 ↗
-        </a>
-        <a class="btn" href={`${SITE.base}/textbooks/`}>对照新版六册教材目录</a>
+          <div class="hero-links">
+            <a class="btn btn--primary" href="#lesson-catalog">浏览已上线课例（{lessons.length}）</a>
+            <a class="text-link" href={resources.folders.lessons.url} target="_blank" rel="noopener noreferrer">
+              谷歌云逐课目录 ↗
+            </a>
+            <a class="text-link" href={`${SITE.base}/textbooks/`}>对照六册教材目录 →</a>
+          </div>
+        </div>
+
+        <aside class="hero-aside" aria-label="教研库归档计划">
+          <p class="hero-aside-title">学科沉淀节奏</p>
+          <ul class="hero-aside-list">
+            <li><span>首批样板课 · 七上《夜雨寄北》</span><span>3 篇已上线</span></li>
+            <li><span>七上至九下六册常规单篇</span><span>随教学进度入库</span></li>
+            <li><span>中考一轮 / 二轮专题课</span><span>对接 2027 新考制</span></li>
+            <li><span>配套课件、任务单与音视频</span><span>同步存谷歌云</span></li>
+          </ul>
+        </aside>
       </div>
 
       <!-- 六册 + 中考专题 长期生长看板 -->
@@ -41,7 +55,7 @@ const gradeFolders = Object.entries(resources.folders.gradeFolders);
             <button type="button" class="grade-tile" data-quick-grade={g}>
               <span class="grade-name">{g}</span>
               <span class:list={['grade-num tabular', count > 0 && 'has-items']}>
-                {count > 0 ? `${count} 篇已上线` : '待扩充'}
+                {count > 0 ? `${count} 篇已上线` : '教研排期中'}
               </span>
             </button>
           );
@@ -55,7 +69,7 @@ const gradeFolders = Object.entries(resources.folders.gradeFolders);
     <div class="container">
       <div class="section-head">
         <div>
-          <p class="kicker">MULTI-DIMENSIONAL INDEX</p>
+          <p class="kicker">课例检索</p>
           <h2 class="section-title">单篇课例与专题检索</h2>
         </div>
         <span class="count-live" id="lesson-count" aria-live="polite">
@@ -180,7 +194,7 @@ const gradeFolders = Object.entries(resources.folders.gradeFolders);
     <div class="container">
       <div class="section-head">
         <div>
-          <p class="kicker">GOOGLE DRIVE GRADE VAULT · EXPANSION READY</p>
+          <p class="kicker">谷歌云学段目录</p>
           <h2 class="section-title">谷歌云七大学段专属备课夹（已预建并开放同步）</h2>
         </div>
         <a class="more-link" href={`${SITE.base}/downloads/`}>查看全部 35 份云端文件 →</a>
@@ -539,14 +553,16 @@ const gradeFolders = Object.entries(resources.folders.gradeFolders);
 
 <script is:inline>
   (() => {
-    let grade = '全部';
-    let genre = '全部';
-    let type = '全部';
+    const params = new URLSearchParams(window.location.search);
+    let grade = params.get('grade') || '全部';
+    let genre = params.get('genre') || '全部';
+    let type = params.get('type') || '全部';
 
     const rows = Array.from(document.querySelectorAll('#lesson-list .lesson-row'));
     const countEl = document.getElementById('lesson-count');
     const emptyEl = document.getElementById('lesson-empty');
     const searchEl = document.getElementById('lesson-search');
+    if (searchEl && params.get('q')) searchEl.value = params.get('q');
 
     function setActive(selector, attr, val) {
       document.querySelectorAll(selector).forEach((b) => {
@@ -554,7 +570,18 @@ const gradeFolders = Object.entries(resources.folders.gradeFolders);
       });
     }
 
-    function applyFilter() {
+    function syncUrl() {
+      const next = new URLSearchParams(window.location.search);
+      if (grade === '全部') next.delete('grade'); else next.set('grade', grade);
+      if (genre === '全部') next.delete('genre'); else next.set('genre', genre);
+      if (type === '全部') next.delete('type'); else next.set('type', type);
+      const qVal = (searchEl?.value || '').trim();
+      if (!qVal) next.delete('q'); else next.set('q', qVal);
+      const qs = next.toString();
+      history.replaceState(null, '', `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`);
+    }
+
+    function applyFilter(updateUrl = true) {
       const q = (searchEl?.value || '').trim().toLowerCase();
       let shown = 0;
       rows.forEach((row) => {
@@ -568,13 +595,18 @@ const gradeFolders = Object.entries(resources.folders.gradeFolders);
       });
       if (countEl) countEl.textContent = `当前显示 ${shown} / ${rows.length} 份教学教研成果`;
       if (emptyEl) emptyEl.hidden = shown > 0;
+      if (updateUrl) syncUrl();
     }
+
+    setActive('[data-filter-grade]', 'data-filter-grade', grade);
+    setActive('[data-filter-genre]', 'data-filter-genre', genre);
+    setActive('[data-filter-type]', 'data-filter-type', type);
 
     document.querySelectorAll('[data-filter-grade]').forEach((btn) => {
       btn.addEventListener('click', () => {
         grade = btn.getAttribute('data-filter-grade') || '全部';
         setActive('[data-filter-grade]', 'data-filter-grade', grade);
-        applyFilter();
+        applyFilter(true);
       });
     });
 
@@ -582,7 +614,7 @@ const gradeFolders = Object.entries(resources.folders.gradeFolders);
       tile.addEventListener('click', () => {
         grade = tile.getAttribute('data-quick-grade') || '全部';
         setActive('[data-filter-grade]', 'data-filter-grade', grade);
-        applyFilter();
+        applyFilter(true);
         document.getElementById('lesson-catalog')?.scrollIntoView({ behavior: 'smooth' });
       });
     });
@@ -591,7 +623,7 @@ const gradeFolders = Object.entries(resources.folders.gradeFolders);
       btn.addEventListener('click', () => {
         genre = btn.getAttribute('data-filter-genre') || '全部';
         setActive('[data-filter-genre]', 'data-filter-genre', genre);
-        applyFilter();
+        applyFilter(true);
       });
     });
 
@@ -599,11 +631,11 @@ const gradeFolders = Object.entries(resources.folders.gradeFolders);
       btn.addEventListener('click', () => {
         type = btn.getAttribute('data-filter-type') || '全部';
         setActive('[data-filter-type]', 'data-filter-type', type);
-        applyFilter();
+        applyFilter(true);
       });
     });
 
-    searchEl?.addEventListener('input', applyFilter);
+    searchEl?.addEventListener('input', () => applyFilter(true));
 
     document.getElementById('lesson-reset')?.addEventListener('click', () => {
       grade = '全部';
@@ -613,7 +645,9 @@ const gradeFolders = Object.entries(resources.folders.gradeFolders);
       setActive('[data-filter-grade]', 'data-filter-grade', '全部');
       setActive('[data-filter-genre]', 'data-filter-genre', '全部');
       setActive('[data-filter-type]', 'data-filter-type', '全部');
-      applyFilter();
+      applyFilter(true);
     });
+
+    if (grade !== '全部' || genre !== '全部' || type !== '全部' || searchEl?.value) applyFilter(false);
   })();
 </script>
