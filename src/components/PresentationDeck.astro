@@ -248,7 +248,7 @@ const { id, deckTitle, slides } = Astro.props;
       </div>
 
       <div class="pres-bottom-inner">
-        <span class="pres-hint">← / → 翻页 · F 全屏 · 点击表头排序 / 点击图元细读 · Esc 退出</span>
+        <span class="pres-hint">← / → 翻页 · F 全屏 · 悬停或点击图元细读 · Esc 退出</span>
 
         <div class="pres-dots" role="tablist" aria-label="跳转至指定页">
           {slides.map((s, idx) => (
@@ -330,6 +330,7 @@ const { id, deckTitle, slides } = Astro.props;
     --ochre: var(--p-ochre);
     --ochre-soft: var(--p-ochre-soft);
     --slate: var(--p-slate);
+    --shadow-tooltip: 0 8px 24px rgba(26, 22, 16, 0.14);
 
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto;
@@ -341,25 +342,26 @@ const { id, deckTitle, slides } = Astro.props;
   }
 
   .pres-shell[data-pres-theme="dark"] {
-    --p-bg: #141619;
-    --p-surface: #1D2026;
-    --p-subtle: #1A1D22;
-    --p-muted: #242830;
-    --p-ink: #F3EFE7;
-    --p-ink-2: #CBC5B9;
-    --p-ink-3: #ACA69C;
-    --p-rule: #2C3039;
-    --p-rule-strong: #464C59;
-    --p-accent: #E57A6E;
-    --p-accent-soft: rgba(229, 122, 110, 0.14);
-    --p-accent-border: rgba(229, 122, 110, 0.36);
-    --p-indigo: #7DB0CF;
-    --p-indigo-soft: rgba(125, 176, 207, 0.14);
-    --p-jade: #7BC0A8;
-    --p-jade-soft: rgba(123, 192, 168, 0.14);
-    --p-ochre: #DFB372;
-    --p-ochre-soft: rgba(223, 179, 114, 0.15);
-    --p-slate: #B5BDC9;
+    --p-bg: #151618;
+    --p-surface: #1E2025;
+    --p-subtle: #1B1D21;
+    --p-muted: #262931;
+    --p-ink: #EFECE5;
+    --p-ink-2: #C4BEB3;
+    --p-ink-3: #999389;
+    --p-rule: #2A2D34;
+    --p-rule-strong: #414652;
+    --p-accent: #DC786D;
+    --p-accent-soft: rgba(220, 120, 109, 0.14);
+    --p-accent-border: rgba(220, 120, 109, 0.36);
+    --p-indigo: #7AACC9;
+    --p-indigo-soft: rgba(122, 172, 201, 0.14);
+    --p-jade: #78B9A3;
+    --p-jade-soft: rgba(120, 185, 163, 0.14);
+    --p-ochre: #D9AF71;
+    --p-ochre-soft: rgba(217, 175, 113, 0.15);
+    --p-slate: #AEB6C2;
+    --shadow-tooltip: 0 10px 28px rgba(0, 0, 0, 0.45);
   }
 
   .pres-topbar {
@@ -511,23 +513,19 @@ const { id, deckTitle, slides } = Astro.props;
 
   .slide-takeaway {
     margin: clamp(1.15rem, 2.5dvh, 1.85rem) 0 0;
-    padding: 0.85rem 1.2rem;
-    border-radius: 0 var(--radius-md) var(--radius-md) 0;
-    border: 1px solid var(--p-rule);
-    border-inline-start: 3.5px solid var(--p-accent);
-    background: var(--p-surface);
+    padding-block-start: 0.85rem;
+    border-block-start: 1px solid var(--p-rule-strong);
     font-size: clamp(0.9rem, 1.02vw, 1.04rem);
     line-height: 1.65;
-    color: var(--p-ink);
+    color: var(--p-ink-2);
   }
 
   /* 封面版式 */
   .slide-cover { padding-block: clamp(1rem, 4dvh, 2.5rem); }
 
   .cover-rule {
-    inline-size: 4.5rem;
-    block-size: 3px;
-    border-radius: 2px;
+    inline-size: 3.5rem;
+    block-size: 2px;
     background: var(--p-accent);
     margin-block-end: 1.5rem;
   }
@@ -576,16 +574,21 @@ const { id, deckTitle, slides } = Astro.props;
   .pres-metrics-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1rem;
+    gap: 1.5rem;
     margin-block-start: clamp(1.4rem, 3.2dvh, 2.3rem);
+    padding-block: 1.35rem;
+    border-block-start: 1.5px solid var(--p-ink);
+    border-block-end: 1px solid var(--p-rule-strong);
   }
 
   .pres-metric {
-    padding: clamp(1.15rem, 2.2vw, 1.75rem);
-    border-radius: var(--radius-md);
-    border: 1px solid var(--p-rule);
-    border-block-start: 2.5px solid var(--p-accent);
-    background: var(--p-surface);
+    padding-inline-end: 1rem;
+    border-inline-end: 1px solid var(--p-rule);
+  }
+
+  .pres-metric:last-child {
+    padding-inline-end: 0;
+    border-inline-end: 0;
   }
 
   .pres-metric-val {
@@ -654,40 +657,30 @@ const { id, deckTitle, slides } = Astro.props;
 
   .slide-bullets li { margin-block-end: 0.45rem; }
 
-  .slide-chart-mat--svg :global(.ic-card) {
+  .slide-chart-mat--svg :global(.ic-figure) {
     margin: 0;
+    padding-block: 0.75rem 0.6rem;
   }
 
   .slide-chart-mat--svg :global(.ic-head) {
-    padding: 0.7rem 1rem;
-  }
-
-  .slide-chart-mat--svg :global(.ic-body) {
-    padding: 0.75rem 1rem 0.7rem;
-  }
-
-  .slide-chart-mat--svg :global(.ic-readout) {
-    padding: 0.65rem 1rem;
-    font-size: 0.8rem;
+    margin-block-end: 0.65rem;
   }
 
   .slide-chart-mat--svg :global(.ic-svg) {
-    max-block-size: 46dvh;
+    max-block-size: 50dvh;
   }
 
   /* 多栏要点版式 */
   .pres-cols {
     display: grid;
     grid-template-columns: repeat(var(--col-count, 3), minmax(0, 1fr));
-    gap: clamp(1rem, 2vw, 1.6rem);
+    gap: clamp(1.25rem, 2.5vw, 2rem);
     margin-block-start: clamp(1.3rem, 2.8dvh, 2rem);
   }
 
   .pres-col {
-    padding: 1.25rem 1.35rem;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--p-rule);
-    background: var(--p-surface);
+    padding-block-start: 1rem;
+    border-block-start: 1.5px solid var(--p-ink);
   }
 
   .pres-col-tag {
@@ -767,16 +760,14 @@ const { id, deckTitle, slides } = Astro.props;
   .pres-proof-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
-    gap: 1rem;
+    gap: 1.25rem 1.75rem;
     margin-block-start: 1.4rem;
   }
 
   .pres-proof-card {
-    padding: 1.15rem 1.3rem;
-    border-radius: var(--radius-md);
-    background: var(--p-surface);
-    border: 1px solid var(--p-rule-strong);
-    border-block-start: 3px solid var(--p-accent);
+    padding: 0.95rem 0 1.05rem;
+    border-block-start: 1.5px solid var(--p-accent);
+    border-block-end: 1px solid var(--p-rule);
   }
 
   .pres-proof-top {
@@ -920,6 +911,16 @@ const { id, deckTitle, slides } = Astro.props;
     .pres-cols {
       grid-template-columns: minmax(0, 1fr);
     }
+    .pres-metric {
+      padding-inline-end: 0;
+      border-inline-end: 0;
+      padding-block-end: 1rem;
+      border-block-end: 1px solid var(--p-rule);
+    }
+    .pres-metric:last-child {
+      padding-block-end: 0;
+      border-block-end: 0;
+    }
     .pres-hint,
     .pres-sec-label,
     .pres-sep {
@@ -1010,7 +1011,7 @@ const { id, deckTitle, slides } = Astro.props;
 
       dlg.addEventListener('keydown', (e) => {
         const active = document.activeElement;
-        const inControl = active && (active.tagName === 'INPUT' || active.closest('svg[role="img"]'));
+        const inControl = active && (active.tagName === 'INPUT' || active.closest('svg[role="img"]') || active.closest('[role="tablist"]'));
         if (inControl && (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === ' ')) return;
 
         if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && active?.tagName !== 'BUTTON')) {

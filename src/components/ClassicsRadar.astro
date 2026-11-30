@@ -189,14 +189,12 @@ function gradeCode(g: string) {
 
 <style>
   .radar-top-bar {
-    padding: 1rem 1.2rem;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--rule);
-    background: var(--surface);
-    box-shadow: var(--shadow-xs);
+    padding-block: 0.9rem;
+    border-block-start: 1.5px solid var(--ink);
+    border-block-end: 1px solid var(--rule);
     margin-block-end: 0.9rem;
     display: grid;
-    gap: 0.8rem;
+    gap: 0.7rem;
   }
 
   .radar-controls {
@@ -211,24 +209,24 @@ function gradeCode(g: string) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.65rem 1rem;
-    padding-block-start: 0.75rem;
-    border-block-start: 1px dashed var(--rule);
+    gap: 0.6rem 1.15rem;
+    padding-block-start: 0.65rem;
+    border-block-start: 1px solid var(--rule);
   }
 
   .filter-group {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.35rem 0.95rem;
+    gap: 0.35rem 1.05rem;
   }
 
   .filter-group--sub {
-    gap: 0.3rem;
+    gap: 0.2rem 0.65rem;
   }
 
   .filter-btn {
-    min-block-size: 2.1rem;
-    padding: 0.28rem 0.12rem;
+    min-block-size: 2.05rem;
+    padding: 0.25rem 0.1rem;
     border: 0;
     border-block-end: 2px solid transparent;
     background: transparent;
@@ -249,52 +247,57 @@ function gradeCode(g: string) {
 
   .view-switch {
     display: inline-flex;
-    padding: 0.18rem;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--rule-strong);
-    background: var(--bg);
-    gap: 0.18rem;
+    align-items: center;
+    gap: 0.9rem;
+    border-block-end: 1px solid var(--rule);
   }
 
   .view-btn {
+    position: relative;
     min-block-size: 1.95rem;
-    padding: 0.22rem 0.72rem;
+    padding: 0.2rem 0 0.38rem;
     border: 0;
-    border-radius: 0.25rem;
+    background: transparent;
+    color: var(--ink-tertiary);
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+
+  .view-btn:hover { color: var(--ink); }
+
+  .view-btn.is-active {
+    color: var(--accent);
+  }
+
+  .view-btn.is-active::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -1px 0;
+    border-block-end: 2px solid var(--accent);
+  }
+
+  .sub-chip {
+    min-block-size: 1.8rem;
+    padding: 0.14rem 0.42rem;
+    border-radius: 2px;
+    border: 0;
     background: transparent;
     color: var(--ink-secondary);
     font-family: var(--font-sans);
     font-size: 0.78rem;
-    font-weight: 600;
+    font-weight: 500;
     cursor: pointer;
-    transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+    transition: color 0.15s, background-color 0.15s;
   }
 
-  .view-btn.is-active {
-    background: var(--surface);
-    color: var(--accent);
-    box-shadow: var(--shadow-xs);
-  }
-
-  .sub-chip {
-    min-block-size: 1.85rem;
-    padding: 0.18rem 0.56rem;
-    border-radius: var(--radius-pill);
-    border: 1px solid var(--rule);
-    background: var(--bg-subtle);
-    color: var(--ink-secondary);
-    font-family: var(--font-sans);
-    font-size: 0.76rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: border-color 0.15s, color 0.15s, background-color 0.15s;
-  }
-
-  .sub-chip:hover { color: var(--ink); border-color: var(--rule-strong); }
+  .sub-chip:hover { color: var(--ink); background: var(--surface-hover); }
 
   .sub-chip.is-active {
     color: var(--accent);
-    border-color: var(--accent-border);
+    font-weight: 700;
     background: var(--accent-soft);
   }
 
@@ -308,35 +311,37 @@ function gradeCode(g: string) {
   }
 
   .radar-input {
-    min-block-size: 2.1rem;
+    min-block-size: 2rem;
     inline-size: 100%;
-    padding: 0.3rem 0.72rem;
-    border: 1px solid var(--rule-strong);
-    border-radius: var(--radius-sm);
-    background: var(--bg);
+    padding: 0.25rem 0.55rem;
+    border: 0;
+    border-block-end: 1px solid var(--rule-strong);
+    border-radius: 0;
+    background: transparent;
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: 0.82rem;
   }
 
+  .radar-input:focus {
+    border-block-end-color: var(--accent);
+    outline: none;
+  }
+
   .radar-count {
-    margin: 0 0 0.8rem;
+    margin: 0 0 0.85rem;
     font-size: 0.8rem;
     color: var(--ink-tertiary);
   }
 
-  /* 60 篇热力方阵 */
+  /* 60 篇热力方阵：开放纸面分块 */
   .matrix-stage {
     display: grid;
-    gap: 1.25rem;
+    gap: 1.5rem;
   }
 
   .matrix-group {
-    padding: 1.15rem 1.25rem;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--rule);
-    background: var(--surface);
-    box-shadow: var(--shadow-card);
+    padding-block-start: 0.2rem;
   }
 
   .matrix-head {
@@ -345,13 +350,13 @@ function gradeCode(g: string) {
     align-items: baseline;
     justify-content: space-between;
     gap: 0.5rem 1rem;
-    margin-block-end: 0.85rem;
+    margin-block-end: 0.75rem;
   }
 
   .matrix-head h3 {
     margin: 0;
     font-family: var(--font-serif);
-    font-size: 1rem;
+    font-size: 1.02rem;
   }
 
   .matrix-legend {
@@ -374,16 +379,16 @@ function gradeCode(g: string) {
   .tile-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(8.2rem, 1fr));
-    gap: 0.48rem;
+    gap: 0.42rem;
   }
 
   .poem-tile {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: 0.32rem;
-    padding: 0.46rem 0.55rem;
-    border-radius: var(--radius-sm);
+    gap: 0.3rem;
+    padding: 0.45rem 0.55rem;
+    border-radius: 2px;
     border: 1px solid var(--rule);
     background: var(--bg);
     color: var(--ink-secondary);
@@ -391,14 +396,13 @@ function gradeCode(g: string) {
     font-size: 0.77rem;
     text-align: start;
     cursor: pointer;
-    transition: transform 0.14s var(--ease-out), border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+    transition: border-color 0.14s, background-color 0.14s, color 0.14s;
   }
 
   .poem-tile[hidden] { display: none; }
 
   .poem-tile:hover {
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-xs);
+    border-color: var(--ink);
   }
 
   .poem-tile--zero {
@@ -410,13 +414,13 @@ function gradeCode(g: string) {
 
   .poem-tile--dictation-only {
     background: var(--ochre-soft);
-    border-color: color-mix(in oklab, var(--ochre) 34%, transparent);
+    border-color: color-mix(in oklab, var(--ochre) 32%, transparent);
     color: var(--ochre);
     font-weight: 600;
   }
 
   .poem-tile--tested {
-    background: var(--bg-subtle);
+    background: var(--bg);
     border-color: var(--rule);
     color: var(--ink-secondary);
   }
@@ -425,7 +429,6 @@ function gradeCode(g: string) {
     background: var(--accent) !important;
     border-color: var(--accent) !important;
     color: #FFFFFF !important;
-    box-shadow: var(--shadow-sm);
   }
 
   .poem-tile.is-selected .tile-grade {
@@ -446,18 +449,15 @@ function gradeCode(g: string) {
   }
 
   .tile-inspector {
-    padding: 1.15rem 1.35rem;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--accent-border);
-    border-inline-start: 4px solid var(--accent);
-    background: var(--surface);
-    box-shadow: var(--shadow-card);
+    padding: 1rem 0 1.05rem;
+    border-block-start: 1.5px solid var(--accent);
+    border-block-end: 1px solid var(--rule-strong);
   }
 
   .inspector-head {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
     gap: 0.5rem 1rem;
     margin-block-end: 0.45rem;
@@ -465,7 +465,7 @@ function gradeCode(g: string) {
 
   .inspector-title {
     font-family: var(--font-serif);
-    font-size: 1.1rem;
+    font-size: 1.12rem;
     color: var(--ink);
     margin-inline-end: 0.65rem;
   }

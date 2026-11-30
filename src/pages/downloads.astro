@@ -192,27 +192,23 @@ function parseSizeBytes(sizeText: string): number {
   .vault-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.9rem;
+    gap: 1.25rem 2rem;
     margin-block-start: 2.2rem;
   }
 
   .vault-card {
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
-    padding: 1.2rem 1.3rem;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--rule);
-    background: var(--surface);
-    box-shadow: var(--shadow-xs);
+    gap: 0.3rem;
+    padding: 0.9rem 0 1rem;
+    border-block-start: 1.5px solid var(--ink);
+    border-block-end: 1px solid var(--rule);
     text-decoration: none;
-    transition: border-color 0.16s, transform 0.16s var(--ease-out), box-shadow 0.16s;
+    transition: border-color 0.16s;
   }
 
   .vault-card:hover {
-    border-color: var(--accent-border);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-sm);
+    border-block-start-color: var(--accent);
   }
 
   .vault-num {
@@ -231,7 +227,7 @@ function parseSizeBytes(sizeText: string): number {
 
   .vault-link {
     margin-block-start: auto;
-    padding-block-start: 0.35rem;
+    padding-block-start: 0.3rem;
     font-size: 0.8rem;
     color: var(--ink-tertiary);
   }
@@ -241,26 +237,24 @@ function parseSizeBytes(sizeText: string): number {
   .live-status { font-size: 0.84rem; color: var(--ink-tertiary); }
 
   .dl-controls {
-    padding: 1rem 1.2rem;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--rule);
-    background: var(--surface);
-    box-shadow: var(--shadow-xs);
+    padding-block: 0.85rem;
+    border-block-start: 1.5px solid var(--ink);
+    border-block-end: 1px solid var(--rule);
     display: grid;
-    gap: 0.8rem;
+    gap: 0.7rem;
     margin-block-end: 1.25rem;
   }
 
   .dl-cats {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.35rem 1.1rem;
+    gap: 0.35rem 1.2rem;
   }
 
   .dl-exts {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.32rem;
+    gap: 0.2rem 0.65rem;
   }
 
   .dl-subbar {
@@ -268,14 +262,14 @@ function parseSizeBytes(sizeText: string): number {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem 1.25rem;
-    padding-block-start: 0.75rem;
-    border-block-start: 1px dashed var(--rule);
+    gap: 0.65rem 1.25rem;
+    padding-block-start: 0.65rem;
+    border-block-start: 1px solid var(--rule);
   }
 
   .dl-btn {
-    min-block-size: 2.05rem;
-    padding: 0.25rem 0.12rem;
+    min-block-size: 2rem;
+    padding: 0.22rem 0.1rem;
     border: 0;
     border-block-end: 2px solid transparent;
     background: transparent;
@@ -295,24 +289,24 @@ function parseSizeBytes(sizeText: string): number {
   }
 
   .ext-chip {
-    min-block-size: 1.85rem;
-    padding: 0.16rem 0.56rem;
-    border-radius: var(--radius-pill);
-    border: 1px solid var(--rule);
-    background: var(--bg-subtle);
+    min-block-size: 1.8rem;
+    padding: 0.14rem 0.42rem;
+    border-radius: 2px;
+    border: 0;
+    background: transparent;
     color: var(--ink-secondary);
     font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 600;
+    font-size: 0.76rem;
+    font-weight: 500;
     cursor: pointer;
-    transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+    transition: color 0.15s, background-color 0.15s;
   }
 
-  .ext-chip:hover { color: var(--ink); border-color: var(--rule-strong); }
+  .ext-chip:hover { color: var(--ink); background: var(--surface-hover); }
 
   .ext-chip.is-active {
     color: var(--accent);
-    border-color: var(--accent-border);
+    font-weight: 700;
     background: var(--accent-soft);
   }
 
@@ -325,15 +319,21 @@ function parseSizeBytes(sizeText: string): number {
   }
 
   .dl-search {
-    min-block-size: 2.1rem;
+    min-block-size: 2rem;
     inline-size: 100%;
-    padding: 0.3rem 0.72rem;
-    border: 1px solid var(--rule-strong);
-    border-radius: var(--radius-sm);
-    background: var(--bg);
+    padding: 0.24rem 0.55rem;
+    border: 0;
+    border-block-end: 1px solid var(--rule-strong);
+    border-radius: 0;
+    background: transparent;
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: 0.84rem;
+  }
+
+  .dl-search:focus {
+    border-block-end-color: var(--accent);
+    outline: none;
   }
 
   .file-title {
@@ -382,10 +382,10 @@ function parseSizeBytes(sizeText: string): number {
   }
 
   .copy-btn {
-    padding: 0.18rem 0.55rem;
+    padding: 0.14rem 0.48rem;
     border: 1px solid var(--rule-strong);
-    border-radius: var(--radius-sm);
-    background: var(--surface);
+    border-radius: 2px;
+    background: transparent;
     color: var(--ink-secondary);
     font-family: var(--font-sans);
     font-size: 0.76rem;

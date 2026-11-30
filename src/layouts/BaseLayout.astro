@@ -59,47 +59,48 @@ const fullTitle = title === SITE.name ? SITE.fullTitle : `${title} | ${SITE.name
       <span>顶部</span>
     </button>
 
-    <!-- 交互式矢量图表大图精览弹窗（非静态截图，弹窗内完整保留筛选、悬停、试算与数据表） -->
+    <!-- 交互式矢量图表大图精览弹窗 -->
     <dialog id="chart-zoom-dialog" class="chart-zoom-dialog" aria-labelledby="chart-zoom-caption">
       <div class="chart-zoom-bar">
-        <strong id="chart-zoom-caption">交互矢量图表精览</strong>
-        <button type="button" class="btn btn--sm" id="chart-zoom-close">关闭 ✕</button>
+        <strong id="chart-zoom-caption">图谱精览</strong>
+        <button type="button" class="btn btn--sm" id="chart-zoom-close">关闭</button>
       </div>
       <div id="chart-zoom-host" class="chart-zoom-host"></div>
     </dialog>
 
     <style>
       .chart-zoom-dialog {
-        inline-size: min(95dvw, 76rem);
+        inline-size: min(94dvw, 72rem);
         max-block-size: 92dvh;
-        padding: 1.1rem 1.35rem 1.35rem;
+        padding: 1.25rem 1.6rem 1.5rem;
         border: 1px solid var(--rule-strong);
-        border-radius: var(--radius-lg);
+        border-radius: var(--radius-md);
         background: var(--bg);
         color: var(--ink);
         box-shadow: var(--shadow-float);
         overflow: auto;
       }
       .chart-zoom-dialog::backdrop {
-        background: rgba(16, 17, 20, 0.68);
-        backdrop-filter: blur(5px);
+        background: rgba(16, 17, 20, 0.62);
+        backdrop-filter: blur(4px);
       }
       .chart-zoom-bar {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 1rem;
-        margin-block-end: 0.9rem;
-        padding-block-end: 0.65rem;
+        margin-block-end: 0.75rem;
+        padding-block-end: 0.6rem;
         border-block-end: 1px solid var(--rule);
       }
       .chart-zoom-bar strong {
         font-family: var(--font-serif);
-        font-size: 1.02rem;
+        font-size: 1rem;
       }
-      .chart-zoom-host :global(.ic-card) {
+      .chart-zoom-host :global(.ic-figure) {
         margin: 0;
-        box-shadow: none;
+        border-block-start: 0;
+        padding-block-start: 0.35rem;
       }
     </style>
 

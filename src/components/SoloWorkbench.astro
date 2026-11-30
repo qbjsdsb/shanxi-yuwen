@@ -6,16 +6,16 @@ const sample10 = soloSamples[3];
 ---
 <div class="solo-bench" id="solo-bench">
   <div class="solo-topbar">
-    <div class="solo-mode-seg" role="group" aria-label="SOLO 对照模式切换">
-      <button type="button" class="solo-mode-btn is-active" data-solo-mode="tabs" aria-pressed="true">四档逐级精读</button>
-      <button type="button" class="solo-mode-btn" data-solo-mode="compare" aria-pressed="false">5 分痛点 vs 10 分满分并排对比</button>
+    <div class="ic-tabs" role="tablist" aria-label="SOLO 对照模式切换">
+      <button type="button" class="ic-tab" role="tab" data-solo-mode="tabs" aria-selected="true" tabindex="0">四档逐级精读</button>
+      <button type="button" class="ic-tab" role="tab" data-solo-mode="compare" aria-selected="false" tabindex="-1">5 分痛点 vs 10 分满分并排对比</button>
     </div>
     <div class="solo-anatomy-tools" id="solo-anatomy-tools">
-      <span class="anatomy-lbl">10 分结构透视：</span>
-      <button type="button" class="anatomy-btn is-active" data-hl="all" aria-pressed="true">全部标出</button>
-      <button type="button" class="anatomy-btn" data-hl="slice" aria-pressed="false">原文短切片</button>
-      <button type="button" class="anatomy-btn" data-hl="contrast" aria-pressed="false">双重境界对照</button>
-      <button type="button" class="anatomy-btn" data-hl="theme" aria-pressed="false">哲理升华</button>
+      <span class="anatomy-lbl">10 分结构标示：</span>
+      <button type="button" class="anatomy-btn is-active" data-hl="all" aria-pressed="true">全部</button>
+      <button type="button" class="anatomy-btn anatomy-btn--slice" data-hl="slice" aria-pressed="false">原文短切片</button>
+      <button type="button" class="anatomy-btn anatomy-btn--contrast" data-hl="contrast" aria-pressed="false">双重境界对照</button>
+      <button type="button" class="anatomy-btn anatomy-btn--theme" data-hl="theme" aria-pressed="false">哲理升华</button>
     </div>
   </div>
 
@@ -28,8 +28,9 @@ const sample10 = soloSamples[3];
           class="solo-tab"
           role="tab"
           id={`solo-tab-${idx}`}
-          aria-controls={`solo-panel-${idx}`}
+          data-solo-panel={`solo-panel-${idx}`}
           aria-selected={idx === 3 ? 'true' : 'false'}
+          tabindex={idx === 3 ? '0' : '-1'}
         >
           <span class="solo-tab-score tabular">{s.score}</span>
           <span class="solo-tab-lvl">{s.level}</span>
@@ -45,29 +46,31 @@ const sample10 = soloSamples[3];
         aria-labelledby={`solo-tab-${idx}`}
         hidden={idx !== 3}
       >
-        <div class="solo-panel-head">
-          <span class:list={['badge', idx === 3 ? 'badge--accent' : idx === 2 ? 'badge--indigo' : 'badge--ochre']}>
-            {s.tag}
-          </span>
-          <span class="solo-meta">2026 真题《千里寻恩记》实写样本 · {s.wordCount}</span>
+        <div class="solo-panel-inner">
+          <div class="solo-panel-head">
+            <span class:list={['badge', idx === 3 ? 'badge--accent' : idx === 2 ? 'badge--indigo' : 'badge--ochre']}>
+              {s.tag}
+            </span>
+            <span class="solo-meta">2026 真题《千里寻恩记》实写样本 · {s.wordCount}</span>
+          </div>
+
+          {idx === 3 ? (
+            <blockquote class="solo-quote solo-annotated" data-hl-mode="all">
+              <span class="hl-contrast">难忘与遗忘，折射两种人生境界。</span>同一场 1942 年的风雪相救，却在岁月里生出截然相反的记忆走向：<span class="hl-contrast">于“我”而言，是刻骨的“难忘”</span>——<span class="hl-slice">十五年牢记笑貌、千里绕路寻访、在战火中每忆及便充满力量</span>，受恩者把善意铸成了生命底色，显出知恩笃行的赤子境界；<span class="hl-contrast">于白大爷而言，却是彻底的“遗忘”</span>——<span class="hl-slice">误认“赵本根”、“想了半天”才忆起、视二百元谢礼为“侮辱”而只求照片留念</span>，施恩者把舍命相救活成了不值一提的本分，显出超脱功利的澄明境界。<span class="hl-theme">看似矛盾的一记一忘，实则相映成辉：正因有人不忘，善意才有回响；正因有人不记，善良才归于纯粹。</span>
+            </blockquote>
+          ) : (
+            <blockquote class="solo-quote">{s.sample}</blockquote>
+          )}
+
+          <p class="solo-diag"><strong>阅卷诊断：</strong>{s.diagnosis}</p>
         </div>
-
-        {idx === 3 ? (
-          <blockquote class="solo-quote solo-annotated" data-hl-mode="all">
-            <span class="hl-contrast">难忘与遗忘，折射两种人生境界。</span>同一场 1942 年的风雪相救，却在岁月里生出截然相反的记忆走向：<span class="hl-contrast">于“我”而言，是刻骨的“难忘”</span>——<span class="hl-slice">十五年牢记笑貌、千里绕路寻访、在战火中每忆及便充满力量</span>，受恩者把善意铸成了生命底色，显出知恩笃行的赤子境界；<span class="hl-contrast">于白大爷而言，却是彻底的“遗忘”</span>——<span class="hl-slice">误认“赵本根”、“想了半天”才忆起、视二百元谢礼为“侮辱”而只求照片留念</span>，施恩者把舍命相救活成了不值一提的本分，显出超脱功利的澄明境界。<span class="hl-theme">看似矛盾的一记一忘，实则相映成辉：正因有人不忘，善意才有回响；正因有人不记，善良才归于纯粹。</span>
-          </blockquote>
-        ) : (
-          <blockquote class="solo-quote">{s.sample}</blockquote>
-        )}
-
-        <p class="solo-diag"><strong>阅卷诊断：</strong>{s.diagnosis}</p>
       </div>
     ))}
   </div>
 
-  <!-- 模式二：5 分痛点 vs 10 分满分同屏手术对比 -->
+  <!-- 模式二：5 分痛点 vs 10 分满分同屏对照 -->
   <div class="solo-compare-grid" id="solo-compare-view" hidden>
-    <article class="compare-card compare-card--low">
+    <article class="compare-col">
       <div class="compare-head">
         <span class="badge badge--ochre">4–6 分 · 多点结构（复述痛点）</span>
         <span class="solo-meta">{sample5.wordCount}</span>
@@ -76,7 +79,7 @@ const sample10 = soloSamples[3];
       <p class="solo-diag"><strong>为何卡死中档：</strong>{sample5.diagnosis}</p>
     </article>
 
-    <article class="compare-card compare-card--high">
+    <article class="compare-col compare-col--high">
       <div class="compare-head">
         <span class="badge badge--accent">9–10 分 · 拓展抽象（满分标杆）</span>
         <span class="solo-meta">{sample10.wordCount}</span>
@@ -91,11 +94,9 @@ const sample10 = soloSamples[3];
 
 <style>
   .solo-bench {
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--rule);
-    background: var(--surface);
-    box-shadow: var(--shadow-card);
-    overflow: hidden;
+    border-block-start: 1.5px solid var(--ink);
+    border-block-end: 1px solid var(--rule-strong);
+    padding-block: 0.9rem 1.35rem;
   }
 
   .solo-topbar {
@@ -103,130 +104,105 @@ const sample10 = soloSamples[3];
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.65rem 1rem;
-    padding: 0.8rem 1.2rem;
-    background: var(--bg-subtle);
-    border-block-end: 1px solid var(--rule);
-  }
-
-  .solo-mode-seg {
-    display: inline-flex;
-    padding: 0.18rem;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--rule-strong);
-    background: var(--bg);
-    gap: 0.18rem;
-  }
-
-  .solo-mode-btn {
-    min-block-size: 1.9rem;
-    padding: 0.2rem 0.68rem;
-    border: 0;
-    border-radius: 0.25rem;
-    background: transparent;
-    color: var(--ink-secondary);
-    font-family: var(--font-sans);
-    font-size: 0.78rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.15s, color 0.15s;
-  }
-
-  .solo-mode-btn.is-active {
-    background: var(--surface);
-    color: var(--accent);
-    box-shadow: var(--shadow-xs);
+    gap: 0.75rem 1.5rem;
+    margin-block-end: 1rem;
   }
 
   .solo-anatomy-tools {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.32rem;
+    gap: 0.25rem 0.7rem;
   }
 
   .anatomy-lbl {
     font-size: 0.76rem;
     color: var(--ink-tertiary);
-    margin-inline-end: 0.15rem;
   }
 
   .anatomy-btn {
-    padding: 0.18rem 0.52rem;
-    border-radius: var(--radius-pill);
-    border: 1px solid var(--rule);
-    background: var(--surface);
-    color: var(--ink-secondary);
+    padding: 0.16rem 0.2rem;
+    border: 0;
+    border-block-end: 2px solid transparent;
+    background: transparent;
+    color: var(--ink-tertiary);
     font-family: var(--font-sans);
-    font-size: 0.74rem;
+    font-size: 0.77rem;
     font-weight: 600;
     cursor: pointer;
-    transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+    transition: color 0.15s, border-color 0.15s;
   }
+
+  .anatomy-btn:hover { color: var(--ink); }
 
   .anatomy-btn.is-active {
-    border-color: var(--accent-border);
-    background: var(--accent-soft);
-    color: var(--accent);
+    color: var(--ink);
+    border-block-end-color: var(--ink);
   }
 
+  .anatomy-btn--slice.is-active { color: var(--indigo); border-block-end-color: var(--indigo); }
+  .anatomy-btn--contrast.is-active { color: var(--ochre); border-block-end-color: var(--ochre); }
+  .anatomy-btn--theme.is-active { color: var(--accent); border-block-end-color: var(--accent); }
+
   .solo-tabs {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    display: flex;
+    align-items: stretch;
+    gap: 1.75rem;
+    overflow-x: auto;
     border-block-end: 1px solid var(--rule);
-    background: var(--bg);
   }
 
   .solo-tab {
+    position: relative;
+    flex: none;
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.15rem;
-    padding: 0.88rem 1rem;
+    align-items: baseline;
+    gap: 0.45rem;
+    padding: 0.5rem 0.1rem 0.68rem;
     border: 0;
-    border-block-end: 2.5px solid transparent;
-    margin-block-end: -1px;
     background: transparent;
     color: var(--ink-tertiary);
     text-align: start;
+    white-space: nowrap;
     cursor: pointer;
-    transition: color 0.16s, border-color 0.16s, background-color 0.16s;
+    transition: color 0.16s;
   }
 
-  .solo-tab:hover {
-    color: var(--ink);
-    background: var(--surface-hover);
-  }
+  .solo-tab:hover { color: var(--ink); }
 
   .solo-tab[aria-selected="true"] {
     color: var(--accent);
-    border-block-end-color: var(--accent);
-    background: var(--surface);
+  }
+
+  .solo-tab[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -1px 0;
+    border-block-end: 2.5px solid var(--accent);
   }
 
   .solo-tab-score {
     font-family: var(--font-serif);
-    font-size: 1.08rem;
+    font-size: 1.06rem;
     font-weight: 700;
   }
 
   .solo-tab-lvl { font-size: 0.78rem; }
 
-  .solo-panel {
-    padding: 1.4rem 1.5rem;
-    background: var(--surface);
-  }
-
   .solo-panel[hidden] { display: none; }
+
+  .solo-panel-inner {
+    padding-block-start: 1.25rem;
+  }
 
   .solo-panel-head,
   .compare-head {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
     gap: 0.5rem 1rem;
-    margin-block-end: 0.9rem;
+    margin-block-end: 0.8rem;
   }
 
   .solo-meta {
@@ -235,14 +211,12 @@ const sample10 = soloSamples[3];
   }
 
   .solo-quote {
-    margin: 0 0 1rem;
-    padding: 1.05rem 1.3rem;
-    border-radius: 0 var(--radius-md) var(--radius-md) 0;
-    border: 1px solid var(--rule);
-    border-inline-start: 3.5px solid var(--accent);
-    background: var(--bg);
+    margin: 0 0 0.95rem;
+    padding: 1.1rem 1.35rem;
+    border-inline-start: 2px solid var(--accent);
+    background: var(--bg-subtle);
     font-family: var(--font-kai);
-    font-size: 1.06rem;
+    font-size: 1.05rem;
     line-height: 1.88;
     color: var(--ink);
   }
@@ -254,8 +228,8 @@ const sample10 = soloSamples[3];
 
   /* 结构透视高亮 */
   .solo-annotated span {
-    border-radius: 0.22rem;
-    padding: 0.04rem 0.16rem;
+    border-radius: 2px;
+    padding: 0.04rem 0.12rem;
     transition: background-color 0.2s, color 0.2s;
   }
 
@@ -288,28 +262,22 @@ const sample10 = soloSamples[3];
   .solo-compare-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.25rem;
-    padding: 1.35rem 1.45rem;
+    gap: 1.75rem 2.5rem;
+    padding-block-start: 0.8rem;
   }
 
   .solo-compare-grid[hidden] { display: none; }
 
-  .compare-card {
-    padding: 1.15rem 1.25rem;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--rule);
-    background: var(--bg);
+  .compare-col {
+    padding-block-start: 0.85rem;
+    border-block-start: 1px solid var(--rule-strong);
   }
 
-  .compare-card--high {
-    border-color: var(--accent-border);
-    background: var(--surface);
+  .compare-col--high {
+    border-block-start: 1.5px solid var(--accent);
   }
 
   @media (max-width: 52rem) {
-    .solo-tabs {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
     .solo-compare-grid {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -319,20 +287,28 @@ const sample10 = soloSamples[3];
 <script is:inline>
   (() => {
     const tabs = Array.from(document.querySelectorAll('.solo-tab'));
-    tabs.forEach((tab, idx) => {
-      tab.addEventListener('click', () => {
-        tabs.forEach((t) => {
-          const active = t === tab;
-          t.setAttribute('aria-selected', String(active));
-          const panel = document.getElementById(t.getAttribute('aria-controls') || '');
-          if (panel) panel.hidden = !active;
-        });
+    function selectSoloTab(tab) {
+      tabs.forEach((t) => {
+        const active = t === tab;
+        t.setAttribute('aria-selected', String(active));
+        t.setAttribute('tabindex', active ? '0' : '-1');
+        const panel = document.getElementById(t.getAttribute('data-solo-panel') || '');
+        if (panel) panel.hidden = !active;
       });
+      tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => selectSoloTab(tab));
       tab.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-          const next = tabs[(idx + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
-          next.focus();
-          next.click();
+        let nextIdx = -1;
+        if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = tabs.length - 1;
+        if (nextIdx >= 0) {
+          e.preventDefault();
+          tabs[nextIdx].focus();
+          selectSoloTab(tabs[nextIdx]);
         }
       });
     });
@@ -341,16 +317,25 @@ const sample10 = soloSamples[3];
     const modeBtns = Array.from(document.querySelectorAll('[data-solo-mode]'));
     const tabsView = document.getElementById('solo-tabs-view');
     const compareView = document.getElementById('solo-compare-view');
-    modeBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const mode = btn.getAttribute('data-solo-mode') || 'tabs';
-        modeBtns.forEach((b) => {
-          const on = b === btn;
-          b.classList.toggle('is-active', on);
-          b.setAttribute('aria-pressed', String(on));
-        });
-        if (tabsView) tabsView.hidden = mode !== 'tabs';
-        if (compareView) compareView.hidden = mode !== 'compare';
+    function selectMode(btn) {
+      const mode = btn.getAttribute('data-solo-mode') || 'tabs';
+      modeBtns.forEach((b) => {
+        const on = b === btn;
+        b.setAttribute('aria-selected', String(on));
+        b.setAttribute('tabindex', on ? '0' : '-1');
+      });
+      if (tabsView) tabsView.hidden = mode !== 'tabs';
+      if (compareView) compareView.hidden = mode !== 'compare';
+    }
+    modeBtns.forEach((btn, idx) => {
+      btn.addEventListener('click', () => selectMode(btn));
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const next = modeBtns[(idx + (e.key === 'ArrowRight' ? 1 : -1) + modeBtns.length) % modeBtns.length];
+          next.focus();
+          selectMode(next);
+        }
       });
     });
 

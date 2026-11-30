@@ -146,21 +146,18 @@ const groupedRaw = years.map((yr) => ({
   .exam-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.35rem;
+    gap: 2rem 2.75rem;
   }
 
   .exam-item {
     display: flex;
     flex-direction: column;
-    padding: 1.5rem 1.65rem;
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--rule);
-    background: var(--surface);
-    box-shadow: var(--shadow-card);
+    padding-block-start: 1.05rem;
+    border-block-start: 1.5px solid var(--ink);
   }
 
   .exam-item--accent {
-    border-block-start: 3px solid var(--accent);
+    border-block-start-color: var(--accent);
   }
 
   .exam-meta-line {
@@ -170,7 +167,7 @@ const groupedRaw = years.map((yr) => ({
     gap: 1rem;
     font-size: 0.78rem;
     color: var(--ink-tertiary);
-    margin-block-end: 0.7rem;
+    margin-block-end: 0.55rem;
   }
 
   .exam-item h3 {
@@ -184,7 +181,7 @@ const groupedRaw = years.map((yr) => ({
   .exam-item h3 a:hover { color: var(--accent); }
 
   .exam-summary {
-    margin: 0 0 1.3rem;
+    margin: 0 0 1.2rem;
     font-size: 0.9rem;
     color: var(--ink-secondary);
     line-height: 1.68;
@@ -213,37 +210,32 @@ const groupedRaw = years.map((yr) => ({
   .yr-filter {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.35rem;
+    gap: 0.35rem 1rem;
   }
 
   .yr-btn {
-    min-block-size: 1.95rem;
-    padding: 0.2rem 0.65rem;
-    border-radius: var(--radius-pill);
-    border: 1px solid var(--rule-strong);
-    background: var(--surface);
-    color: var(--ink-secondary);
+    min-block-size: 1.9rem;
+    padding: 0.18rem 0.1rem;
+    border: 0;
+    border-block-end: 2px solid transparent;
+    background: transparent;
+    color: var(--ink-tertiary);
     font-family: var(--font-sans);
-    font-size: 0.78rem;
+    font-size: 0.82rem;
     font-weight: 600;
     cursor: pointer;
-    transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+    transition: border-color 0.15s, color 0.15s;
   }
 
-  .yr-btn:hover { border-color: var(--ink); color: var(--ink); }
+  .yr-btn:hover { color: var(--ink); }
 
   .yr-btn.is-active {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #FFFFFF;
+    color: var(--accent);
+    border-block-end-color: var(--accent);
   }
 
   .raw-years {
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--rule);
-    background: var(--surface);
-    box-shadow: var(--shadow-card);
-    padding: 0.35rem 1.45rem;
+    border-block-start: 1.5px solid var(--ink);
   }
 
   .raw-year-row {
@@ -255,7 +247,6 @@ const groupedRaw = years.map((yr) => ({
     align-items: baseline;
   }
 
-  .raw-year-row:last-child { border-block-end: 0; }
   .raw-year-row[hidden] { display: none; }
 
   .raw-yr {
@@ -280,7 +271,7 @@ const groupedRaw = years.map((yr) => ({
   }
 
   .raw-file-list li + li {
-    border-block-start: 1px dashed var(--rule);
+    border-block-start: 1px solid var(--rule);
   }
 
   .raw-name { font-size: 0.9rem; }

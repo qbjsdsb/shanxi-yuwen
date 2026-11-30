@@ -199,32 +199,29 @@ const gradeFolders = Object.entries(resources.folders.gradeFolders);
   .grade-strip {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 0.65rem;
     margin-block-start: 2.2rem;
+    border-block-start: 1.5px solid var(--ink);
+    border-block-end: 1px solid var(--rule-strong);
   }
 
   .grade-tile {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 0.22rem;
-    padding: 0.9rem 0.95rem;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--rule);
-    background: var(--surface);
+    gap: 0.2rem;
+    padding: 0.85rem 0.9rem;
+    border: 0;
+    border-inline-end: 1px solid var(--rule);
+    background: transparent;
     color: var(--ink);
     font-family: var(--font-sans);
-    box-shadow: var(--shadow-xs);
     cursor: pointer;
     text-align: start;
-    transition: border-color 0.16s, transform 0.16s var(--ease-out), box-shadow 0.16s;
+    transition: background-color 0.15s;
   }
 
-  .grade-tile:hover {
-    border-color: var(--accent-border);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-sm);
-  }
+  .grade-tile:last-child { border-inline-end: 0; }
+  .grade-tile:hover { background: var(--surface-hover); }
 
   .grade-name {
     font-family: var(--font-serif);
@@ -248,26 +245,24 @@ const gradeFolders = Object.entries(resources.folders.gradeFolders);
   }
 
   .filter-panel {
-    padding: 1.05rem 1.25rem;
-    border-radius: var(--radius-md);
-    background: var(--surface);
-    border: 1px solid var(--rule);
-    box-shadow: var(--shadow-xs);
-    margin-block-end: 1.35rem;
+    padding-block: 0.9rem;
+    border-block-start: 1.5px solid var(--ink);
+    border-block-end: 1px solid var(--rule);
+    margin-block-end: 1.4rem;
     display: grid;
-    gap: 0.7rem;
+    gap: 0.65rem;
   }
 
   .filter-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.45rem 0.9rem;
+    gap: 0.4rem 0.9rem;
   }
 
   .filter-row--bottom {
-    padding-block-start: 0.7rem;
-    border-block-start: 1px dashed var(--rule);
+    padding-block-start: 0.65rem;
+    border-block-start: 1px solid var(--rule);
   }
 
   .filter-label {
@@ -280,28 +275,28 @@ const gradeFolders = Object.entries(resources.folders.gradeFolders);
   .filter-chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.32rem;
+    gap: 0.22rem 0.65rem;
   }
 
   .chip-btn {
-    min-block-size: 1.9rem;
-    padding: 0.18rem 0.62rem;
-    border-radius: var(--radius-pill);
-    border: 1px solid var(--rule);
-    background: var(--bg-subtle);
+    min-block-size: 1.85rem;
+    padding: 0.14rem 0.42rem;
+    border-radius: 2px;
+    border: 0;
+    background: transparent;
     color: var(--ink-secondary);
     font-family: var(--font-sans);
     font-size: 0.8rem;
-    font-weight: 600;
+    font-weight: 500;
     cursor: pointer;
-    transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+    transition: color 0.15s, background-color 0.15s;
   }
 
-  .chip-btn:hover { color: var(--ink); border-color: var(--rule-strong); }
+  .chip-btn:hover { color: var(--ink); background: var(--surface-hover); }
 
   .chip-btn.is-active {
     color: var(--accent);
-    border-color: var(--accent-border);
+    font-weight: 700;
     background: var(--accent-soft);
   }
 
@@ -316,19 +311,24 @@ const gradeFolders = Object.entries(resources.folders.gradeFolders);
 
   .lesson-search {
     inline-size: 100%;
-    min-block-size: 2.15rem;
-    padding: 0.3rem 0.72rem;
-    border: 1px solid var(--rule-strong);
-    border-radius: var(--radius-sm);
-    background: var(--bg);
+    min-block-size: 2.05rem;
+    padding: 0.24rem 0.55rem;
+    border: 0;
+    border-block-end: 1px solid var(--rule-strong);
+    border-radius: 0;
+    background: transparent;
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: 0.84rem;
   }
 
+  .lesson-search:focus {
+    border-block-end-color: var(--accent);
+    outline: none;
+  }
+
   .lesson-list {
-    display: grid;
-    gap: 0.9rem;
+    border-block-start: 1px solid var(--rule-strong);
   }
 
   .lesson-row {
@@ -336,18 +336,13 @@ const gradeFolders = Object.entries(resources.folders.gradeFolders);
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 1rem 2rem;
     align-items: center;
-    padding: 1.35rem 1.5rem;
-    border-radius: var(--radius-md);
-    background: var(--surface);
-    border: 1px solid var(--rule);
-    box-shadow: var(--shadow-xs);
-    transition: border-color 0.18s, transform 0.18s var(--ease-out), box-shadow 0.18s;
+    padding-block: 1.3rem;
+    border-block-end: 1px solid var(--rule);
+    transition: background-color 0.15s;
   }
 
   .lesson-row:hover {
-    border-color: var(--accent-border);
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-sm);
+    background: var(--surface-hover);
   }
 
   .lesson-row[hidden] { display: none; }
@@ -356,20 +351,19 @@ const gradeFolders = Object.entries(resources.folders.gradeFolders);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.4rem;
-    margin-block-end: 0.5rem;
+    gap: 0.35rem 0.85rem;
+    margin-block-end: 0.42rem;
   }
 
   .lesson-meta-inline {
     font-size: 0.78rem;
     color: var(--ink-tertiary);
-    margin-inline-start: 0.2rem;
   }
 
   .lesson-main h3 {
-    margin: 0 0 0.45rem;
+    margin: 0 0 0.42rem;
     font-family: var(--font-serif);
-    font-size: 1.2rem;
+    font-size: 1.18rem;
     line-height: 1.35;
   }
 
@@ -377,7 +371,7 @@ const gradeFolders = Object.entries(resources.folders.gradeFolders);
   .lesson-main h3 a:hover { color: var(--accent); }
 
   .lesson-summary {
-    margin: 0 0 0.65rem;
+    margin: 0 0 0.6rem;
     max-inline-size: 68ch;
     font-size: 0.9rem;
     color: var(--ink-secondary);
@@ -412,9 +406,7 @@ const gradeFolders = Object.entries(resources.folders.gradeFolders);
 
   .empty-state {
     padding: 2.5rem 1.5rem;
-    border-radius: var(--radius-md);
-    background: var(--surface);
-    border: 1px dashed var(--rule-strong);
+    border-block: 1px dashed var(--rule-strong);
     text-align: center;
   }
 
@@ -437,26 +429,22 @@ const gradeFolders = Object.entries(resources.folders.gradeFolders);
   .folder-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-    gap: 0.85rem;
+    gap: 1.25rem 1.85rem;
   }
 
   .folder-cell {
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
-    padding: 1.15rem 1.2rem;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--rule);
-    background: var(--surface);
-    box-shadow: var(--shadow-xs);
+    gap: 0.32rem;
+    padding: 0.9rem 0 1rem;
+    border-block-start: 1.5px solid var(--ink);
+    border-block-end: 1px solid var(--rule);
     text-decoration: none;
-    transition: border-color 0.16s, transform 0.16s var(--ease-out), box-shadow 0.16s;
+    transition: border-color 0.16s;
   }
 
   .folder-cell:hover {
-    border-color: var(--accent-border);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-sm);
+    border-block-start-color: var(--accent);
   }
 
   .folder-idx {
@@ -478,6 +466,7 @@ const gradeFolders = Object.entries(resources.folders.gradeFolders);
 
   @media (max-width: 56rem) {
     .grade-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grade-tile { border-block-end: 1px solid var(--rule); }
     .lesson-row { grid-template-columns: minmax(0, 1fr); }
     .lesson-side { flex-direction: row; align-items: center; justify-content: space-between; }
     .search-wrap { margin-inline-start: 0; max-inline-size: none; }

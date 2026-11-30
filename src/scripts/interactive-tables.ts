@@ -294,23 +294,23 @@ export function enhanceTables(root: ParentNode = document): void {
       tr.classList.toggle('is-pinned');
     });
 
-    // 5. Build unobtrusive interactive toolbar for non-presentation tables
+    // 5. Build whisper-quiet editorial action strip for non-presentation tables
     if (shell && table.dataset.noToolbar !== '1' && dataRows.length >= 3) {
-      const toolbar = document.createElement('div');
-      toolbar.className = 'itbl-toolbar no-print';
+      const strip = document.createElement('div');
+      strip.className = 'itbl-strip no-print';
 
       const left = document.createElement('div');
-      left.className = 'itbl-toolbar-left';
+      left.className = 'itbl-strip-left';
 
       const meta = document.createElement('span');
-      meta.className = 'itbl-meta';
-      meta.textContent = `${dataRows.length} 行 · 点击表头排序，点击行可高亮标注`;
+      meta.className = 'itbl-meta tabular';
+      meta.textContent = `共 ${dataRows.length} 项 · 表头可排序`;
 
-      if (!hasExternalFilter && dataRows.length >= 4) {
+      if (!hasExternalFilter && dataRows.length >= 8) {
         const search = document.createElement('input');
         search.type = 'search';
         search.className = 'itbl-search';
-        search.placeholder = '表内快速筛选关键词…';
+        search.placeholder = '筛选表内条目…';
         search.setAttribute('aria-label', '筛选当前表格行');
 
         const emptyRow = document.createElement('tr');
@@ -329,8 +329,8 @@ export function enhanceTables(root: ParentNode = document): void {
           }
           emptyRow.hidden = shown > 0;
           meta.textContent = q
-            ? `筛选命中 ${shown} / ${dataRows.length} 行`
-            : `${dataRows.length} 行 · 点击表头排序，点击行可高亮标注`;
+            ? `命中 ${shown} / ${dataRows.length} 项`
+            : `共 ${dataRows.length} 项 · 表头可排序`;
           statusEl.textContent = `当前表格显示 ${shown} / ${dataRows.length} 行`;
         });
 
@@ -339,20 +339,20 @@ export function enhanceTables(root: ParentNode = document): void {
       left.appendChild(meta);
 
       const actions = document.createElement('div');
-      actions.className = 'itbl-toolbar-actions';
+      actions.className = 'itbl-strip-actions';
 
       // Wide table expand toggle inside long-form prose articles
       if (isProseTable && colCount >= 5) {
         const expandBtn = document.createElement('button');
         expandBtn.type = 'button';
-        expandBtn.className = 'itbl-act-btn';
+        expandBtn.className = 'itbl-text-btn';
         expandBtn.setAttribute('aria-pressed', 'false');
-        expandBtn.textContent = '宽表舒展';
+        expandBtn.textContent = '展宽';
         expandBtn.addEventListener('click', () => {
           const on = !shell!.classList.contains('is-wide-expanded');
           shell!.classList.toggle('is-wide-expanded', on);
           expandBtn.setAttribute('aria-pressed', String(on));
-          expandBtn.textContent = on ? '恢复栏宽' : '宽表舒展';
+          expandBtn.textContent = on ? '收拢' : '展宽';
         });
         actions.appendChild(expandBtn);
       }
@@ -360,18 +360,18 @@ export function enhanceTables(root: ParentNode = document): void {
       // Copy Markdown button
       const copyMdBtn = document.createElement('button');
       copyMdBtn.type = 'button';
-      copyMdBtn.className = 'itbl-act-btn';
-      copyMdBtn.textContent = '复制表格';
+      copyMdBtn.className = 'itbl-text-btn';
+      copyMdBtn.textContent = '复制';
       copyMdBtn.title = '复制当前可见行（Markdown 格式）';
       copyMdBtn.addEventListener('click', async () => {
         try {
           await navigator.clipboard.writeText(tableToMarkdown(table));
           copyMdBtn.classList.add('is-done');
-          copyMdBtn.textContent = '已复制 ✓';
+          copyMdBtn.textContent = '已复制';
           statusEl.textContent = '已将当前表格内容复制到剪贴板';
           setTimeout(() => {
             copyMdBtn.classList.remove('is-done');
-            copyMdBtn.textContent = '复制表格';
+            copyMdBtn.textContent = '复制';
           }, 1600);
         } catch {
           copyMdBtn.textContent = '请手动复制';
@@ -382,8 +382,8 @@ export function enhanceTables(root: ParentNode = document): void {
       // Export CSV button
       const csvBtn = document.createElement('button');
       csvBtn.type = 'button';
-      csvBtn.className = 'itbl-act-btn';
-      csvBtn.textContent = 'CSV';
+      csvBtn.className = 'itbl-text-btn';
+      csvBtn.textContent = '导出 CSV';
       csvBtn.title = '导出当前可见行到 Excel / CSV';
       csvBtn.addEventListener('click', () => {
         const csv = tableToCsv(table);
@@ -400,9 +400,9 @@ export function enhanceTables(root: ParentNode = document): void {
       });
       actions.appendChild(csvBtn);
 
-      toolbar.appendChild(left);
-      toolbar.appendChild(actions);
-      shell.insertBefore(toolbar, wrap);
+      strip.appendChild(left);
+      strip.appendChild(actions);
+      shell.insertBefore(strip, wrap);
     }
   });
 }
