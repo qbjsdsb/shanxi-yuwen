@@ -1,0 +1,619 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+import resources from '../../data/resources.json';
+
+const lessons = (await getCollection('lessons')).sort((a, b) => a.data.order - b.data.order);
+
+const grades = ['全部', '七上', '七下', '八上', '八下', '九上', '九下', '中考专题'];
+const genres = ['全部', '古诗词', '文言文', '现代散文', '小说', '议论文', '说明文', '整本书', '写作'];
+const lessonTypes = ['全部', '教研全案', '教学设计', '无生试讲', '课堂实录', '专题精讲'];
+
+const gradeFolders = Object.entries(resources.folders.gradeFolders);
+---
+<BaseLayout
+  title="初中语文逐课教研与教学设计库"
+  description="覆盖七年级上册至九年级下册及中考专题的长期生长型单篇教研库，支持按学段、文体与课型三维检索，同步对接谷歌云资料夹。"
+>
+  <!-- 扉页 -->
+  <section class="band" data-pagefind-body>
+    <div class="container">
+      <p class="kicker">LIVING CURRICULUM LIBRARY · GRADE 7 TO GRADE 9</p>
+      <h1 class="page-title">逐课教研与教学设计库</h1>
+      <p class="lead">
+        面向整个初中语文学科的长期沉淀中枢：统一容纳每一篇课文的深度教研全案、常规教学设计、秒表级无生试讲逐字稿、名师课堂实录与中考专题课，按「学段 × 文体 × 课型」三维索引，持续生长。
+      </p>
+
+      <div class="hero-bar">
+        <a class="btn btn--primary" href="#lesson-catalog">按学段检索课程</a>
+        <a class="btn" href={resources.folders.lessons.url} target="_blank" rel="noopener noreferrer">
+          打开谷歌云逐课总目录 ↗
+        </a>
+        <a class="btn" href={`${SITE.base}/textbooks/`}>对照新版六册教材目录</a>
+      </div>
+
+      <!-- 六册 + 中考专题 长期生长看板 -->
+      <div class="grade-strip" aria-label="各学段当前沉淀概览">
+        {grades.slice(1).map((g) => {
+          const count = lessons.filter((l) => l.data.grade === g).length;
+          return (
+            <button type="button" class="grade-tile" data-quick-grade={g}>
+              <span class="grade-name">{g}</span>
+              <span class:list={['grade-num tabular', count > 0 && 'has-items']}>
+                {count > 0 ? `${count} 篇已上线` : '待扩充'}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- 三维筛选与课例清单 -->
+  <section class="band band--subtle" id="lesson-catalog">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="kicker">MULTI-DIMENSIONAL INDEX</p>
+          <h2 class="section-title">单篇课例与专题检索</h2>
+        </div>
+        <span class="count-live" id="lesson-count" aria-live="polite">
+          当前显示 {lessons.length} 份教学教研成果
+        </span>
+      </div>
+
+      <!-- 筛选控制面板 -->
+      <div class="filter-panel">
+        <div class="filter-row">
+          <span class="filter-label">学段</span>
+          <div class="filter-chips" role="group" aria-label="按学段筛选">
+            {grades.map((g, i) => (
+              <button
+                type="button"
+                class:list={['chip-btn', i === 0 && 'is-active']}
+                data-filter-grade={g}
+              >
+                {g}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="filter-row">
+          <span class="filter-label">文体</span>
+          <div class="filter-chips" role="group" aria-label="按文体筛选">
+            {genres.map((g, i) => (
+              <button
+                type="button"
+                class:list={['chip-btn', i === 0 && 'is-active']}
+                data-filter-genre={g}
+              >
+                {g}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="filter-row filter-row--bottom">
+          <span class="filter-label">课型</span>
+          <div class="filter-chips" role="group" aria-label="按课型筛选">
+            {lessonTypes.map((t, i) => (
+              <button
+                type="button"
+                class:list={['chip-btn', i === 0 && 'is-active']}
+                data-filter-type={t}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+          <div class="search-wrap">
+            <label for="lesson-search" class="visually-hidden">按篇目、作者或标签搜索课程</label>
+            <input
+              id="lesson-search"
+              type="search"
+              class="lesson-search"
+              placeholder="搜篇目、作者或教法（如：夜雨寄北 / 虚实）"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- 课例编目列表 -->
+      <div class="lesson-list" id="lesson-list">
+        {lessons.map((item) => (
+          <article
+            class="lesson-row"
+            data-grade={item.data.grade}
+            data-genre={item.data.genre}
+            data-type={item.data.lessonType}
+            data-search={`${item.data.title} ${item.data.textName} ${item.data.author || ''} ${item.data.unit || ''} ${item.data.summary} ${item.data.tags.join(' ')}`.toLowerCase()}
+          >
+            <div class="lesson-main">
+              <div class="lesson-badges">
+                <span class="badge badge--accent">{item.data.grade}</span>
+                <span class="badge badge--slate">{item.data.lessonType}</span>
+                <span class="badge">{item.data.genre}</span>
+                {item.data.duration && <span class="lesson-meta-inline">{item.data.duration}</span>}
+              </div>
+
+              <h3>
+                <a href={`${SITE.base}/lessons/${item.id}/`}>{item.data.title}</a>
+              </h3>
+
+              <p class="lesson-summary">{item.data.summary}</p>
+
+              <div class="lesson-foot-meta">
+                <span>篇目：《{item.data.textName}》{item.data.author ? ` · ${item.data.author}` : ''}</span>
+                {item.data.unit && <span>位置：{item.data.unit}</span>}
+                {item.data.examLink && <span class="exam-link-note">考情锚点：{item.data.examLink}</span>}
+              </div>
+            </div>
+
+            <div class="lesson-side">
+              <time class="tabular">{item.data.updatedAt}</time>
+              <a class="btn" href={`${SITE.base}/lessons/${item.id}/`}>阅读全案 →</a>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <!-- 空筛选状态（优雅引导未来扩展，绝不空白死板） -->
+      <div class="empty-state" id="lesson-empty" hidden>
+        <h3>当前筛选维度尚待新增课例</h3>
+        <p>
+          该学段或文体的在线教案尚未发布到网页。你可以先重置筛选查看已上线样板课（如七上《夜雨寄北》教研全案 / 终极逐字稿 / 名师课堂实录），或直接进入对应学段的谷歌云文件夹归档备课资料。
+        </p>
+        <div class="empty-actions">
+          <button type="button" class="btn btn--primary" id="lesson-reset">重置全部筛选</button>
+          <a class="btn" href={resources.folders.lessons.url} target="_blank" rel="noopener noreferrer">
+            前往谷歌云分册目录 ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 谷歌云七大分册直通槽位 + 长期迭代指南 -->
+  <section class="band">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="kicker">GOOGLE DRIVE GRADE VAULT · EXPANSION READY</p>
+          <h2 class="section-title">谷歌云七大学段专属备课夹（已预建并开放同步）</h2>
+        </div>
+        <a class="more-link" href={`${SITE.base}/downloads/`}>查看全部 35 份云端文件 →</a>
+      </div>
+
+      <div class="folder-grid">
+        {gradeFolders.map(([name, info], idx) => (
+          <a class="folder-cell" href={info.url} target="_blank" rel="noopener noreferrer">
+            <span class="folder-idx tabular">0{idx + 1}</span>
+            <strong>{name}</strong>
+            <span class="folder-go">打开云端目录 ↗</span>
+          </a>
+        ))}
+      </div>
+
+      <details class="editorial-disclosure" style="margin-block-start:2rem;">
+        <summary>长期迭代手册：如何 3 分钟把新写的一节教案/试讲稿发布到本页？</summary>
+        <div class="disclosure-body">
+          <ol style="margin:0; padding-inline-start:1.25rem; line-height:1.85;">
+            <li>复制仓库内 <code>templates/01_新课教学设计模板.md</code> 到 <code>src/content/lessons/</code>（例如命名为 <code>g8a-sanxia-design.md</code>）。</li>
+            <li>在文件顶部 Frontmatter 填好 <code>grade</code>（如 <code>八上</code>）、<code>genre</code>（如 <code>文言文</code>）、<code>lessonType</code>（如 <code>教学设计</code>）与 <code>examLink</code>。</li>
+            <li>若附带 PPT 课件、学习任务单或课堂音频，上传至上方对应学段的谷歌云文件夹即可。</li>
+            <li>执行 <code>git add . &amp;&amp; git commit -m "新增八上《三峡》教学设计" &amp;&amp; git push</code>，GitHub Actions 将在 1 分钟内自动生成在线网页与中文全文搜索索引。</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-block-start: 1.5rem;
+  }
+
+  .grade-strip {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    margin-block-start: 2rem;
+    border-block: 1px solid var(--rule-strong);
+  }
+
+  .grade-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+    padding: 0.9rem 0.85rem;
+    border: 0;
+    border-inline-end: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    cursor: pointer;
+    text-align: start;
+    transition: background-color 0.18s;
+  }
+
+  .grade-tile:last-child {
+    border-inline-end: 0;
+  }
+
+  .grade-tile:hover {
+    background: var(--bg-subtle);
+  }
+
+  .grade-name {
+    font-family: var(--font-serif);
+    font-size: 0.96rem;
+    font-weight: 700;
+  }
+
+  .grade-num {
+    font-size: 0.76rem;
+    color: var(--ink-tertiary);
+  }
+
+  .grade-num.has-items {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .count-live {
+    font-size: 0.84rem;
+    color: var(--ink-tertiary);
+  }
+
+  .filter-panel {
+    padding: 1.2rem 1.35rem;
+    background: var(--bg);
+    border: 1px solid var(--rule-strong);
+    margin-block-end: 1.5rem;
+    display: grid;
+    gap: 0.8rem;
+  }
+
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem 0.9rem;
+  }
+
+  .filter-row--bottom {
+    padding-block-start: 0.75rem;
+    border-block-start: 1px solid var(--rule);
+  }
+
+  .filter-label {
+    min-inline-size: 2.5rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ink-tertiary);
+  }
+
+  .filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .chip-btn {
+    min-block-size: 1.95rem;
+    padding: 0.2rem 0.65rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 0.22rem;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.16s, border-color 0.16s, color 0.16s;
+  }
+
+  .chip-btn:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .chip-btn.is-active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+  }
+
+  .search-wrap {
+    margin-inline-start: auto;
+    flex: 1 1 15rem;
+    max-inline-size: 20rem;
+  }
+
+  .lesson-search {
+    inline-size: 100%;
+    min-block-size: 2.15rem;
+    padding: 0.3rem 0.72rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 0.22rem;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+  }
+
+  .lesson-list {
+    border-block-start: 1.5px solid var(--ink);
+  }
+
+  .lesson-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1rem 2rem;
+    align-items: center;
+    padding: 1.4rem 1.25rem;
+    background: var(--bg);
+    border-block-end: 1px solid var(--rule);
+    transition: background-color 0.18s;
+  }
+
+  .lesson-row:hover {
+    background: var(--surface);
+  }
+
+  .lesson-row[hidden] {
+    display: none;
+  }
+
+  .lesson-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-block-end: 0.5rem;
+  }
+
+  .lesson-meta-inline {
+    font-size: 0.78rem;
+    color: var(--ink-tertiary);
+    margin-inline-start: 0.2rem;
+  }
+
+  .lesson-main h3 {
+    margin: 0 0 0.45rem;
+    font-family: var(--font-serif);
+    font-size: 1.22rem;
+    line-height: 1.35;
+  }
+
+  .lesson-main h3 a {
+    text-decoration: none;
+  }
+
+  .lesson-main h3 a:hover {
+    color: var(--accent);
+  }
+
+  .lesson-summary {
+    margin: 0 0 0.65rem;
+    max-inline-size: 68ch;
+    font-size: 0.92rem;
+    color: var(--ink-secondary);
+  }
+
+  .lesson-foot-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.25rem;
+    font-size: 0.8rem;
+    color: var(--ink-tertiary);
+  }
+
+  .exam-link-note {
+    color: var(--slate);
+    font-weight: 600;
+  }
+
+  .lesson-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.55rem;
+    white-space: nowrap;
+  }
+
+  .lesson-side time {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink-tertiary);
+  }
+
+  .empty-state {
+    padding: 2.5rem 1.5rem;
+    background: var(--bg);
+    border: 1px dashed var(--rule-strong);
+    text-align: center;
+  }
+
+  .empty-state h3 {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-serif);
+  }
+
+  .empty-state p {
+    margin: 0 auto 1.25rem;
+    max-inline-size: 54ch;
+    font-size: 0.9rem;
+    color: var(--ink-secondary);
+  }
+
+  .empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.65rem;
+  }
+
+  .folder-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    border-block: 1px solid var(--rule-strong);
+    border-inline-start: 1px solid var(--rule);
+  }
+
+  .folder-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1.15rem 1.1rem;
+    border-inline-end: 1px solid var(--rule);
+    border-block-end: 1px solid var(--rule);
+    text-decoration: none;
+    transition: background-color 0.18s;
+  }
+
+  .folder-cell:hover {
+    background: var(--bg-subtle);
+  }
+
+  .folder-idx {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .folder-cell strong {
+    font-family: var(--font-serif);
+    font-size: 1rem;
+  }
+
+  .folder-go {
+    margin-block-start: auto;
+    font-size: 0.78rem;
+    color: var(--ink-tertiary);
+  }
+
+  .folder-cell:hover .folder-go {
+    color: var(--accent);
+  }
+
+  @media (max-width: 56rem) {
+    .grade-strip {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .grade-tile {
+      border-block-end: 1px solid var(--rule);
+    }
+    .grade-tile:nth-child(3n) {
+      border-inline-end: 0;
+    }
+    .grade-tile:last-child {
+      grid-column: 1 / -1;
+      border-inline-end: 0;
+      border-block-end: 0;
+      flex-direction: row;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+    .lesson-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .lesson-side {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .search-wrap {
+      margin-inline-start: 0;
+      max-inline-size: none;
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    let grade = '全部';
+    let genre = '全部';
+    let type = '全部';
+
+    const rows = Array.from(document.querySelectorAll('#lesson-list .lesson-row'));
+    const countEl = document.getElementById('lesson-count');
+    const emptyEl = document.getElementById('lesson-empty');
+    const searchEl = document.getElementById('lesson-search');
+
+    function setActive(selector, attr, val) {
+      document.querySelectorAll(selector).forEach((b) => {
+        b.classList.toggle('is-active', b.getAttribute(attr) === val);
+      });
+    }
+
+    function applyFilter() {
+      const q = (searchEl?.value || '').trim().toLowerCase();
+      let shown = 0;
+      rows.forEach((row) => {
+        const okGrade = grade === '全部' || row.dataset.grade === grade;
+        const okGenre = genre === '全部' || row.dataset.genre === genre;
+        const okType = type === '全部' || row.dataset.type === type;
+        const okQuery = !q || (row.dataset.search || '').includes(q);
+        const visible = okGrade && okGenre && okType && okQuery;
+        row.hidden = !visible;
+        if (visible) shown++;
+      });
+      if (countEl) countEl.textContent = `当前显示 ${shown} / ${rows.length} 份教学教研成果`;
+      if (emptyEl) emptyEl.hidden = shown > 0;
+    }
+
+    document.querySelectorAll('[data-filter-grade]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        grade = btn.getAttribute('data-filter-grade') || '全部';
+        setActive('[data-filter-grade]', 'data-filter-grade', grade);
+        applyFilter();
+      });
+    });
+
+    document.querySelectorAll('[data-quick-grade]').forEach((tile) => {
+      tile.addEventListener('click', () => {
+        grade = tile.getAttribute('data-quick-grade') || '全部';
+        setActive('[data-filter-grade]', 'data-filter-grade', grade);
+        applyFilter();
+        document.getElementById('lesson-catalog')?.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+
+    document.querySelectorAll('[data-filter-genre]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        genre = btn.getAttribute('data-filter-genre') || '全部';
+        setActive('[data-filter-genre]', 'data-filter-genre', genre);
+        applyFilter();
+      });
+    });
+
+    document.querySelectorAll('[data-filter-type]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        type = btn.getAttribute('data-filter-type') || '全部';
+        setActive('[data-filter-type]', 'data-filter-type', type);
+        applyFilter();
+      });
+    });
+
+    searchEl?.addEventListener('input', applyFilter);
+
+    document.getElementById('lesson-reset')?.addEventListener('click', () => {
+      grade = '全部';
+      genre = '全部';
+      type = '全部';
+      if (searchEl) searchEl.value = '';
+      setActive('[data-filter-grade]', 'data-filter-grade', '全部');
+      setActive('[data-filter-genre]', 'data-filter-genre', '全部');
+      setActive('[data-filter-type]', 'data-filter-type', '全部');
+      applyFilter();
+    });
+  })();
+</script>

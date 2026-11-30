@@ -1,0 +1,495 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+import tb from '../../data/textbooks-6.json';
+import resources from '../../data/resources.json';
+
+const docs = (await getCollection('textbooks')).sort((a, b) => a.data.order - b.data.order);
+const tbFolder = resources.folders.textbooks;
+---
+<BaseLayout
+  title="新版部编初中语文六册教材展厅"
+  description="2024—2026 新课标修订版部编人教版初中语文七上至九下六册深度调研、交互展板、七大升级与古诗文校勘字速查。"
+>
+  <!-- 展厅扉页 -->
+  <section class="band" data-pagefind-body>
+    <div class="container">
+      <p class="kicker">EXHIBITION 02 · 2024—2026 REVISED CURRICULUM TEXTBOOKS</p>
+      <h1 class="page-title">新版部编初中语文六册教材展厅</h1>
+      <p class="lead">
+        自 2017 年统编教材启用以来的首次系统性全面修订：按“三年三步走”推进，2027 届将是首届从七上到九下完整使用修订版教材迎考的毕业生。本展厅浓缩七大系统升级、逐册交互对比与教考衔接核心落点。
+      </p>
+
+      <div class="hero-bar">
+        <a class="btn btn--primary" href={`${SITE.base}/textbooks/new-curriculum-2024-2026/`}>阅读 10 万字六册深研全文</a>
+        <a class="btn" href={`${SITE.base}/textbooks/six-volumes-quickref/`}>六册核心速查一览表</a>
+        <a class="btn" href={tbFolder.url} target="_blank" rel="noopener noreferrer">谷歌云教材原稿 ↗</a>
+      </div>
+
+      <!-- 三年能力进阶阶梯 -->
+      <div class="ladder-grid">
+        <div class="ladder-col">
+          <span class="badge badge--jade">第一阶段 · 七年级</span>
+          <h3>衔接筑基期</h3>
+          <p>不分文体、文白混编。专攻<strong>朗读、默读、精读、略读、浏览、批注</strong>六大通用阅读法与一般记叙抒情写作。</p>
+        </div>
+        <div class="ladder-col">
+          <span class="badge badge--slate">第二阶段 · 八年级（分水岭）</span>
+          <h3>文体爬坡期</h3>
+          <p>转入<strong>分文体 + 文白分编</strong>。主攻新闻、传记、事理/事物说明文、演讲与高密度经典文言（双古文单元）。</p>
+        </div>
+        <div class="ladder-col">
+          <span class="badge badge--accent">第三阶段 · 九年级（收官）</span>
+          <h3>思辨审美与中考攻坚</h3>
+          <p>史传文言整体前移九上、明清小说后移九下；配齐双议论单元、《学会深入思考》与文艺评论美学。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 六册交互式展示展板（专为公开汇报与教研演示设计！） -->
+  <section class="band band--subtle">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="kicker">INTERACTIVE SIX-VOLUME EXPLORER</p>
+          <h2 class="section-title">七上至九下六册修订交互展板</h2>
+        </div>
+        <span style="font-size:0.84rem; color:var(--ink-tertiary);">点击册次即时切换变动亮点与山西中考落点</span>
+      </div>
+
+      <div class="vol-tabs" role="tablist" aria-label="初中语文六册切换">
+        {tb.volumes.map((v, idx) => (
+          <button
+            type="button"
+            class="vol-tab"
+            role="tab"
+            id={`vol-tab-${v.id}`}
+            aria-controls={`vol-panel-${v.id}`}
+            aria-selected={idx === 4 ? 'true' : 'false'}
+          >
+            <strong>{v.code}</strong>
+            <span>{v.launch}</span>
+          </button>
+        ))}
+      </div>
+
+      {tb.volumes.map((v, idx) => (
+        <div
+          class="vol-panel"
+          role="tabpanel"
+          id={`vol-panel-${v.id}`}
+          aria-labelledby={`vol-tab-${v.id}`}
+          hidden={idx !== 4}
+        >
+          <div class="vol-panel-top">
+            <div>
+              <div style="display:flex; flex-wrap:wrap; gap:0.45rem; margin-block-end:0.45rem;">
+                <span class="badge badge--accent">{v.stage}</span>
+                <span class="badge badge--slate">{v.structure}</span>
+                <span class="badge">{v.launch}</span>
+              </div>
+              <h3>{v.name}</h3>
+            </div>
+          </div>
+
+          <p class="vol-pos">{v.positioning}</p>
+
+          <div class="vol-detail-grid">
+            <div class="vol-block">
+              <h4>核心选文与结构变动</h4>
+              <p>{v.changes}</p>
+              <h4>活动 · 探究单元</h4>
+              <p>{v.activity}</p>
+            </div>
+
+            <div class="vol-block">
+              <h4>整本书阅读「1 + 1」</h4>
+              <p><strong>重点导读：</strong>{v.books.guided}<br /><strong>自主迁移：</strong>{v.books.independent}</p>
+              <h4>本册写作专题</h4>
+              <ul class="writing-list">
+                {v.writing.map((w) => (
+                  <li class:list={[w.includes('新增') || w.includes('升级') ? 'is-new' : '']}>{w}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div class="vol-shanxi">
+            <span class="badge badge--accent">山西中考 1:1 教考衔接</span>
+            <p>{v.shanxiLink}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- 新版古诗文校勘字红印速览 -->
+  <section class="band">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="kicker">CRITICAL TEXTUAL PROOFING</p>
+          <h2 class="section-title">新版古诗文权威校勘字（2027 首考必改）</h2>
+        </div>
+        <span style="font-size:0.84rem; color:var(--ink-tertiary);">默写错漏一字整空 0 分</span>
+      </div>
+
+      <div class="proof-grid">
+        {tb.proofingChars.map((p) => (
+          <div class="proof-item">
+            <div class="proof-title">{p.text}</div>
+            <div class="proof-diff">
+              <span class="proof-old">{p.old}</span>
+              <span aria-hidden="true">→</span>
+              <strong class="proof-new">{p.new}</strong>
+            </div>
+            <p>{p.note}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 本轮修订七大系统升级 -->
+  <section class="band band--subtle">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="kicker">SEVEN SYSTEM-LEVEL UPGRADES</p>
+          <h2 class="section-title">本轮修订七大系统级升级总览</h2>
+        </div>
+      </div>
+
+      <div class="upgrade-list">
+        {tb.upgrades.map((u) => (
+          <div class="upgrade-row">
+            <span class="upgrade-num tabular">{u.num}</span>
+            <strong>{u.title}</strong>
+            <p>{u.detail}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 教材深度文献阅读入口 -->
+  <section class="band">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="kicker">FULL TEXTBOOK STUDIES</p>
+          <h2 class="section-title">完整调研报告与速查表</h2>
+        </div>
+      </div>
+
+      <div class="doc-list">
+        {docs.map((d) => (
+          <a class="doc-row" href={`${SITE.base}/textbooks/${d.id}/`}>
+            <div>
+              <div style="display:flex; gap:0.5rem; margin-block-end:0.35rem;">
+                <span class="badge badge--slate">{d.data.scope}</span>
+                <span style="font-size:0.8rem; color:var(--ink-tertiary);">{d.data.edition}</span>
+              </div>
+              <h3>{d.data.title}</h3>
+              <p>{d.data.summary}</p>
+            </div>
+            <span class="more-link">在线精读全文 →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-block: 1.5rem 2.25rem;
+  }
+
+  .ladder-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-block: 1.5px solid var(--ink);
+  }
+
+  .ladder-col {
+    padding: 1.35rem 1.25rem;
+  }
+
+  .ladder-col + .ladder-col {
+    border-inline-start: 1px solid var(--rule);
+  }
+
+  .ladder-col h3 {
+    margin: 0.6rem 0 0.45rem;
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+  }
+
+  .ladder-col p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--ink-secondary);
+    line-height: 1.65;
+  }
+
+  .vol-tabs {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    border-block-end: 1px solid var(--rule-strong);
+  }
+
+  .vol-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.12rem;
+    padding: 0.8rem 0.9rem;
+    border: 0;
+    border-block-end: 2.5px solid transparent;
+    margin-block-end: -1px;
+    background: transparent;
+    color: var(--ink-tertiary);
+    cursor: pointer;
+    text-align: start;
+    transition: color 0.18s, background-color 0.18s, border-color 0.18s;
+  }
+
+  .vol-tab:hover {
+    color: var(--ink);
+    background: var(--surface);
+  }
+
+  .vol-tab[aria-selected="true"] {
+    color: var(--accent);
+    border-block-end-color: var(--accent);
+    background: var(--surface);
+  }
+
+  .vol-tab strong {
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+  }
+
+  .vol-tab span {
+    font-size: 0.72rem;
+  }
+
+  .vol-panel {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-block-start: 0;
+    padding: clamp(1.35rem, 3vw, 2.2rem);
+  }
+
+  .vol-panel[hidden] { display: none; }
+
+  .vol-panel h3 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+  }
+
+  .vol-pos {
+    margin: 0.65rem 0 1.35rem;
+    font-size: 0.98rem;
+    color: var(--ink-secondary);
+    max-inline-size: 66ch;
+  }
+
+  .vol-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 2.5rem;
+    padding-block: 1.15rem;
+    border-block: 1px solid var(--rule);
+  }
+
+  .vol-block h4 {
+    margin: 0 0 0.35rem;
+    font-family: var(--font-serif);
+    font-size: 0.95rem;
+    color: var(--slate);
+  }
+
+  .vol-block h4:not(:first-child) {
+    margin-block-start: 1.1rem;
+  }
+
+  .vol-block p {
+    margin: 0;
+    font-size: 0.89rem;
+    color: var(--ink-secondary);
+    line-height: 1.65;
+  }
+
+  .writing-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .writing-list li {
+    padding: 0.2rem 0.55rem;
+    border: 1px solid var(--rule);
+    background: var(--bg-subtle);
+    font-size: 0.82rem;
+  }
+
+  .writing-list li.is-new {
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .vol-shanxi {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin-block-start: 1.15rem;
+  }
+
+  .vol-shanxi p {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--ink);
+  }
+
+  .proof-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .proof-item {
+    padding: 1.15rem 1.25rem;
+    border: 1px solid var(--rule);
+    border-inline-start: 3px solid var(--accent);
+    background: var(--bg-subtle);
+  }
+
+  .proof-title {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    margin-block-end: 0.35rem;
+  }
+
+  .proof-diff {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-block-end: 0.4rem;
+    font-size: 0.96rem;
+  }
+
+  .proof-old {
+    color: var(--ink-tertiary);
+    text-decoration: line-through;
+  }
+
+  .proof-new {
+    color: var(--accent);
+    font-family: var(--font-serif);
+    font-size: 1.08rem;
+  }
+
+  .proof-item p {
+    margin: 0;
+    font-size: 0.84rem;
+    color: var(--ink-secondary);
+  }
+
+  .upgrade-list {
+    border-block-start: 1px solid var(--rule-strong);
+  }
+
+  .upgrade-row {
+    display: grid;
+    grid-template-columns: 2.8rem 15.5rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: baseline;
+    padding-block: 0.95rem;
+    border-block-end: 1px solid var(--rule);
+  }
+
+  .upgrade-num {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .upgrade-row strong {
+    font-family: var(--font-serif);
+    font-size: 0.98rem;
+  }
+
+  .upgrade-row p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--ink-secondary);
+  }
+
+  .doc-list {
+    border-block-start: 1px solid var(--rule-strong);
+  }
+
+  .doc-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1.5rem;
+    align-items: center;
+    padding-block: 1.35rem;
+    border-block-end: 1px solid var(--rule);
+    text-decoration: none;
+  }
+
+  .doc-row:hover h3 { color: var(--accent); }
+  .doc-row h3 { margin: 0 0 0.35rem; font-family: var(--font-serif); font-size: 1.18rem; }
+  .doc-row p { margin: 0; font-size: 0.9rem; color: var(--ink-secondary); max-inline-size: 62ch; }
+
+  @media (max-width: 58rem) {
+    .ladder-grid,
+    .vol-detail-grid,
+    .proof-grid,
+    .upgrade-row,
+    .doc-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ladder-col + .ladder-col { border-inline-start: 0; border-block-start: 1px solid var(--rule); }
+    .vol-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const tabs = Array.from(document.querySelectorAll('.vol-tab'));
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => {
+        tabs.forEach((t) => {
+          const on = t === tab;
+          t.setAttribute('aria-selected', String(on));
+          const p = document.getElementById(t.getAttribute('aria-controls') || '');
+          if (p) p.hidden = !on;
+        });
+      });
+      tab.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          const next = tabs[(idx + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+          next.focus();
+          next.click();
+        }
+      });
+    });
+  })();
+</script>

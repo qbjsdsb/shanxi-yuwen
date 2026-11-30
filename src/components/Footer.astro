@@ -1,0 +1,66 @@
+---
+import { SITE } from '../data/site';
+---
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <p class="footer-brand"><strong>{SITE.name}</strong> · 山西初中语文教研与教学全学科数字库</p>
+      <p class="footer-meta">立足一手真卷实证与新课标统编六册教材，持续沉淀考情研究、逐课教学设计与原创示范卷。最近更新：{SITE.updatedAt}</p>
+    </div>
+    <div class="footer-links">
+      <a href={`${SITE.base}/research/`}>中考调研</a>
+      <a href={`${SITE.base}/textbooks/`}>教材调研</a>
+      <a href={`${SITE.base}/lessons/`}>逐课备课</a>
+      <a href={`${SITE.base}/downloads/`}>谷歌云资料库</a>
+      <a href={SITE.githubRepo} target="_blank" rel="noopener noreferrer">GitHub 源码</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-block-start: 1px solid var(--rule);
+    background: var(--bg-subtle);
+    padding-block: 2.25rem;
+    font-size: 0.85rem;
+    color: var(--ink-tertiary);
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+  }
+
+  .footer-brand {
+    margin: 0 0 0.3rem;
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: 0.96rem;
+  }
+
+  .footer-meta {
+    margin: 0;
+    max-inline-size: 56ch;
+    line-height: 1.6;
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .footer-links a {
+    text-decoration: none;
+    color: var(--ink-secondary);
+  }
+
+  .footer-links a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

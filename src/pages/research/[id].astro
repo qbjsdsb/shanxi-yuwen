@@ -1,0 +1,39 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { SITE } from '../../data/site';
+import resources from '../../data/resources.json';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('research');
+  return entries.map((entry) => ({
+    params: { id: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const driveDoc = resources.files.find((f) =>
+  entry.id.includes('2021-2026')
+    ? f.name.includes('出版汇报版）.pdf')
+    : f.name.includes('六年真题全景档案')
+);
+---
+<ArticleLayout
+  title={entry.data.title}
+  subtitle={entry.data.subtitle}
+  kicker={entry.data.category}
+  backHref={`${SITE.base}/research/`}
+  backLabel="中考调研展厅"
+  headings={headings}
+  tags={entry.data.tags}
+  driveUrl={driveDoc?.viewUrl}
+  metaItems={[
+    { label: '覆盖区间', value: entry.data.yearRange },
+    { label: '文献分类', value: entry.data.category },
+    { label: '更新日期', value: entry.data.updatedAt },
+  ]}
+>
+  <Content />
+</ArticleLayout>

@@ -1,0 +1,154 @@
+---
+import soloSamples from '../data/solo-samples.json';
+---
+<div class="solo-bench">
+  <div class="solo-tabs" role="tablist" aria-label="SOLO评分四档切换">
+    {soloSamples.map((s, idx) => (
+      <button
+        type="button"
+        class="solo-tab"
+        role="tab"
+        id={`solo-tab-${idx}`}
+        aria-controls={`solo-panel-${idx}`}
+        aria-selected={idx === 3 ? 'true' : 'false'}
+      >
+        <span class="solo-tab-score tabular">{s.score}</span>
+        <span class="solo-tab-lvl">{s.level}</span>
+      </button>
+    ))}
+  </div>
+
+  {soloSamples.map((s, idx) => (
+    <div
+      class="solo-panel"
+      role="tabpanel"
+      id={`solo-panel-${idx}`}
+      aria-labelledby={`solo-tab-${idx}`}
+      hidden={idx !== 3}
+    >
+      <div class="solo-panel-head">
+        <span class:list={['badge', idx === 3 ? 'badge--accent' : idx === 2 ? 'badge--slate' : 'badge--ochre']}>
+          {s.tag}
+        </span>
+        <span class="solo-meta">2026 真题《千里寻恩记》实写样本 · {s.wordCount}</span>
+      </div>
+      <blockquote class="solo-quote">{s.sample}</blockquote>
+      <p class="solo-diag"><strong>阅卷诊断：</strong>{s.diagnosis}</p>
+    </div>
+  ))}
+</div>
+
+<style>
+  .solo-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-block-end: 1px solid var(--rule-strong);
+  }
+
+  .solo-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+    padding: 0.85rem 0.9rem;
+    border: 0;
+    border-block-end: 2.5px solid transparent;
+    margin-block-end: -1px;
+    background: transparent;
+    color: var(--ink-tertiary);
+    text-align: start;
+    cursor: pointer;
+    transition: color 0.18s, border-color 0.18s, background-color 0.18s;
+  }
+
+  .solo-tab:hover {
+    color: var(--ink);
+    background: var(--bg-subtle);
+  }
+
+  .solo-tab[aria-selected="true"] {
+    color: var(--accent);
+    border-block-end-color: var(--accent);
+    background: var(--bg-subtle);
+  }
+
+  .solo-tab-score {
+    font-family: var(--font-serif);
+    font-size: 1.08rem;
+    font-weight: 700;
+  }
+
+  .solo-tab-lvl {
+    font-size: 0.78rem;
+  }
+
+  .solo-panel {
+    padding: 1.4rem 1.5rem;
+    border-block-end: 1px solid var(--rule);
+    background: var(--bg);
+  }
+
+  .solo-panel[hidden] {
+    display: none;
+  }
+
+  .solo-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-block-end: 0.9rem;
+  }
+
+  .solo-meta {
+    font-size: 0.8rem;
+    color: var(--ink-tertiary);
+  }
+
+  .solo-quote {
+    margin: 0 0 1rem;
+    padding: 1rem 1.25rem;
+    border-inline-start: 3px solid var(--accent);
+    background: var(--bg-subtle);
+    font-family: var(--font-kai);
+    font-size: 1.04rem;
+    line-height: 1.8;
+    color: var(--ink);
+  }
+
+  .solo-diag {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--ink-secondary);
+  }
+
+  @media (max-width: 44rem) {
+    .solo-tabs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const tabs = Array.from(document.querySelectorAll('.solo-tab'));
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => {
+        tabs.forEach((t) => {
+          const active = t === tab;
+          t.setAttribute('aria-selected', String(active));
+          const panel = document.getElementById(t.getAttribute('aria-controls') || '');
+          if (panel) panel.hidden = !active;
+        });
+      });
+      tab.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          const next = tabs[(idx + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+          next.focus();
+          next.click();
+        }
+      });
+    });
+  })();
+</script>

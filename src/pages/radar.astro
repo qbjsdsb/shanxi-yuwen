@@ -1,0 +1,561 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ClassicsRadar from '../components/ClassicsRadar.astro';
+import SoloWorkbench from '../components/SoloWorkbench.astro';
+import { SITE } from '../data/site';
+import stats from '../data/yearly-stats.json';
+import books from '../data/books-12.json';
+
+const pacing = [
+  { name: '一、古典之美', score: '27分', mins: 25, pct: 16.7, color: 'var(--accent)', tip: '默写3分 + 古诗微赏析4分 + 课内外文言18分；先稳拿确定分' },
+  { name: '二、文学之约', score: '27分', mins: 30, pct: 20.0, color: 'var(--slate)', tip: '基础+现代诗5分 + 名著6分（7分） + 文学大阅读15分（18分，10分短评写足200字）' },
+  { name: '三、现实之思', score: '26分', mins: 30, pct: 20.0, color: 'var(--jade)', tip: '议论文10分（12分） + 非连3题16分（18分，Q15(2)两句分号、Q15(3)逐条回应气泡）' },
+  { name: '四、心灵之旅', score: '40分', mins: 55, pct: 36.7, color: 'var(--ink)', tip: '审题列提纲8分 + 卷面工整成文45分（650–750字） + 题干核验2分' },
+  { name: '全卷复核', score: '护航', mins: 10, pct: 6.6, color: 'var(--ochre)', tip: '专查默写易错校勘字（霪/耀/决眦/燕然）、硬字数底线、作文标题与错别字' },
+];
+---
+<BaseLayout
+  title="考情雷达与交互备考工作台"
+  description="课标60篇古诗文六年热力审计表、60空默写学段结构、12部名著T0–T2雷达、2026文学短评SOLO四档样本及150分钟考场黄金配速。"
+>
+  <!-- 顶栏导言 -->
+  <section class="band" data-pagefind-body>
+    <div class="container">
+      <p class="kicker">INTERACTIVE EXAM RADAR · 2021—2026 AUDIT</p>
+      <h1 class="page-title">山西中考语文考情雷达与工作台</h1>
+      <p class="lead">
+        将 2021—2026 连续六年原卷的 60 篇课标古诗文、60 空默写、12 部名著、SOLO 四档实写样本与 150 分钟配速转化为可即时筛选的教研工具，直服务于课堂切片与初三精准复习。
+      </p>
+
+      <div class="jump-strip" aria-label="工作台板块快速跳转">
+        <a href="#classics-audit">01 · 60 篇古诗文审计</a>
+        <a href="#dictation-grade">02 · 60 空默写学段账本</a>
+        <a href="#books-radar">03 · 12 部名著雷达</a>
+        <a href="#solo-workbench">04 · SOLO 实写四档工作台</a>
+        <a href="#stylometry">05 · 官方腔调与 150 分钟配速</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 01. 60篇课标古诗文审计 -->
+  <section class="band band--subtle" id="classics-audit">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="kicker">TOOL 01 · 60 CURRICULUM CLASSICS AUDIT</p>
+          <h2 class="section-title" id="radar-heading">课标 60 篇古诗文六年全覆盖热力审计</h2>
+        </div>
+        <a class="more-link" href={`${SITE.base}/research/shanxi-zhongkao-2021-2026/`}>查看完整实证章节 →</a>
+      </div>
+
+      <p class="section-note">
+        支持按考查状态（六年 0 出镜 / 仅默未读 / 已考）、体裁（20 篇文言文 / 40 首古诗词）与篇目关键词实时检索。标红项为 2027 届高优先级“零考盲区”突击标的。
+      </p>
+
+      <ClassicsRadar />
+    </div>
+  </section>
+
+  <!-- 02. 60空默写学段分布 -->
+  <section class="band" id="dictation-grade">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="kicker">TOOL 02 · SIX-YEAR 60-BLANK DICTATION LEDGER</p>
+          <h2 class="section-title">六年 60 空古诗文默写学段结构</h2>
+        </div>
+        <span class="meta-hint">数据来源：2021–2026 原卷第 1 题全量统计</span>
+      </div>
+
+      <div class="dictation-grid">
+        <div class="bars-list" role="list" aria-label="各学段默写占比统计">
+          {stats.dictationByGrade.map((g, idx) => (
+            <div class="bar-row" role="listitem">
+              <div class="bar-head">
+                <strong>{g.grade}</strong>
+                <span class="tabular">
+                  <strong>{g.count} 空</strong> · {g.pct}%
+                </span>
+              </div>
+              <div class="bar-track" aria-hidden="true">
+                <div
+                  class:list={['bar-fill', idx === 0 && 'bar-fill--accent', g.grade.includes('全开放') && 'bar-fill--ochre']}
+                  style={`inline-size: ${Math.max((g.count / 16) * 100, 8)}%`}
+                />
+              </div>
+              <p class="bar-note">{g.note}</p>
+            </div>
+          ))}
+        </div>
+
+        <aside class="dictation-callout">
+          <p class="kicker">KEY INSIGHT · 破除初三突击误区</p>
+          <h3>七八年级撑起 63.3% 默写江山</h3>
+          <p>
+            六年累计 60 空默写中，<strong>七年级下册独占 16 空（26.7%）</strong>高居六册第一，七八年级合计 38 空占比 63.3%。初一、初二的背诵过关直接决定中考第 1 题 10 分底盘。
+          </p>
+          <ul class="key-bullets">
+            <li><strong>高频铁盘</strong>：《岳阳楼记》4 考 5 空领跑，《观沧海》《次北固山下》稳居前列。</li>
+            <li><strong>2026 新信号</strong>：首创 2 空“不限篇目初中连续两句”全开放默写，重在主题归类与迁移。</li>
+            <li><strong>新版校勘红线</strong>：2026 秋九上《岳阳楼记》恢复 <span class="proof-char">霪</span> 雨霏霏 / 日星隐 <span class="proof-char">耀</span>，须同步校准。</li>
+          </ul>
+          <a class="more-link" href={`${SITE.base}/textbooks/#proofing`}>查看全套新版古诗文校勘字 →</a>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03. 12部统编名著雷达 -->
+  <section class="band band--subtle" id="books-radar">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="kicker">TOOL 03 · 12 REQUIRED BOOKS RADAR</p>
+          <h2 class="section-title">12 部整本书阅读 2021–2026 考查雷达与 2027 突击梯队</h2>
+        </div>
+        <div class="tier-group" role="group" aria-label="按梯队筛选名著">
+          <button type="button" class="tier-btn is-active" data-tier="all">全部 (12)</button>
+          <button type="button" class="tier-btn" data-tier="T0">T0 零考与新增 (5)</button>
+          <button type="button" class="tier-btn" data-tier="T1">T1 高频常青 (2)</button>
+          <button type="button" class="tier-btn" data-tier="T2">T2 稳健主力 (5)</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" id="books-table">
+          <caption class="visually-hidden">初中语文12部必读名著2021至2026年山西中考考查频次与2027备考梯队表</caption>
+          <thead>
+            <tr>
+              <th scope="col">书名</th>
+              <th scope="col">新版学段</th>
+              <th scope="col">2027 备考梯队</th>
+              <th scope="col">六年出镜</th>
+              <th scope="col">课标读书方法</th>
+              <th scope="col">高频情节与命题切口</th>
+            </tr>
+          </thead>
+          <tbody>
+            {books.map((b) => {
+              const tierCode = b.tier.slice(0, 2);
+              return (
+                <tr data-tier={tierCode}>
+                  <td><strong class="book-title">{b.title}</strong></td>
+                  <td>{b.grade}</td>
+                  <td>
+                    <span
+                      class:list={[
+                        'badge',
+                        tierCode === 'T0' ? 'badge--accent' : tierCode === 'T1' ? 'badge--slate' : 'badge--jade',
+                      ]}
+                    >
+                      {b.tier}
+                    </span>
+                  </td>
+                  <td class="tabular"><strong>{b.count} 次</strong></td>
+                  <td>{b.method}</td>
+                  <td style="color:var(--ink-secondary);">{b.key}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04. SOLO 文学短评四档实写工作台 -->
+  <section class="band" id="solo-workbench">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="kicker">TOOL 04 · SOLO TAXONOMY GRADING BENCHMARK</p>
+          <h2 class="section-title">10 分文学短评 SOLO 四档同题实写对照台</h2>
+        </div>
+        <span class="meta-hint">基于 2026 真题《千里寻恩记》 · 键盘左右键可切换</span>
+      </div>
+
+      <p class="section-note">
+        山西省中考语文第 12(2) 题（10 分文学短评，≥150 字）采用严格的 SOLO 思维分层阅卷。切换下方四档，直观辨析“复述表层故事（5分）”与“拓展抽象切片深析（10分）”的实质跃迁。
+      </p>
+
+      <SoloWorkbench />
+    </div>
+  </section>
+
+  <!-- 05. 官方腔调文体公式 + 150 分钟考场配速 -->
+  <section class="band band--subtle" id="stylometry">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="kicker">TOOL 05 · OFFICIAL STYLOMETRY & 150-MIN PACING</p>
+          <h2 class="section-title">山西官方满分词句公式与 150 分钟考场黄金配速</h2>
+        </div>
+        <a class="more-link" href={`${SITE.base}/exams/2027-model-paper/`}>在 2027 示范卷中实战演练 →</a>
+      </div>
+
+      <div class="formula-grid">
+        <article class="formula-card">
+          <div class="formula-head">
+            <span class="badge badge--accent">Q15(2) · 6 分客观说明</span>
+            <span class="tabular formula-len">实测最优 100–120 字</span>
+          </div>
+          <h3>“两句分号式”数据说明定式</h3>
+          <p class="formula-skeleton">
+            <strong>第 1 句（身份定性 + 宏观概貌）</strong>；<strong>第 2 句（按空间/逻辑顺序展开核心特征 + 精准嵌入 2–3 组关键数据 + 功用/价值收束）</strong>。
+          </p>
+          <p class="formula-tip">
+            <strong>阅卷避坑</strong>：严禁套用“非常好看、太厉害了”等主观抒情词；务必写清说明对象的准确名称、观察顺序与原始材料中的数字指标（对标 2024 龙形觥、2025 火箭、2026 口袋公园）。
+          </p>
+        </article>
+
+        <article class="formula-card">
+          <div class="formula-head">
+            <span class="badge badge--slate">Q11 · 6 分名著微写作</span>
+            <span class="tabular formula-len">实测最优 95–125 字</span>
+          </div>
+          <h3>“方法 + 情节切片 + 精神回扣”三步链</h3>
+          <p class="formula-skeleton">
+            <strong>① 点明书名与读书方法</strong>（如精读跳读/专题归类/圈点批注）→ <strong>② 举 1–2 个具体人名+关键事件切片</strong>（禁空泛概括）→ <strong>③ 紧扣题干关键词落脚精神成长</strong>。
+          </p>
+          <p class="formula-tip">
+            <strong>阅卷避坑</strong>：只背“它告诉我要勇敢坚强”而无具体章回人物情节，最高落入 3 分档；写够 100 字以上且嵌入教材明确要求的读书方法名称，稳拿 5–6 分。
+          </p>
+        </article>
+      </div>
+
+      <!-- 150 分钟黄金配速带 -->
+      <div class="pacing-block">
+        <div class="pacing-title-row">
+          <h3>150 分钟全卷黄金配速标尺（最低硬输出 ≥ 1,010 字）</h3>
+          <span class="tabular" style="font-size:0.84rem; color:var(--ink-tertiary);">总分 120 分 · 5 题硬字数写作占 70 分</span>
+        </div>
+
+        <div class="pacing-bar" role="img" aria-label="150分钟配速比例：古典之美25分钟、文学之约30分钟、现实之思30分钟、心灵之旅55分钟、全卷复核10分钟">
+          {pacing.map((p) => (
+            <div class="pacing-seg" style={`flex: ${p.mins} 0 0; background: ${p.color};`}>
+              <span class="tabular">{p.mins}m</span>
+            </div>
+          ))}
+        </div>
+
+        <ol class="pacing-list">
+          {pacing.map((p) => (
+            <li>
+              <div class="pacing-li-head">
+                <span class="pacing-dot" style={`background:${p.color};`} aria-hidden="true" />
+                <strong>{p.name}</strong>
+                <span class="badge">{p.score}</span>
+                <span class="tabular pacing-min">{p.mins} 分钟</span>
+              </div>
+              <p>{p.tip}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .jump-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem 1.35rem;
+    margin-block-start: 1.6rem;
+    padding-block-start: 1.15rem;
+    border-block-start: 1px solid var(--rule);
+  }
+
+  .jump-strip a {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    text-decoration: none;
+    border-block-end: 1px solid transparent;
+    padding-block-end: 0.12rem;
+    transition: color 0.18s, border-color 0.18s;
+  }
+
+  .jump-strip a:hover {
+    color: var(--accent);
+    border-block-end-color: var(--accent);
+  }
+
+  .section-note {
+    margin: -0.6rem 0 1.4rem;
+    max-inline-size: 68ch;
+    font-size: 0.92rem;
+    color: var(--ink-secondary);
+  }
+
+  .meta-hint {
+    font-size: 0.82rem;
+    color: var(--ink-tertiary);
+  }
+
+  /* 60空默写横条区 */
+  .dictation-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+    gap: clamp(1.75rem, 4vw, 3.25rem);
+    align-items: start;
+  }
+
+  .bars-list {
+    display: grid;
+    gap: 1.1rem;
+  }
+
+  .bar-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    font-size: 0.9rem;
+    margin-block-end: 0.35rem;
+  }
+
+  .bar-track {
+    block-size: 0.52rem;
+    background: var(--bg-muted);
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    block-size: 100%;
+    background: var(--slate);
+  }
+
+  .bar-fill--accent {
+    background: var(--accent);
+  }
+
+  .bar-fill--ochre {
+    background: var(--ochre);
+  }
+
+  .bar-note {
+    margin: 0.32rem 0 0;
+    font-size: 0.81rem;
+    color: var(--ink-tertiary);
+  }
+
+  .dictation-callout {
+    padding: 1.5rem 1.65rem;
+    border: 1px solid var(--rule-strong);
+    border-block-start: 3px solid var(--accent);
+    background: var(--bg-subtle);
+  }
+
+  .dictation-callout h3 {
+    margin: 0 0 0.65rem;
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    line-height: 1.35;
+  }
+
+  .dictation-callout p {
+    margin: 0 0 0.9rem;
+    font-size: 0.92rem;
+    color: var(--ink-secondary);
+  }
+
+  .key-bullets {
+    margin: 0 0 1rem;
+    padding-inline-start: 1.15rem;
+    font-size: 0.88rem;
+    color: var(--ink-secondary);
+  }
+
+  .key-bullets li {
+    margin-block-end: 0.45rem;
+  }
+
+  /* 名著梯队按钮 */
+  .tier-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .tier-btn {
+    min-block-size: 2.05rem;
+    padding: 0.25rem 0.68rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 0.25rem;
+    background: var(--bg);
+    color: var(--ink-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.18s, border-color 0.18s, color 0.18s;
+  }
+
+  .tier-btn:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .tier-btn.is-active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+  }
+
+  .book-title {
+    font-family: var(--font-serif);
+    font-size: 0.94rem;
+  }
+
+  /* 官方腔调双栏 */
+  .formula-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin-block-end: 2.25rem;
+  }
+
+  .formula-card {
+    padding: 1.5rem 1.65rem;
+    background: var(--bg);
+    border: 1px solid var(--rule-strong);
+  }
+
+  .formula-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-block-end: 0.75rem;
+  }
+
+  .formula-len {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink-tertiary);
+  }
+
+  .formula-card h3 {
+    margin: 0 0 0.7rem;
+    font-family: var(--font-serif);
+    font-size: 1.18rem;
+  }
+
+  .formula-skeleton {
+    margin: 0 0 0.85rem;
+    padding: 0.85rem 1rem;
+    border-inline-start: 3px solid var(--accent);
+    background: var(--bg-subtle);
+    font-size: 0.92rem;
+    color: var(--ink);
+  }
+
+  .formula-tip {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--ink-secondary);
+  }
+
+  /* 150分钟配速带 */
+  .pacing-block {
+    padding: 1.6rem 1.75rem;
+    background: var(--bg);
+    border: 1px solid var(--rule-strong);
+  }
+
+  .pacing-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem 1.5rem;
+    margin-block-end: 1rem;
+  }
+
+  .pacing-title-row h3 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.18rem;
+  }
+
+  .pacing-bar {
+    display: flex;
+    gap: 2px;
+    block-size: 2rem;
+    margin-block-end: 1.35rem;
+    overflow: hidden;
+  }
+
+  .pacing-seg {
+    display: grid;
+    place-items: center;
+    color: #FFFFFF;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+
+  .pacing-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+    gap: 1rem 1.35rem;
+  }
+
+  .pacing-li-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-block-end: 0.35rem;
+  }
+
+  .pacing-dot {
+    inline-size: 0.55rem;
+    block-size: 0.55rem;
+    flex-shrink: 0;
+  }
+
+  .pacing-min {
+    margin-inline-start: auto;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .pacing-list p {
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: var(--ink-secondary);
+  }
+
+  @media (max-width: 56rem) {
+    .dictation-grid,
+    .formula-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const btns = Array.from(document.querySelectorAll('.tier-btn'));
+    const rows = Array.from(document.querySelectorAll('#books-table tbody tr'));
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        btns.forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        const tier = btn.dataset.tier || 'all';
+        rows.forEach((tr) => {
+          tr.hidden = tier !== 'all' && tr.dataset.tier !== tier;
+        });
+      });
+    });
+  })();
+</script>

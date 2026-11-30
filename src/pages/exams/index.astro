@@ -1,0 +1,303 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+import resources from '../../data/resources.json';
+
+const exams = (await getCollection('exams')).sort((a, b) => a.data.order - b.data.order);
+const mockPdf = resources.files.find((f) => f.category === 'mockExams' && f.ext === 'PDF');
+const mockDocx = resources.files.find((f) => f.category === 'mockExams' && f.ext === 'DOCX');
+
+const rawFiles = resources.files.filter((f) => f.category === 'rawExams');
+const years = ['2026', '2025', '2024', '2023', '2022', '2021'];
+const groupedRaw = years.map((yr) => ({
+  year: yr,
+  files: rawFiles.filter((f) => f.name.startsWith(yr)),
+}));
+---
+<BaseLayout
+  title="原创命题示范卷与历年真题归档"
+  description="2027年山西省中考语文全真命题示范卷（含双向细目表与SOLO评分细则）在线自测与2021–2026六年山西省中考原卷云端归档。"
+>
+  <!-- 扉页 -->
+  <section class="band" data-pagefind-body>
+    <div class="container">
+      <p class="kicker">ORIGINAL MODEL EXAMS & 2021—2026 REAL ARCHIVES</p>
+      <h1 class="page-title">原创示范卷与历年真题库</h1>
+      <p class="lead">
+        将考情实证与修订版教材调研直接转化为可打印、可自测的命题成果，并同步沉淀 2021—2026 连续六年山西省中考语文空白原卷与参考答案。
+      </p>
+    </div>
+  </section>
+
+  <!-- 旗舰原创示范卷展区 -->
+  <section class="band band--subtle">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="kicker">FLAGSHIP MODEL PAPER</p>
+          <h2 class="section-title">原创全真命题示范卷</h2>
+        </div>
+        <a class="more-link" href={resources.folders.mockExams.url} target="_blank" rel="noopener noreferrer">
+          打开谷歌云示范卷目录 ↗
+        </a>
+      </div>
+
+      {exams.map((exam) => (
+        <article class="exam-feature">
+          <div class="exam-feature-top">
+            <div class="exam-badges">
+              <span class="badge badge--accent">{exam.data.examYear} 前瞻</span>
+              <span class="badge badge--slate">{exam.data.examType}</span>
+              <span class="badge tabular">{exam.data.totalScore} 分 · {exam.data.duration}</span>
+            </div>
+            <h3>
+              <a href={`${SITE.base}/exams/${exam.id}/`}>{exam.data.title}</a>
+            </h3>
+            {exam.data.subtitle && <p class="exam-sub">{exam.data.subtitle}</p>}
+            <p class="exam-summary">{exam.data.summary}</p>
+          </div>
+
+          <dl class="exam-specs">
+            <div>
+              <dt>卷面架构</dt>
+              <dd>3.0 四板块 16 题</dd>
+            </div>
+            <div>
+              <dt>客观择序占比</dt>
+              <dd class="tabular">0.83%（仅 1 分）</dd>
+            </div>
+            <div>
+              <dt>中高阶认知</dt>
+              <dd class="tabular">84.2%（101 分）</dd>
+            </div>
+            <div>
+              <dt>硬字数写作</dt>
+              <dd class="tabular">70 分（5 题 / ≥1010 字）</dd>
+            </div>
+            <div>
+              <dt>核心教考对接</dt>
+              <dd>新版霪/耀 · 邹忌 · 慢思考 · 应县木塔</dd>
+            </div>
+          </dl>
+
+          <div class="exam-actions">
+            <a class="btn btn--primary" href={`${SITE.base}/exams/${exam.id}/`}>在线阅卷（答案可折叠自测）</a>
+            {mockPdf && (
+              <a class="btn" href={mockPdf.viewUrl} target="_blank" rel="noopener noreferrer">
+                打印级 PDF 原卷 ↗
+              </a>
+            )}
+            {mockDocx && (
+              <a class="btn" href={mockDocx.viewUrl} target="_blank" rel="noopener noreferrer">
+                Word 可编辑版 ↗
+              </a>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- 2021–2026 历年原卷云端归档 -->
+  <section class="band">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="kicker">PRIMARY SOURCES · 2021—2026 SHANXI REAL EXAMS</p>
+          <h2 class="section-title">2021—2026 山西省中考语文历年真题原卷归档</h2>
+        </div>
+        <a class="more-link" href={resources.folders.rawExams.url} target="_blank" rel="noopener noreferrer">
+          进入谷歌云整包目录 ↗
+        </a>
+      </div>
+
+      <p style="margin:-0.6rem 0 1.4rem; font-size:0.9rem; color:var(--ink-secondary); max-inline-size:66ch;">
+        以下为本站全部数据编码与 10 项勘误所依据的一手原始考卷与参考答案，已统一托管至谷歌云公开资料库，支持在线预览与原件直链下载。
+      </p>
+
+      <div class="raw-years">
+        {groupedRaw.map((grp) => (
+          <div class="raw-year-block">
+            <div class="raw-year-head">
+              <strong class="tabular">{grp.year} 年山西省中考语文</strong>
+              <span class="tabular">{grp.files.length} 份文件</span>
+            </div>
+            <ul class="raw-file-list">
+              {grp.files.map((f) => (
+                <li class="raw-file-item">
+                  <div class="raw-file-info">
+                    <span class:list={['badge', f.ext === 'PDF' ? 'badge--accent' : f.ext === 'DOCX' ? 'badge--slate' : 'badge--jade']}>
+                      {f.ext}
+                    </span>
+                    <span class="raw-file-name">{f.name}</span>
+                    <span class="raw-file-size tabular">{f.sizeText}</span>
+                  </div>
+                  <div class="raw-file-links">
+                    <a href={f.viewUrl} target="_blank" rel="noopener noreferrer">在线预览 ↗</a>
+                    <a href={f.downloadUrl} target="_blank" rel="noopener noreferrer">直链下载 ↓</a>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .exam-feature {
+    background: var(--bg);
+    border: 1px solid var(--rule-strong);
+    border-block-start: 3px solid var(--accent);
+    padding: clamp(1.4rem, 3vw, 2.2rem);
+  }
+
+  .exam-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-block-end: 0.75rem;
+  }
+
+  .exam-feature h3 {
+    margin: 0 0 0.45rem;
+    font-family: var(--font-serif);
+    font-size: clamp(1.3rem, 1.05rem + 0.7vw, 1.65rem);
+    line-height: 1.3;
+  }
+
+  .exam-feature h3 a {
+    text-decoration: none;
+  }
+
+  .exam-feature h3 a:hover {
+    color: var(--accent);
+  }
+
+  .exam-sub {
+    margin: 0 0 0.6rem;
+    font-family: var(--font-kai);
+    font-size: 1rem;
+    color: var(--accent);
+  }
+
+  .exam-summary {
+    margin: 0;
+    max-inline-size: 68ch;
+    font-size: 0.94rem;
+    color: var(--ink-secondary);
+  }
+
+  .exam-specs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 0.9rem 1.5rem;
+    margin: 1.5rem 0;
+    padding-block: 1.15rem;
+    border-block: 1px solid var(--rule);
+  }
+
+  .exam-specs dt {
+    font-size: 0.75rem;
+    color: var(--ink-tertiary);
+    margin-block-end: 0.15rem;
+  }
+
+  .exam-specs dd {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .exam-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .raw-years {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .raw-year-block {
+    border: 1px solid var(--rule-strong);
+    background: var(--bg);
+  }
+
+  .raw-year-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1.15rem;
+    background: var(--bg-subtle);
+    border-block-end: 1px solid var(--rule);
+    font-family: var(--font-serif);
+    font-size: 0.98rem;
+  }
+
+  .raw-year-head span {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink-tertiary);
+  }
+
+  .raw-file-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .raw-file-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem 1.25rem;
+    padding: 0.8rem 1.15rem;
+    border-block-end: 1px solid var(--rule);
+  }
+
+  .raw-file-item:last-child {
+    border-block-end: 0;
+  }
+
+  .raw-file-info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .raw-file-name {
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  .raw-file-size {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink-tertiary);
+  }
+
+  .raw-file-links {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+
+  .raw-file-links a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .raw-file-links a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

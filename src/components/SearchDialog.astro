@@ -1,0 +1,169 @@
+---
+import { SITE } from '../data/site';
+---
+<dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title">
+  <div class="search-head">
+    <h2 id="search-title">全站中文教研检索</h2>
+    <button type="button" class="btn" id="close-search">关闭 ✕</button>
+  </div>
+  <div class="search-input-wrap">
+    <label for="site-search-input" class="visually-hidden">搜索关键词</label>
+    <input
+      id="site-search-input"
+      type="search"
+      placeholder="输入篇目、考点或关键词（如：孟子、夜雨寄北、霪雨、SOLO、720分、口袋公园）"
+      autocomplete="off"
+    />
+  </div>
+  <p class="search-status" id="search-status">支持全站报告、真题、示范卷、六册教材与逐课设计毫秒级全文检索。</p>
+  <ul class="search-results" id="search-results"></ul>
+</dialog>
+
+<style>
+  .search-dialog {
+    inline-size: min(92dvw, 44rem);
+    max-block-size: 84dvh;
+    padding: 1.4rem 1.6rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 0.35rem;
+    background: var(--bg);
+    color: var(--ink);
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.3);
+  }
+  .search-dialog::backdrop {
+    background: rgba(16, 17, 20, 0.58);
+    backdrop-filter: blur(4px);
+  }
+  .search-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-block-end: 1rem;
+  }
+  .search-head h2 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+  }
+  .search-input-wrap input {
+    inline-size: 100%;
+    min-block-size: 2.75rem;
+    padding: 0.55rem 0.9rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 0.25rem;
+    background: var(--bg-subtle);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 0.96rem;
+  }
+  .search-status {
+    margin: 0.65rem 0 0.9rem;
+    font-size: 0.8rem;
+    color: var(--ink-tertiary);
+  }
+  .search-results {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-block-size: 52dvh;
+    overflow-y: auto;
+    border-block-start: 1px solid var(--rule);
+  }
+  .search-results :global(li) {
+    border-block-end: 1px solid var(--rule);
+  }
+  .search-results :global(a) {
+    display: block;
+    padding: 0.8rem 0.35rem;
+    text-decoration: none;
+  }
+  .search-results :global(a:hover) {
+    background: var(--bg-subtle);
+  }
+  .search-results :global(strong) {
+    display: block;
+    font-family: var(--font-serif);
+    color: var(--ink);
+    margin-block-end: 0.2rem;
+  }
+  .search-results :global(p) {
+    margin: 0;
+    font-size: 0.84rem;
+    color: var(--ink-secondary);
+    line-height: 1.55;
+  }
+  .search-results :global(mark) {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 700;
+    padding: 0 0.12rem;
+  }
+</style>
+
+<script is:inline define:vars={{ base: SITE.base }}>
+  (() => {
+    const dlg = document.getElementById('search-dialog');
+    const openBtn = document.getElementById('open-search');
+    const closeBtn = document.getElementById('close-search');
+    const input = document.getElementById('site-search-input');
+    const status = document.getElementById('search-status');
+    const list = document.getElementById('search-results');
+
+    let pagefind = null;
+    async function loadPagefind() {
+      if (pagefind) return pagefind;
+      try {
+        pagefind = await import(`${base}/pagefind/pagefind.js`);
+        await pagefind.options({ baseUrl: `${base}/` });
+        await pagefind.init();
+        return pagefind;
+      } catch {
+        status.textContent = '提示：中文全文索引将在正式 build 构建后启用。';
+        return null;
+      }
+    }
+
+    function openDialog() {
+      dlg?.showModal();
+      input?.focus();
+      loadPagefind();
+    }
+
+    openBtn?.addEventListener('click', openDialog);
+    closeBtn?.addEventListener('click', () => dlg?.close());
+    dlg?.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openDialog();
+      }
+    });
+
+    let timer = null;
+    input?.addEventListener('input', () => {
+      clearTimeout(timer);
+      const q = input.value.trim();
+      if (!q) {
+        list.innerHTML = '';
+        status.textContent = '支持全站报告、真题、示范卷、六册教材与逐课设计毫秒级全文检索。';
+        return;
+      }
+      timer = setTimeout(async () => {
+        const pf = await loadPagefind();
+        if (!pf) return;
+        const res = await pf.search(q);
+        const top = await Promise.all(res.results.slice(0, 12).map((r) => r.data()));
+        status.textContent = top.length ? `共找到 ${res.results.length} 条相关内容（展示前 ${top.length} 条）` : `未找到包含“${q}”的内容`;
+        list.innerHTML = top
+          .map((item) => {
+            const url = item.url.startsWith(base)
+              ? item.url
+              : `${base}${item.url.startsWith('/') ? '' : '/'}${item.url}`;
+            return `<li><a href="${url}"><strong>${item.meta?.title || url}</strong><p>${item.excerpt || ''}</p></a></li>`;
+          })
+          .join('');
+      }, 160);
+    });
+  })();
+</script>

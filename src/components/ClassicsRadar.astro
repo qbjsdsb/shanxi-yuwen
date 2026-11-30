@@ -1,0 +1,194 @@
+---
+import classics from '../data/classics-60.json';
+
+const totalCount = classics.length;
+const zeroCount = classics.filter((c) => c.status === 'zero').length;
+const dictOnlyCount = classics.filter((c) => c.status === 'dictation-only').length;
+const testedCount = classics.filter((c) => c.status === 'tested').length;
+---
+<section class="radar-section" aria-labelledby="radar-heading">
+  <div class="radar-controls">
+    <div class="filter-group" role="group" aria-label="按考查状态筛选">
+      <button type="button" class="filter-btn is-active" data-status="all">全部 ({totalCount})</button>
+      <button type="button" class="filter-btn" data-status="zero">六年 0 出镜 ({zeroCount})</button>
+      <button type="button" class="filter-btn" data-status="dictation-only">高危 / 仅默未读 ({dictOnlyCount})</button>
+      <button type="button" class="filter-btn" data-status="tested">近六年已考 ({testedCount})</button>
+    </div>
+
+    <div class="filter-right">
+      <div class="filter-group" role="group" aria-label="按体裁筛选">
+        <button type="button" class="filter-btn is-active" data-type="all">全学科</button>
+        <button type="button" class="filter-btn" data-type="文言文">文言文 (20)</button>
+        <button type="button" class="filter-btn" data-type="古诗词">古诗词 (40)</button>
+      </div>
+      <label for="radar-search" class="visually-hidden">搜索篇目或作者</label>
+      <input id="radar-search" class="radar-input" type="search" placeholder="筛选篇目、作者或考点（如：孟子 / 苏轼）" />
+    </div>
+  </div>
+
+  <p class="radar-count" id="radar-count" aria-live="polite">当前显示 {totalCount} 篇课标古诗文</p>
+
+  <div class="table-wrap">
+    <table class="data-table" id="radar-table">
+      <caption class="visually-hidden">2021至2026年山西省中考语文课标60篇古诗文全覆盖热力审计表</caption>
+      <thead>
+        <tr>
+          <th scope="col">篇目</th>
+          <th scope="col">作者 / 出处</th>
+          <th scope="col">学段</th>
+          <th scope="col">体裁</th>
+          <th scope="col">2021–2026 状态</th>
+          <th scope="col">2027 教研研判与备考提醒</th>
+        </tr>
+      </thead>
+      <tbody>
+        {classics.map((item) => (
+          <tr
+            data-status={item.status}
+            data-type={item.type}
+            data-search={`${item.title} ${item.author} ${item.grade} ${item.note}`.toLowerCase()}
+          >
+            <td>
+              <strong class="poem-name">{item.title}</strong>
+            </td>
+            <td>{item.author}</td>
+            <td>{item.grade}</td>
+            <td>{item.type}</td>
+            <td>
+              {item.status === 'zero' && <span class="badge badge--accent">● 六年 0 出镜</span>}
+              {item.status === 'dictation-only' && <span class="badge badge--ochre">▲ 仅默未读 / 强周期</span>}
+              {item.status === 'tested' && (
+                <span class="badge badge--slate">
+                  ✓ 已考{item.years.length ? ` (${item.years.map((y) => String(y).slice(-2)).join('/')})` : ''}
+                </span>
+              )}
+            </td>
+            <td class="note-cell">{item.note}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<style>
+  .radar-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+    margin-block-end: 0.85rem;
+  }
+
+  .filter-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .filter-btn {
+    min-block-size: 2.15rem;
+    padding: 0.3rem 0.72rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 0.25rem;
+    background: var(--bg);
+    color: var(--ink-secondary);
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.18s, border-color 0.18s, color 0.18s;
+  }
+
+  .filter-btn:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .filter-btn.is-active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+  }
+
+  .radar-input {
+    min-block-size: 2.15rem;
+    inline-size: min(100%, 17.5rem);
+    padding: 0.32rem 0.7rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 0.25rem;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+  }
+
+  .radar-count {
+    margin: 0 0 0.65rem;
+    font-size: 0.82rem;
+    color: var(--ink-tertiary);
+  }
+
+  .poem-name {
+    font-family: var(--font-serif);
+    font-size: 0.94rem;
+    color: var(--ink);
+  }
+
+  .note-cell {
+    max-inline-size: 34ch;
+    color: var(--ink-secondary);
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    let statusFilter = 'all';
+    let typeFilter = 'all';
+    const rows = Array.from(document.querySelectorAll('#radar-table tbody tr'));
+    const countEl = document.getElementById('radar-count');
+    const searchEl = document.getElementById('radar-search');
+
+    function applyFilter() {
+      const q = (searchEl?.value || '').trim().toLowerCase();
+      let shown = 0;
+      rows.forEach((tr) => {
+        const matchStatus = statusFilter === 'all' || tr.dataset.status === statusFilter;
+        const matchType = typeFilter === 'all' || tr.dataset.type === typeFilter;
+        const matchQuery = !q || (tr.dataset.search || '').includes(q);
+        const visible = matchStatus && matchType && matchQuery;
+        tr.hidden = !visible;
+        if (visible) shown++;
+      });
+      if (countEl) countEl.textContent = `当前显示 ${shown} / ${rows.length} 篇课标古诗文`;
+    }
+
+    document.querySelectorAll('.filter-btn[data-status]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn[data-status]').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        statusFilter = btn.dataset.status || 'all';
+        applyFilter();
+      });
+    });
+
+    document.querySelectorAll('.filter-btn[data-type]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn[data-type]').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        typeFilter = btn.dataset.type || 'all';
+        applyFilter();
+      });
+    });
+
+    searchEl?.addEventListener('input', applyFilter);
+  })();
+</script>

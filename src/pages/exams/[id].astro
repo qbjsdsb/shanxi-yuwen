@@ -1,0 +1,157 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { SITE } from '../../data/site';
+import resources from '../../data/resources.json';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('exams');
+  return entries.map((entry) => ({
+    params: { id: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const mockPdf = resources.files.find((f) => f.category === 'mockExams' && f.ext === 'PDF');
+---
+<ArticleLayout
+  title={entry.data.title}
+  subtitle={entry.data.subtitle}
+  kicker={`${entry.data.examYear} · ${entry.data.examType}`}
+  backHref={`${SITE.base}/exams/`}
+  backLabel="示范卷与真题库"
+  headings={headings}
+  tags={entry.data.tags}
+  driveUrl={mockPdf?.viewUrl || resources.folders.mockExams.url}
+  metaItems={[
+    { label: '适用届次', value: entry.data.examYear },
+    { label: '满分 / 时长', value: `${entry.data.totalScore} 分 / ${entry.data.duration}` },
+    ...(entry.data.theme ? [{ label: '卷面主题', value: entry.data.theme }] : []),
+    { label: '更新日期', value: entry.data.updatedAt },
+  ]}
+>
+  <div class="exam-toolbar no-print" role="region" aria-label="阅卷与自测控制条">
+    <div class="exam-toolbar-copy">
+      <strong>自测模式已就绪：</strong>试卷文末的「双向细目表」与「参考答案及 SOLO 评分细则」默认折叠防剧透，支持浏览器 <kbd>Ctrl+F</kbd> 直接搜索展开。
+    </div>
+    <button type="button" class="btn" id="toggle-appendices" aria-expanded="false">
+      展开双向细目表与参考答案
+    </button>
+  </div>
+
+  <Content />
+</ArticleLayout>
+
+<style>
+  .exam-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+    margin-block-end: 1.75rem;
+    padding: 0.95rem 1.15rem;
+    background: var(--bg-subtle);
+    border: 1px solid var(--rule-strong);
+    border-inline-start: 3px solid var(--accent);
+    font-size: 0.88rem;
+  }
+
+  .exam-toolbar-copy {
+    color: var(--ink-secondary);
+    max-inline-size: 46ch;
+  }
+
+  .exam-toolbar kbd {
+    padding: 0.08rem 0.35rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 0.2rem;
+    background: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+
+  :global(details.exam-appendix) {
+    margin-block: 1.75rem;
+    border: 1px solid var(--rule-strong);
+    background: var(--bg);
+  }
+
+  :global(details.exam-appendix > summary) {
+    padding: 1rem 1.2rem;
+    background: var(--bg-subtle);
+    font-family: var(--font-serif);
+    font-size: 1.12rem;
+  }
+
+  :global(details.exam-appendix > .disclosure-body) {
+    padding: 1rem 1.35rem 1.4rem;
+    color: var(--ink);
+  }
+
+  :global(details.exam-appendix > .disclosure-body h2) {
+    margin-block-start: 0.25rem;
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const prose = document.getElementById('article-prose');
+    const toggleBtn = document.getElementById('toggle-appendices');
+    if (!prose) return;
+
+    // 将“附录一”“附录二”包裹进原生 <details>，默认折叠防剧透，且保留浏览器 Ctrl+F 与 TOC 锚点直达
+    const appendixH2s = Array.from(prose.querySelectorAll(':scope > h2')).filter((h) =>
+      h.textContent?.includes('附录')
+    );
+
+    const panels = [];
+    appendixH2s.forEach((h2) => {
+      const details = document.createElement('details');
+      details.className = 'editorial-disclosure exam-appendix';
+      const summary = document.createElement('summary');
+      summary.textContent = `${h2.textContent?.trim()}（点击展开 / 核对答案）`;
+      const body = document.createElement('div');
+      body.className = 'disclosure-body';
+
+      const nodesToMove = [h2];
+      let next = h2.nextElementSibling;
+      while (next && next.tagName !== 'H2') {
+        if (next.tagName === 'HR' && next.nextElementSibling?.tagName === 'H2') {
+          break;
+        }
+        nodesToMove.push(next);
+        next = next.nextElementSibling;
+      }
+
+      h2.parentNode?.insertBefore(details, h2);
+      details.appendChild(summary);
+      details.appendChild(body);
+      nodesToMove.forEach((n) => body.appendChild(n));
+      panels.push(details);
+    });
+
+    function syncButton() {
+      if (!toggleBtn || panels.length === 0) return;
+      const allOpen = panels.every((p) => p.open);
+      toggleBtn.setAttribute('aria-expanded', String(allOpen));
+      toggleBtn.textContent = allOpen ? '收起双向细目表与参考答案' : '展开双向细目表与参考答案';
+    }
+
+    panels.forEach((p) => p.addEventListener('toggle', syncButton));
+
+    toggleBtn?.addEventListener('click', () => {
+      const shouldOpen = !panels.every((p) => p.open);
+      panels.forEach((p) => {
+        p.open = shouldOpen;
+      });
+      syncButton();
+    });
+
+    if (panels.length === 0 && toggleBtn) {
+      toggleBtn.hidden = true;
+    }
+  })();
+</script>

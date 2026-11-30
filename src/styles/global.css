@@ -1,0 +1,547 @@
+/* ==========================================================================
+   三晋语研 · 出版级零 AI 味设计系统（Apple Newsroom × Stripe Press × 现代典籍）
+   原则：白纸黑字光学清晰、单一典籍朱砂强调、1px 建筑细线定序、拒绝暗黑发光卡片套娃
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+
+  /* 昼夜自适应出版色阶（light-dark 原生支持，对比度全线 ≥ 4.5:1） */
+  --bg: light-dark(#FFFFFF, #141517);
+  --bg-subtle: light-dark(#F7F6F2, #1C1D20);
+  --bg-muted: light-dark(#EFECE5, #25272B);
+  --surface: light-dark(#FFFFFF, #191A1D);
+
+  --ink: light-dark(#18181B, #F2F1EC);
+  --ink-secondary: light-dark(#4B5058, #B5B8BF);
+  --ink-tertiary: light-dark(#6D737C, #8E939C);
+
+  --rule: light-dark(#E6E3DC, #2C2F35);
+  --rule-strong: light-dark(#C9C3B8, #444851);
+
+  /* 全站唯一主点睛色：克制典籍朱砂 */
+  --accent: light-dark(#A32B24, #E5736B);
+  --accent-soft: light-dark(rgba(163, 43, 36, 0.08), rgba(229, 115, 107, 0.14));
+  --accent-border: light-dark(rgba(163, 43, 36, 0.28), rgba(229, 115, 107, 0.36));
+
+  /* 辅助数据语义色（仅用于数据图与雷达分级） */
+  --slate: light-dark(#1F4457, #7BB5D3);
+  --slate-soft: light-dark(rgba(31, 68, 87, 0.08), rgba(123, 181, 211, 0.14));
+  --ochre: light-dark(#8B6224, #DFB46B);
+  --ochre-soft: light-dark(rgba(139, 98, 36, 0.1), rgba(223, 180, 107, 0.16));
+  --jade: light-dark(#245C4B, #6CC4A6);
+  --jade-soft: light-dark(rgba(36, 92, 75, 0.09), rgba(108, 196, 166, 0.14));
+
+  --font-serif: "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --font-sans: "Noto Sans CJK SC", "Source Han Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-kai: "LXGW WenKai", "霞鹜文楷", "Kaiti SC", "STKaiti", serif;
+  --font-mono: ui-monospace, "SF Mono", "Noto Sans Mono CJK SC", Menlo, monospace;
+
+  --container: 72rem;
+  --prose-width: 68ch;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 100%;
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  min-block-size: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.72;
+  text-align: start;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+img {
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+a {
+  color: inherit;
+}
+
+:where(a:any-link, button, summary, input, select, [tabindex="0"]):focus-visible {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link {
+  position: fixed;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  z-index: 200;
+  padding: 0.5rem 1rem;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* ==========================================================================
+   版心与通用结构组件
+   ========================================================================== */
+.container {
+  inline-size: min(100% - clamp(2rem, 6vw, 5rem), var(--container));
+  margin-inline: auto;
+}
+
+.band {
+  padding-block: clamp(2.5rem, 6dvh, 4.5rem);
+}
+
+.band--subtle {
+  background-color: var(--bg-subtle);
+  border-block: 1px solid var(--rule);
+}
+
+.kicker {
+  margin: 0 0 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+
+.page-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.65rem, 1.15rem + 1.8vw, 2.85rem);
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: -0.01em;
+  word-break: auto-phrase;
+}
+
+.section-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.3rem, 1.02rem + 0.9vw, 1.85rem);
+  font-weight: 700;
+  line-height: 1.32;
+  word-break: auto-phrase;
+}
+
+.lead {
+  margin: 0.85rem 0 0;
+  max-inline-size: 62ch;
+  font-size: clamp(0.96rem, 0.9rem + 0.25vw, 1.1rem);
+  line-height: 1.72;
+  color: var(--ink-secondary);
+  text-wrap: pretty;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  padding-block-end: 1rem;
+  margin-block-end: 1.75rem;
+  border-block-end: 1px solid var(--rule-strong);
+}
+
+.more-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+  border-block-end: 1px solid transparent;
+  padding-block-end: 0.1rem;
+  transition: border-color 0.2s;
+}
+
+.more-link:hover {
+  border-block-end-color: var(--accent);
+}
+
+/* 典籍按钮（极克制线条感） */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-block-size: 2.5rem;
+  padding: 0.48rem 1.15rem;
+  border-radius: 0.25rem;
+  border: 1px solid var(--rule-strong);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.btn:hover {
+  border-color: var(--ink);
+  background: var(--bg-subtle);
+}
+
+.btn--primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+.btn--primary:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+.btn--accent {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+.btn--accent:hover {
+  opacity: 0.9;
+}
+
+/* 极简状态徽章（非浮夸胶囊，始终带清晰文字不单靠颜色） */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.12rem 0.48rem;
+  border-radius: 0.2rem;
+  border: 1px solid var(--rule-strong);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink-secondary);
+  background: var(--bg-subtle);
+}
+
+.badge--accent {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.badge--slate {
+  border-color: color-mix(in oklab, var(--slate) 35%, transparent);
+  background: var(--slate-soft);
+  color: var(--slate);
+}
+
+.badge--ochre {
+  border-color: color-mix(in oklab, var(--ochre) 38%, transparent);
+  background: var(--ochre-soft);
+  color: var(--ochre);
+}
+
+.badge--jade {
+  border-color: color-mix(in oklab, var(--jade) 35%, transparent);
+  background: var(--jade-soft);
+  color: var(--jade);
+}
+
+/* 校勘红框单字 */
+.proof-char {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 1.55rem;
+  padding: 0 0.24rem;
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-serif);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+/* ==========================================================================
+   出版级长文 Prose 排版（服务 20 万字研报、教材与教案的极致阅读体验）
+   ========================================================================== */
+.prose {
+  max-inline-size: var(--prose-width);
+  font-size: 1.02rem;
+  line-height: 1.82;
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+
+.prose h2 {
+  margin: 2.6rem 0 1rem;
+  padding-block-end: 0.45rem;
+  border-block-end: 1px solid var(--rule);
+  font-family: var(--font-serif);
+  font-size: clamp(1.32rem, 1.1rem + 0.65vw, 1.68rem);
+  font-weight: 700;
+  line-height: 1.32;
+  scroll-margin-top: 5rem;
+  word-break: auto-phrase;
+}
+
+.prose h3 {
+  margin: 2rem 0 0.75rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.12rem, 1rem + 0.4vw, 1.32rem);
+  font-weight: 700;
+  line-height: 1.38;
+  scroll-margin-top: 5rem;
+}
+
+.prose h4 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--slate);
+  scroll-margin-top: 5rem;
+}
+
+.prose p {
+  margin: 0 0 1.15rem;
+  text-wrap: pretty;
+}
+
+.prose ul,
+.prose ol {
+  margin: 0 0 1.25rem;
+  padding-inline-start: 1.45rem;
+}
+
+.prose li {
+  margin-block-end: 0.45rem;
+}
+
+.prose blockquote {
+  margin: 1.5rem 0;
+  padding: 0.95rem 1.25rem;
+  border-inline-start: 3px solid var(--accent);
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+}
+
+.prose blockquote p:last-child {
+  margin-block-end: 0;
+}
+
+.prose hr {
+  border: 0;
+  block-size: 1px;
+  background: var(--rule);
+  margin: 2.25rem 0;
+}
+
+.prose a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.2rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--rule);
+}
+
+.prose pre {
+  padding: 1rem 1.2rem;
+  border-radius: 0.35rem;
+  border: 1px solid var(--rule);
+  background: var(--bg-subtle) !important;
+  overflow-x: auto;
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+
+.prose pre code {
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.prose img {
+  display: block;
+  margin: 1.75rem auto;
+  border: 1px solid var(--rule);
+  background: #FFFFFF;
+  cursor: zoom-in;
+}
+
+/* 宽表格优雅横向滚动，手机端绝不撑破 */
+.table-wrap {
+  margin: 1.5rem 0;
+  overflow-x: auto;
+  border-block: 1.5px solid var(--ink);
+}
+
+.prose table,
+.data-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  line-height: 1.58;
+}
+
+.prose th,
+.prose td,
+.data-table th,
+.data-table td {
+  padding: 0.68rem 0.8rem;
+  border-block-end: 1px solid var(--rule);
+  text-align: start;
+  vertical-align: top;
+}
+
+.prose thead th,
+.data-table thead th {
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--bg-subtle);
+  border-block-end: 1px solid var(--rule-strong);
+  white-space: nowrap;
+}
+
+.prose tbody tr:hover,
+.data-table tbody tr:hover {
+  background: var(--bg-subtle);
+}
+
+/* ==========================================================================
+   原生 <details> 手风琴与折叠答案（可 Ctrl+F 搜索 + 平滑开合）
+   ========================================================================== */
+details.editorial-disclosure {
+  border-block: 1px solid var(--rule);
+  margin-block: 0.85rem;
+}
+
+details.editorial-disclosure + details.editorial-disclosure {
+  border-block-start: 0;
+  margin-block-start: 0;
+}
+
+details.editorial-disclosure > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.85rem 0.25rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+details.editorial-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.editorial-disclosure > summary::before {
+  content: "";
+  inline-size: 0.85em;
+  block-size: 0.85em;
+  flex-shrink: 0;
+  background-color: var(--accent);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat center / contain;
+  rotate: -90deg;
+}
+
+details.editorial-disclosure[open] > summary::before {
+  rotate: 0deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  details.editorial-disclosure > summary::before {
+    transition: rotate 0.22s var(--ease-out);
+  }
+  details.editorial-disclosure::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+    transition: block-size 0.28s var(--ease-out), content-visibility 0.28s var(--ease-out);
+    transition-behavior: allow-discrete;
+  }
+  details.editorial-disclosure:not([open])::details-content {
+    block-size: 0;
+  }
+}
+
+.disclosure-body {
+  padding: 0.25rem 0.25rem 1.15rem 1.5rem;
+  color: var(--ink-secondary);
+  font-size: 0.94rem;
+}
+
+/* ==========================================================================
+   强制高对比模式适配（Forced Colors Mode）
+   ========================================================================== */
+@media (forced-colors: active) {
+  .badge, .btn, .proof-char {
+    border: 1px solid CanvasText;
+  }
+  [aria-current="page"] {
+    outline: 2px solid Highlight;
+  }
+}
+
+@media print {
+  .site-header, .site-footer, .article-toc, .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+}

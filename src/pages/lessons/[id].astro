@@ -1,0 +1,46 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { SITE } from '../../data/site';
+import resources from '../../data/resources.json';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('lessons');
+  return entries.map((entry) => ({
+    params: { id: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+
+const driveDoc = resources.files.find((f) => {
+  if (entry.id.includes('research')) return f.name.includes('01_夜雨寄北_教研全案');
+  if (entry.id.includes('script')) return f.name.includes('08_夜雨寄北_终极定稿逐字稿');
+  if (entry.id.includes('transcript')) return f.name.includes('03_马玉炜_夜雨寄北');
+  return false;
+});
+
+const metaItems = [
+  { label: '学段 / 单元', value: `${entry.data.grade}${entry.data.unit ? ` · ${entry.data.unit}` : ''}` },
+  { label: '篇目与作者', value: `《${entry.data.textName}》${entry.data.author ? ` ${entry.data.author}` : ''}` },
+  { label: '体裁 / 课型', value: `${entry.data.genre} · ${entry.data.lessonType}` },
+  ...(entry.data.duration ? [{ label: '时长适配', value: entry.data.duration }] : []),
+  ...(entry.data.examLink ? [{ label: '考情衔接', value: entry.data.examLink }] : []),
+  { label: '更新日期', value: entry.data.updatedAt },
+];
+---
+<ArticleLayout
+  title={entry.data.title}
+  subtitle={entry.data.summary}
+  kicker={`${entry.data.grade} · ${entry.data.lessonType}`}
+  backHref={`${SITE.base}/lessons/`}
+  backLabel="逐课备课库"
+  headings={headings}
+  tags={entry.data.tags}
+  driveUrl={driveDoc?.viewUrl || resources.folders.lessons.url}
+  metaItems={metaItems}
+>
+  <Content />
+</ArticleLayout>

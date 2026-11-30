@@ -1,0 +1,109 @@
+---
+import { SITE } from '../data/site';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import SearchDialog from '../components/SearchDialog.astro';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  currentPath?: string;
+}
+
+const { title, description = SITE.description, currentPath = Astro.url.pathname } = Astro.props;
+const fullTitle = title === SITE.name ? SITE.fullTitle : `${title} | ${SITE.name}`;
+---
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem('color-scheme');
+        if (saved === 'light' || saved === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+        }
+      } catch {}
+    </script>
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={`${SITE.base}/favicon.svg`} />
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link visually-hidden">跳至正文内容</a>
+    <Header currentPath={currentPath} />
+    <main id="main-content" tabindex="-1" data-pagefind-body>
+      <slot />
+    </main>
+    <Footer />
+    <SearchDialog />
+
+    <!-- 全局图片灯箱弹窗（点击文章或展厅内任何高清图表均可放大查看） -->
+    <dialog id="lightbox-dialog" class="lightbox-dialog" aria-label="图表大图预览">
+      <div class="lightbox-bar">
+        <span id="lightbox-caption"></span>
+        <button type="button" class="btn" id="lightbox-close">关闭 ✕</button>
+      </div>
+      <img id="lightbox-img" alt="" />
+    </dialog>
+
+    <style>
+      .lightbox-dialog {
+        max-inline-size: min(94dvw, 76rem);
+        max-block-size: 92dvh;
+        padding: 1rem 1.25rem 1.25rem;
+        border: 1px solid var(--rule-strong);
+        background: var(--bg);
+        color: var(--ink);
+        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
+      }
+      .lightbox-dialog::backdrop {
+        background: rgba(15, 16, 18, 0.72);
+        backdrop-filter: blur(4px);
+      }
+      .lightbox-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-block-end: 0.75rem;
+        font-size: 0.88rem;
+        color: var(--ink-secondary);
+      }
+      #lightbox-img {
+        display: block;
+        max-inline-size: 100%;
+        max-block-size: 78dvh;
+        margin-inline: auto;
+        background: #FFFFFF;
+      }
+    </style>
+
+    <script is:inline>
+      // 图片灯箱统一绑定
+      const lb = document.getElementById('lightbox-dialog');
+      const lbImg = document.getElementById('lightbox-img');
+      const lbCap = document.getElementById('lightbox-caption');
+      const lbClose = document.getElementById('lightbox-close');
+
+      document.addEventListener('click', (e) => {
+        const img = e.target.closest('[data-zoomable], .prose img');
+        if (!img || !lb) return;
+        lbImg.src = img.getAttribute('src') || '';
+        lbImg.alt = img.getAttribute('alt') || '图表预览';
+        lbCap.textContent = img.getAttribute('data-caption') || img.getAttribute('alt') || '高清图表预览';
+        lb.showModal();
+      });
+      lbClose?.addEventListener('click', () => lb.close());
+      lb?.addEventListener('click', (e) => {
+        if (e.target === lb) lb.close();
+      });
+      lb?.addEventListener('close', () => {
+        lbImg?.removeAttribute('src');
+      });
+    </script>
+  </body>
+</html>

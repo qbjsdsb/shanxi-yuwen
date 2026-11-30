@@ -1,0 +1,504 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+import textbooksData from '../data/textbooks-6.json';
+import resourcesData from '../data/resources.json';
+
+const researchList = (await getCollection('research')).sort((a, b) => a.data.order - b.data.order);
+const lessonList = (await getCollection('lessons')).sort((a, b) => a.data.order - b.data.order);
+const examList = (await getCollection('exams')).sort((a, b) => a.data.order - b.data.order);
+---
+<BaseLayout title={SITE.name} description={SITE.description}>
+  <!-- 扉页导览：出版级白纸黑字、零光斑、零 AI 暗黑卡片 -->
+  <section class="hero-band">
+    <div class="container hero-grid">
+      <div>
+        <p class="kicker">SHANXI MIDDLE SCHOOL CHINESE · RESEARCH &amp; TEACHING ARCHIVE</p>
+        <h1 class="hero-title">三晋语研</h1>
+        <p class="hero-subtitle">山西初中语文考情实证、统编教材深研与逐课教学设计库</p>
+        <p class="lead">
+          摒弃二手汇编与空泛模板。以 <strong>2021—2026 六套山西中考扫描原卷逐题编码</strong> 与
+          <strong>2024—2026 修订版部编六册教材</strong> 为双重底座，持续沉淀可检索、可展示、可迭代的语文教研资产与每节课的真实教学设计。
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn btn--primary" href={`${SITE.base}/research/`}>进入中考调研展厅</a>
+          <a class="btn" href={`${SITE.base}/textbooks/`}>进入教材调研展厅</a>
+          <a class="btn" href={`${SITE.base}/lessons/`}>逐课备课库 ({lessonList.length})</a>
+        </div>
+      </div>
+
+      <aside class="hero-colophon" aria-label="核心实证标尺">
+        <dl class="metric-ledger">
+          <div>
+            <dt>真题纵向演进</dt>
+            <dd class="tabular">2017–2026<span>十年三代架构</span></dd>
+          </div>
+          <div>
+            <dt>全量一手编码</dt>
+            <dd class="tabular">99 题<span>60 空默写 · 10 项勘误</span></dd>
+          </div>
+          <div>
+            <dt>2027 新考制权重</dt>
+            <dd class="tabular">16.67%<span>720 分总分 · 同分第一顺位</span></dd>
+          </div>
+          <div>
+            <dt>谷歌云同步资料</dt>
+            <dd class="tabular">{resourcesData.files.length} 份<span>报告 · 示范卷 · 课件 · 原卷</span></dd>
+          </div>
+        </dl>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 双核旗舰展厅：专为汇报、公开展示与深度研读打造 -->
+  <section class="band band--subtle">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="kicker">FLAGSHIP SHOWCASES</p>
+          <h2 class="section-title">两大核心专题展厅</h2>
+        </div>
+        <span style="font-size:0.86rem; color:var(--ink-tertiary);">专为现场汇报展示与深度阅读编排</span>
+      </div>
+
+      <div class="showcase-split">
+        <!-- 展厅一：山西中考深度调研 -->
+        <article class="showcase-panel">
+          <div class="showcase-top">
+            <span class="badge badge--accent">展厅 01 · 中考实证</span>
+            <span class="tabular" style="font-size:0.8rem; color:var(--ink-tertiary);">含 5 幅高清数据图版</span>
+          </div>
+          <h3 class="showcase-title">山西省中考语文深度调研展厅</h3>
+          <p class="showcase-desc">
+            完整呈现 720 分新考制战略坐标、全国七省市难度对标、六年 99 题去选择化（99.17% 纯主观）与高阶思维跃迁（84.2%）、2026 三大新拐点及 10 项一手原卷勘误。
+          </p>
+          <figure class="showcase-plate">
+            <img
+              src={`${SITE.base}/charts/图1_2021-2026山西中考语文去选择题与高阶思维演进.png`}
+              alt="2021至2026年山西省中考语文去选择题化与高阶思维攀升双轨实证图"
+              data-zoomable
+              data-caption="图1 · 2021—2026 山西中考语文去选择题与高阶思维演进"
+              loading="lazy"
+            />
+          </figure>
+          <div class="showcase-links">
+            <a class="more-link" href={`${SITE.base}/research/`}>打开中考调研展厅 →</a>
+            <a class="more-link" href={`${SITE.base}/radar/`}>60 篇古诗文交互雷达 →</a>
+          </div>
+        </article>
+
+        <!-- 展厅二：新版部编六册教材调研 -->
+        <article class="showcase-panel">
+          <div class="showcase-top">
+            <span class="badge badge--slate">展厅 02 · 教材深研</span>
+            <span class="tabular" style="font-size:0.8rem; color:var(--ink-tertiary);">2024–2026 六册全景</span>
+          </div>
+          <h3 class="showcase-title">新版部编初中语文六册教材展厅</h3>
+          <p class="showcase-desc">
+            拆解统编教材首次全面修订的七大升级、七上至九下逐册交互对照、整本书 12 部精准瘦身、写作「五去五增」与山西中考 1:1 教考映射。
+          </p>
+
+          <div class="textbook-preview">
+            <p class="preview-label">2027 首考必改 · 新版古诗文校勘字红印</p>
+            <div class="proofing-mini">
+              {textbooksData.proofingChars.slice(0, 3).map((p) => (
+                <div class="proofing-row">
+                  <strong>{p.text}</strong>
+                  <span class="old-str">{p.old}</span>
+                  <span aria-hidden="true">→</span>
+                  <span class="new-str">{p.new}</span>
+                </div>
+              ))}
+            </div>
+            <div class="vol-strip">
+              {textbooksData.volumes.map((v) => (
+                <span><strong>{v.code}</strong> · {v.stage.split(' · ')[0]}</span>
+              ))}
+            </div>
+          </div>
+
+          <div class="showcase-links">
+            <a class="more-link" href={`${SITE.base}/textbooks/`}>打开教材六册展厅 →</a>
+            <a class="more-link" href={`${SITE.base}/textbooks/new-curriculum-2024-2026/`}>阅读 10 万字全文 →</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 全学科长期生长频道矩阵 -->
+  <section class="band">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="kicker">LIVING DISCIPLINE WORKSPACE</p>
+          <h2 class="section-title">全学科教研与教学资产</h2>
+        </div>
+        <a class="more-link" href={`${SITE.base}/downloads/`}>浏览全部 {resourcesData.files.length} 份云端资料 →</a>
+      </div>
+
+      <div class="channel-grid">
+        <a class="channel-row" href={`${SITE.base}/lessons/`}>
+          <span class="channel-idx tabular">01</span>
+          <div>
+            <h3>逐课教学设计与课堂实录库</h3>
+            <p>按「七上→九下 + 中考专题」×「文体」×「课型」多维索引。现已收录《夜雨寄北》教研全案、一稿三用终极逐字稿与名师实录，持续纳新。</p>
+          </div>
+          <span class="channel-meta">{lessonList.length} 篇已收录 →</span>
+        </a>
+
+        <a class="channel-row" href={`${SITE.base}/radar/`}>
+          <span class="channel-idx tabular">02</span>
+          <div>
+            <h3>课标 60 篇古诗文雷达 × SOLO 评分手术台</h3>
+            <p>支持按「六年 0 出镜 / 仅默未读 / 古诗词 / 文言文」实时筛选，内置 12 部名著预警与 2026《千里寻恩记》SOLO 四档实写对照。</p>
+          </div>
+          <span class="channel-meta">交互工具 →</span>
+        </a>
+
+        <a class="channel-row" href={`${SITE.base}/exams/`}>
+          <span class="channel-idx tabular">03</span>
+          <div>
+            <h3>2027 原创全真命题示范卷（在线模考阅读器）</h3>
+            <p>严格对标 120 分 / 16 题 / 99.17% 纯主观规格，内置「双向细目表 + 一键折叠展开官方腔调示例答案与 SOLO 评分细则」。</p>
+          </div>
+          <span class="channel-meta">{examList.length} 套示范卷 →</span>
+        </a>
+
+        <a class="channel-row" href={`${SITE.base}/downloads/`}>
+          <span class="channel-idx tabular">04</span>
+          <div>
+            <h3>Google Drive 开放资料云库</h3>
+            <p>六大标准学科目录直连云端原件：出版级 PDF/Word 报告、可打印示范卷、10 页旗舰 PPTX、5 幅高清图表及 2021–2026 历年原卷。</p>
+          </div>
+          <span class="channel-meta">{resourcesData.files.length} 份文件 →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 最新收录索引 -->
+  <section class="band band--subtle">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="kicker">RECENTLY CATALOGUED</p>
+          <h2 class="section-title">最新入库文献与课例</h2>
+        </div>
+      </div>
+
+      <div class="recent-list">
+        {researchList.map((item) => (
+          <a class="recent-item" href={`${SITE.base}/research/${item.id}/`}>
+            <span class="badge badge--accent">{item.data.category}</span>
+            <strong>{item.data.title}</strong>
+            <span class="tabular recent-date">{item.data.updatedAt}</span>
+          </a>
+        ))}
+        {examList.map((item) => (
+          <a class="recent-item" href={`${SITE.base}/exams/${item.id}/`}>
+            <span class="badge badge--ochre">{item.data.examType}</span>
+            <strong>{item.data.title}</strong>
+            <span class="tabular recent-date">{item.data.updatedAt}</span>
+          </a>
+        ))}
+        {lessonList.map((item) => (
+          <a class="recent-item" href={`${SITE.base}/lessons/${item.id}/`}>
+            <span class="badge badge--jade">{item.data.grade} · {item.data.lessonType}</span>
+            <strong>{item.data.title}</strong>
+            <span class="tabular recent-date">{item.data.updatedAt}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero-band {
+    padding-block: clamp(3rem, 7dvh, 5.25rem) clamp(2.5rem, 6dvh, 4.25rem);
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: end;
+  }
+
+  .hero-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(2.6rem, 1.8rem + 2.8vw, 4.1rem);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: 0.04em;
+  }
+
+  .hero-subtitle {
+    margin: 0.65rem 0 0;
+    font-family: var(--font-serif);
+    font-size: clamp(1.12rem, 0.96rem + 0.55vw, 1.45rem);
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-block-start: 1.75rem;
+  }
+
+  .hero-colophon {
+    border-block-start: 2px solid var(--ink);
+    padding-block-start: 0.5rem;
+  }
+
+  .metric-ledger {
+    margin: 0;
+  }
+
+  .metric-ledger > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.78rem;
+    border-block-end: 1px solid var(--rule);
+  }
+
+  .metric-ledger dt {
+    font-size: 0.82rem;
+    color: var(--ink-tertiary);
+  }
+
+  .metric-ledger dd {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    font-weight: 700;
+    text-align: end;
+  }
+
+  .metric-ledger dd span {
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    font-weight: 400;
+    color: var(--ink-tertiary);
+  }
+
+  .showcase-split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.5rem, 3.2vw, 2.5rem);
+  }
+
+  .showcase-panel {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(1.4rem, 2.5vw, 2rem);
+    background: var(--surface);
+    border: 1px solid var(--rule);
+  }
+
+  .showcase-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-block-end: 0.85rem;
+  }
+
+  .showcase-title {
+    margin: 0 0 0.55rem;
+    font-family: var(--font-serif);
+    font-size: clamp(1.22rem, 1.05rem + 0.55vw, 1.52rem);
+    line-height: 1.3;
+  }
+
+  .showcase-desc {
+    margin: 0 0 1.25rem;
+    font-size: 0.92rem;
+    color: var(--ink-secondary);
+    line-height: 1.68;
+  }
+
+  .showcase-plate {
+    margin: 0 0 1.25rem;
+    border: 1px solid var(--rule);
+    background: #FFFFFF;
+    overflow: hidden;
+  }
+
+  .showcase-plate img {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+    cursor: zoom-in;
+  }
+
+  .textbook-preview {
+    margin: 0 0 1.25rem;
+    padding: 1.05rem 1.15rem;
+    background: var(--bg-subtle);
+    border: 1px solid var(--rule);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.85rem;
+  }
+
+  .preview-label {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+  }
+
+  .proofing-mini {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+  }
+
+  .proofing-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.45rem;
+    padding-block-end: 0.45rem;
+    border-block-end: 1px dashed var(--rule-strong);
+  }
+
+  .old-str {
+    color: var(--ink-tertiary);
+    text-decoration: line-through;
+  }
+
+  .new-str {
+    color: var(--accent);
+    font-family: var(--font-serif);
+    font-weight: 700;
+  }
+
+  .vol-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4rem;
+    font-size: 0.78rem;
+    color: var(--ink-secondary);
+  }
+
+  .vol-strip span {
+    padding: 0.28rem 0.45rem;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+  }
+
+  .showcase-links {
+    margin-block-start: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    padding-block-start: 0.9rem;
+    border-block-start: 1px solid var(--rule);
+  }
+
+  .channel-grid {
+    border-block-start: 1px solid var(--rule-strong);
+  }
+
+  .channel-row {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr) auto;
+    gap: 1.25rem;
+    align-items: baseline;
+    padding-block: 1.35rem;
+    border-block-end: 1px solid var(--rule);
+    text-decoration: none;
+    transition: background-color 0.18s;
+  }
+
+  .channel-row:hover {
+    background: var(--bg-subtle);
+  }
+
+  .channel-idx {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .channel-row h3 {
+    margin: 0 0 0.3rem;
+    font-family: var(--font-serif);
+    font-size: 1.14rem;
+    color: var(--ink);
+  }
+
+  .channel-row p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--ink-secondary);
+    max-inline-size: 62ch;
+  }
+
+  .channel-meta {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .recent-list {
+    border-block-start: 1px solid var(--rule-strong);
+  }
+
+  .recent-item {
+    display: grid;
+    grid-template-columns: 9.5rem minmax(0, 1fr) auto;
+    gap: 1rem;
+    align-items: center;
+    padding-block: 0.9rem;
+    border-block-end: 1px solid var(--rule);
+    text-decoration: none;
+  }
+
+  .recent-item:hover strong {
+    color: var(--accent);
+  }
+
+  .recent-item strong {
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    font-weight: 600;
+    transition: color 0.18s;
+  }
+
+  .recent-date {
+    font-size: 0.8rem;
+    color: var(--ink-tertiary);
+  }
+
+  @media (max-width: 58rem) {
+    .hero-grid,
+    .showcase-split {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .channel-row,
+    .recent-item {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.45rem;
+    }
+  }
+</style>

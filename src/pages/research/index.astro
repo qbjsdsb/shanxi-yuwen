@@ -1,0 +1,397 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+import stats from '../../data/yearly-stats.json';
+import errata from '../../data/errata.json';
+import resources from '../../data/resources.json';
+
+const reports = (await getCollection('research')).sort((a, b) => a.data.order - b.data.order);
+const pdfReport = resources.files.find((f) => f.name.includes('出版汇报版）.pdf'));
+const pptxDeck = resources.files.find((f) => f.name.includes('10页旗舰版）.pptx'));
+
+const plates = [
+  {
+    num: '图版 01',
+    title: '去选择题化与高阶思维攀升双轨实证（2021—2026）',
+    takeaway: '传统四选一清零，客观择序压至 0.83%（1分）；布鲁姆中高阶认知占比从 75.0% 攀升至 84.2%（101分）。',
+    src: `${SITE.base}/charts/图1_2021-2026山西中考语文去选择题与高阶思维演进.png`,
+    wide: true,
+  },
+  {
+    num: '图版 02',
+    title: '2024 卷面 3.0 重构账本与 70 分大读写负荷全景',
+    takeaway: '17 题精简为 16 题并向大作文增拨 5 分；广义硬字数写作 5 题合计 70 分（58.3%），最低成文 1010 字。',
+    src: `${SITE.base}/charts/图2_2021-2026卷面结构重组与大读写权重全景.png`,
+    wide: false,
+  },
+  {
+    num: '图版 03',
+    title: '2025—2027 总分瘦身下的语文战略权重跃升',
+    takeaway: '总分由 850→839→720 分，语文稳守 120 分占比升至 16.67%（1/6），且太原等多地同分第一顺位先比语文。',
+    src: `${SITE.base}/charts/图3_2025-2027山西中考总分政策瘦身与语文权重跃升.png`,
+    wide: false,
+  },
+  {
+    num: '图版 04',
+    title: '六年 60 空古诗文默写学段结构与高频篇目榜',
+    takeaway: '七年级下册以 16 空（26.7%）高居全学段第一，七八年级合计占 63.3%；《岳阳楼记》4 考 5 空领跑。',
+    src: `${SITE.base}/charts/图4_六年60空古诗文默写学段分布与高频榜.png`,
+    wide: false,
+  },
+  {
+    num: '图版 05',
+    title: '全国七大标杆省市中考语文多维特征对标',
+    takeaway: '客观定位“下限友好、上限极硬”：并非最晦涩偏怪，而是全国去选择最彻底、主观写作输出最极致的课改标杆。',
+    src: `${SITE.base}/charts/图5_全国七大标杆省市中考语文多维特征对标.png`,
+    wide: false,
+  },
+];
+---
+<BaseLayout
+  title="山西中考语文深度调研展厅"
+  description="2017—2026 山西省中考语文十年演进、六年 99 题量化编码、5 幅高清实证图版与 10 项原卷勘误审计。"
+>
+  <!-- 展厅扉页 -->
+  <section class="band" data-pagefind-body>
+    <div class="container">
+      <p class="kicker">EXHIBITION 01 · SHANXI ZHONGKAO EMPIRICAL RESEARCH</p>
+      <h1 class="page-title">山西省中考语文深度调研展厅</h1>
+      <p class="lead">
+        基于 2021—2026 连续六套真实扫描原卷逐题编码（99 题、60 空默写、79 幅多模态图卡）与 2017—2020 十年纵轴溯源，面向 2027 届 720 分新考制的全景实证展示。
+      </p>
+
+      <div class="hero-bar">
+        <a class="btn btn--primary" href={`${SITE.base}/research/shanxi-zhongkao-2021-2026/`}>阅读全景主报告全文</a>
+        <a class="btn" href={`${SITE.base}/radar/`}>打开 60 篇交互审计雷达</a>
+        {pdfReport && (
+          <a class="btn" href={pdfReport.viewUrl} target="_blank" rel="noopener noreferrer">出版汇报版 PDF ↗</a>
+        )}
+        {pptxDeck && (
+          <a class="btn" href={pptxDeck.viewUrl} target="_blank" rel="noopener noreferrer">10 页旗舰 PPTX ↗</a>
+        )}
+      </div>
+
+      <!-- 六大核心实证标尺 -->
+      <div class="kpi-strip">
+        <div class="kpi-cell">
+          <span class="kpi-val tabular">16.67%</span>
+          <strong>2027 语文新权重</strong>
+          <span>总分 850→720，同分第一顺位</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-val tabular">99.17%</span>
+          <strong>纯主观建构占比</strong>
+          <span>传统四选一清零，仅余 1 分择序</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-val tabular">84.2%</span>
+          <strong>中高阶思维占比</strong>
+          <span>低阶识记六年暴跌至 15.8%</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-val tabular">70 分</span>
+          <strong>硬字数写作总盘</strong>
+          <span>5 题占比 58.3%，最低 1010 字</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 核心图表展墙（点击任一图版全屏灯箱放大，极适合现场投屏展示！） -->
+  <section class="band band--subtle">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="kicker">VISUAL EVIDENCE PLATES</p>
+          <h2 class="section-title">五大实证数据图版（点击全屏放大展示）</h2>
+        </div>
+        <span style="font-size:0.84rem; color:var(--ink-tertiary);">所有数据均经一手原卷逐题核验</span>
+      </div>
+
+      <div class="plate-grid">
+        {plates.map((p) => (
+          <figure class:list={['plate-card', p.wide && 'plate-card--wide']}>
+            <div class="plate-head">
+              <span class="badge badge--accent">{p.num}</span>
+              <h3>{p.title}</h3>
+            </div>
+            <div class="plate-img-box">
+              <img
+                src={p.src}
+                alt={p.title}
+                data-zoomable
+                data-caption={`${p.num} · ${p.title}`}
+                loading="lazy"
+              />
+            </div>
+            <figcaption>{p.takeaway}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 2021—2026 六年全卷量化编码表 -->
+  <section class="band">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="kicker">SIX-YEAR QUANTITATIVE LEDGER</p>
+          <h2 class="section-title">2021—2026 六年真题全卷参数一览</h2>
+        </div>
+        <a class="more-link" href={`${SITE.base}/research/six-year-archive/`}>查看完整速查手册 →</a>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <caption class="visually-hidden">2021至2026年山西省中考语文全卷参数与选文演变表</caption>
+          <thead>
+            <tr>
+              <th scope="col">年份</th>
+              <th scope="col">架构代际</th>
+              <th scope="col">客观选择</th>
+              <th scope="col">中高阶认知</th>
+              <th scope="col">硬字数写作</th>
+              <th scope="col">第 2 题演进</th>
+              <th scope="col">文言群文与文学阅读</th>
+              <th scope="col">大作文（含书写）</th>
+            </tr>
+          </thead>
+          <tbody>
+            {stats.yearly.map((y) => (
+              <tr>
+                <td><strong class="tabular">{y.year}</strong></td>
+                <td>{y.arch}</td>
+                <td class="tabular">{y.objectivePct}% ({y.objectiveScore}分)</td>
+                <td class="tabular"><strong>{y.midHighPct}%</strong></td>
+                <td class="tabular">{y.writingScore}分 / {y.minWords}字</td>
+                <td>{y.q2}</td>
+                <td>{y.classical}<br /><span style="color:var(--ink-tertiary);">{y.literature}</span></td>
+                <td>{y.essay}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 项一手扫描原卷勘误审计 -->
+  <section class="band band--subtle">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="kicker">ACADEMIC RIGOR · FACT-CHECK AUDIT</p>
+          <h2 class="section-title">去伪存真：10 项旧研报与网传解析勘误审计</h2>
+        </div>
+        <span style="font-size:0.84rem; color:var(--ink-tertiary);">经 2021—2026 扫描原卷逐页对勘</span>
+      </div>
+
+      <details class="editorial-disclosure" open>
+        <summary>展开 / 收起全部 10 项一手原卷勘误对照清单</summary>
+        <div class="disclosure-body" style="padding-inline-start:0;">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">#</th>
+                  <th scope="col">常见偏差来源</th>
+                  <th scope="col">原载错误表述</th>
+                  <th scope="col">一手扫描原卷核验事实</th>
+                </tr>
+              </thead>
+              <tbody>
+                {errata.map((e) => (
+                  <tr>
+                    <td class="tabular"><strong>{String(e.id).padStart(2, '0')}</strong></td>
+                    <td>{e.source}</td>
+                    <td style="color:var(--ink-tertiary); text-decoration:line-through;">{e.wrong}</td>
+                    <td><strong>{e.verified}</strong></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- 完整文献精读入口 -->
+  <section class="band">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="kicker">FULL MONOGRAPHS</p>
+          <h2 class="section-title">深度研究全文文献</h2>
+        </div>
+      </div>
+
+      <div class="doc-list">
+        {reports.map((doc) => (
+          <a class="doc-row" href={`${SITE.base}/research/${doc.id}/`}>
+            <div>
+              <div style="display:flex; align-items:center; gap:0.55rem; margin-block-end:0.35rem;">
+                <span class="badge badge--accent">{doc.data.category}</span>
+                <span class="tabular" style="font-size:0.8rem; color:var(--ink-tertiary);">{doc.data.yearRange} · 更新于 {doc.data.updatedAt}</span>
+              </div>
+              <h3>{doc.data.title}</h3>
+              <p>{doc.data.summary}</p>
+            </div>
+            <span class="more-link">在线精读全文 →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-block: 1.5rem 2.25rem;
+  }
+
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-block: 1.5px solid var(--ink);
+  }
+
+  .kpi-cell {
+    padding: 1.2rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .kpi-cell + .kpi-cell {
+    border-inline-start: 1px solid var(--rule);
+  }
+
+  .kpi-val {
+    font-family: var(--font-serif);
+    font-size: clamp(1.65rem, 1.3rem + 1.1vw, 2.35rem);
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1.1;
+  }
+
+  .kpi-cell strong {
+    font-size: 0.92rem;
+  }
+
+  .kpi-cell span:last-child {
+    font-size: 0.78rem;
+    color: var(--ink-tertiary);
+  }
+
+  .plate-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .plate-card {
+    margin: 0;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    padding: 1.2rem 1.3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .plate-card--wide {
+    grid-column: 1 / -1;
+  }
+
+  .plate-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .plate-head h3 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.06rem;
+    line-height: 1.35;
+  }
+
+  .plate-img-box {
+    border: 1px solid var(--rule);
+    background: #FFFFFF;
+    overflow: hidden;
+  }
+
+  .plate-img-box img {
+    display: block;
+    inline-size: 100%;
+    cursor: zoom-in;
+  }
+
+  .plate-card--wide .plate-img-box img {
+    max-block-size: 26rem;
+    object-fit: contain;
+    margin-inline: auto;
+  }
+
+  .plate-card figcaption {
+    font-size: 0.88rem;
+    color: var(--ink-secondary);
+    line-height: 1.6;
+  }
+
+  .doc-list {
+    border-block-start: 1px solid var(--rule-strong);
+  }
+
+  .doc-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1.5rem;
+    align-items: center;
+    padding-block: 1.4rem;
+    border-block-end: 1px solid var(--rule);
+    text-decoration: none;
+  }
+
+  .doc-row:hover h3 {
+    color: var(--accent);
+  }
+
+  .doc-row h3 {
+    margin: 0 0 0.35rem;
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    transition: color 0.18s;
+  }
+
+  .doc-row p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--ink-secondary);
+    max-inline-size: 64ch;
+  }
+
+  @media (max-width: 56rem) {
+    .kpi-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .kpi-cell + .kpi-cell {
+      border-inline-start: 0;
+    }
+    .kpi-cell {
+      border-block-end: 1px solid var(--rule);
+    }
+    .plate-grid,
+    .doc-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
