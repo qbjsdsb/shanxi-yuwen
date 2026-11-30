@@ -14,17 +14,20 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
-const mockPdf = resources.files.find((f) => f.category === 'mockExams' && f.ext === 'PDF');
+const driveFile = entry.id.includes('2026')
+  ? resources.files.find((f) => f.name.includes('2026年山西省中考语文真题（空白原卷）'))
+  : resources.files.find((f) => f.category === 'mockExams' && f.ext === 'PDF');
+const hasAppendices = entry.id.includes('2027');
 ---
 <ArticleLayout
   title={entry.data.title}
   subtitle={entry.data.subtitle}
   kicker={`${entry.data.examYear} · ${entry.data.examType}`}
   backHref={`${SITE.base}/exams/`}
-  backLabel="示范卷与真题库"
+  backLabel="试卷与真题"
   headings={headings}
   tags={entry.data.tags}
-  driveUrl={mockPdf?.viewUrl || resources.folders.mockExams.url}
+  driveUrl={driveFile?.viewUrl || resources.folders.mockExams.url}
   metaItems={[
     { label: '适用届次', value: entry.data.examYear },
     { label: '满分 / 时长', value: `${entry.data.totalScore} 分 / ${entry.data.duration}` },
@@ -32,14 +35,14 @@ const mockPdf = resources.files.find((f) => f.category === 'mockExams' && f.ext 
     { label: '更新日期', value: entry.data.updatedAt },
   ]}
 >
-  <div class="exam-toolbar no-print" role="region" aria-label="阅卷与自测控制条">
-    <div class="exam-toolbar-copy">
-      <strong>自测模式已就绪：</strong>试卷文末的「双向细目表」与「参考答案及 SOLO 评分细则」默认折叠防剧透，支持浏览器 <kbd>Ctrl+F</kbd> 直接搜索展开。
+  {hasAppendices && (
+    <div class="exam-toolbar no-print">
+      <span>文末双向细目表与参考答案默认折叠（支持 <kbd>Ctrl+F</kbd> 直接搜索）</span>
+      <button type="button" class="btn" id="toggle-appendices" aria-expanded="false">
+        展开答案与细则
+      </button>
     </div>
-    <button type="button" class="btn" id="toggle-appendices" aria-expanded="false">
-      展开双向细目表与参考答案
-    </button>
-  </div>
+  )}
 
   <Content />
 </ArticleLayout>

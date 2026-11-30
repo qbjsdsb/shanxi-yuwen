@@ -54,31 +54,31 @@
     color-scheme: light;
   }
 
-  /* 昼夜自适应出版色阶（light-dark 原生支持，对比度全线 ≥ 4.5:1） */
-  --bg: light-dark(#FFFFFF, #141517);
-  --bg-subtle: light-dark(#F7F6F2, #1C1D20);
-  --bg-muted: light-dark(#EFECE5, #25272B);
-  --surface: light-dark(#FFFFFF, #191A1D);
+  /* 典籍纸墨色阶：暖宣白底、深墨炭字、单一朱砂点睛（去彩色标签堆砌） */
+  --bg: light-dark(#FAF9F5, #121315);
+  --bg-subtle: light-dark(#F2F0E9, #18191C);
+  --bg-muted: light-dark(#E8E5DC, #222428);
+  --surface: light-dark(#FFFFFF, #16171A);
 
-  --ink: light-dark(#18181B, #F2F1EC);
-  --ink-secondary: light-dark(#4B5058, #B5B8BF);
-  --ink-tertiary: light-dark(#6D737C, #8E939C);
+  --ink: light-dark(#141413, #F2F0EA);
+  --ink-secondary: light-dark(#4E4D49, #B7B5AE);
+  --ink-tertiary: light-dark(#7D7B74, #8B8982);
 
-  --rule: light-dark(#E6E3DC, #2C2F35);
-  --rule-strong: light-dark(#C9C3B8, #444851);
+  --rule: light-dark(#E3DFD5, #2A2C31);
+  --rule-strong: light-dark(#C5BFB2, #43464E);
 
-  /* 全站唯一主点睛色：克制典籍朱砂 */
-  --accent: light-dark(#A32B24, #E5736B);
-  --accent-soft: light-dark(rgba(163, 43, 36, 0.08), rgba(229, 115, 107, 0.14));
-  --accent-border: light-dark(rgba(163, 43, 36, 0.28), rgba(229, 115, 107, 0.36));
+  /* 全站唯一强调色：典籍朱砂 */
+  --accent: light-dark(#9E2A22, #E4746B);
+  --accent-soft: light-dark(rgba(158, 42, 34, 0.07), rgba(228, 116, 107, 0.14));
+  --accent-border: light-dark(rgba(158, 42, 34, 0.28), rgba(228, 116, 107, 0.36));
 
-  /* 辅助数据语义色（仅用于数据图与雷达分级） */
-  --slate: light-dark(#1F4457, #7BB5D3);
-  --slate-soft: light-dark(rgba(31, 68, 87, 0.08), rgba(123, 181, 211, 0.14));
-  --ochre: light-dark(#8B6224, #DFB46B);
-  --ochre-soft: light-dark(rgba(139, 98, 36, 0.1), rgba(223, 180, 107, 0.16));
-  --jade: light-dark(#245C4B, #6CC4A6);
-  --jade-soft: light-dark(rgba(36, 92, 75, 0.09), rgba(108, 196, 166, 0.14));
+  /* 克制中性辅助色（仅保留深墨灰与暖棕，避免四色彩虹标签） */
+  --slate: light-dark(#33373D, #C8CCD2);
+  --slate-soft: light-dark(rgba(51, 55, 61, 0.06), rgba(200, 204, 210, 0.1));
+  --ochre: light-dark(#7C5826, #D9B173);
+  --ochre-soft: light-dark(rgba(124, 88, 38, 0.08), rgba(217, 177, 115, 0.14));
+  --jade: light-dark(#3D4B45, #A5B8B0);
+  --jade-soft: light-dark(rgba(61, 75, 69, 0.06), rgba(165, 184, 176, 0.1));
 
   --font-serif: "ShanxiSerif", "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
   --font-sans: "ShanxiSans", "Noto Sans CJK SC", "Source Han Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
@@ -170,7 +170,11 @@ a {
 }
 
 .band {
-  padding-block: clamp(2.5rem, 6dvh, 4.5rem);
+  padding-block: clamp(3rem, 7.5dvh, 5.5rem);
+}
+
+.band--tight {
+  padding-block: clamp(2rem, 4.5dvh, 3.25rem);
 }
 
 .band--subtle {
@@ -179,12 +183,41 @@ a {
 }
 
 .kicker {
-  margin: 0 0 0.55rem;
+  margin: 0 0 0.65rem;
   font-family: var(--font-sans);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   color: var(--accent);
+}
+
+.page-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.9rem, 1.25rem + 2.1vw, 3.2rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  word-break: auto-phrase;
+}
+
+.section-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.38rem, 1.05rem + 0.95vw, 1.95rem);
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+  word-break: auto-phrase;
+}
+
+.lead {
+  margin: 0.9rem 0 0;
+  max-inline-size: 48ch;
+  font-size: clamp(0.98rem, 0.92rem + 0.25vw, 1.12rem);
+  line-height: 1.72;
+  color: var(--ink-secondary);
+  text-wrap: pretty;
 }
 
 .hero-split {
@@ -268,34 +301,6 @@ a {
   }
 }
 
-.page-title {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: clamp(1.65rem, 1.15rem + 1.8vw, 2.85rem);
-  font-weight: 700;
-  line-height: 1.24;
-  letter-spacing: -0.01em;
-  word-break: auto-phrase;
-}
-
-.section-title {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: clamp(1.3rem, 1.02rem + 0.9vw, 1.85rem);
-  font-weight: 700;
-  line-height: 1.32;
-  word-break: auto-phrase;
-}
-
-.lead {
-  margin: 0.85rem 0 0;
-  max-inline-size: 62ch;
-  font-size: clamp(0.96rem, 0.9rem + 0.25vw, 1.1rem);
-  line-height: 1.72;
-  color: var(--ink-secondary);
-  text-wrap: pretty;
-}
-
 .tabular {
   font-variant-numeric: tabular-nums;
 }
@@ -375,43 +380,35 @@ a {
   opacity: 0.9;
 }
 
-/* 极简状态徽章（非浮夸胶囊，始终带清晰文字不单靠颜色） */
+/* 无框克制标注（去彩色胶囊堆砌，默认纯墨排印，仅关键提醒用朱砂） */
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  padding: 0.12rem 0.48rem;
-  border-radius: 0.2rem;
-  border: 1px solid var(--rule-strong);
-  font-size: 0.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 0.78rem;
   font-weight: 600;
   line-height: 1.4;
-  color: var(--ink-secondary);
-  background: var(--bg-subtle);
+  letter-spacing: 0.03em;
+  color: var(--ink-tertiary);
 }
 
 .badge--accent {
-  border-color: var(--accent-border);
-  background: var(--accent-soft);
   color: var(--accent);
 }
 
 .badge--slate {
-  border-color: color-mix(in oklab, var(--slate) 35%, transparent);
-  background: var(--slate-soft);
-  color: var(--slate);
+  color: var(--ink-secondary);
 }
 
 .badge--ochre {
-  border-color: color-mix(in oklab, var(--ochre) 38%, transparent);
-  background: var(--ochre-soft);
   color: var(--ochre);
 }
 
 .badge--jade {
-  border-color: color-mix(in oklab, var(--jade) 35%, transparent);
-  background: var(--jade-soft);
-  color: var(--jade);
+  color: var(--ink-secondary);
 }
 
 /* 校勘红框单字 */

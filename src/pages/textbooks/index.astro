@@ -130,48 +130,48 @@ const slides: PresSlide[] = [
       <div class="hero-split">
         <div>
           <p class="kicker">展厅二 · 2024—2026 修订教材</p>
-          <h1 class="page-title">新版部编初中语文六册教材展厅</h1>
+          <h1 class="page-title">新版部编初中语文六册</h1>
           <p class="lead">
-            自 2017 年统编教材启用以来的首次系统性全面修订：按“三年三步走”推进，2027 届将是首届从七上到九下完整使用修订版教材迎考的毕业生。本展厅浓缩七项系统升级、逐册对照与教考衔接落点。
+            2017 年启用以来首次系统修订，2027 届为首届全套新版迎考毕业生。
           </p>
 
           <div class="hero-links">
             <button type="button" class="btn btn--primary" data-open-pres="textbook-deck">
               进入汇报模式（7 页）
             </button>
-            <a class="text-link" href={`${SITE.base}/textbooks/new-curriculum-2024-2026/`}>阅读 10 万字全文 →</a>
-            <a class="text-link" href={`${SITE.base}/textbooks/six-volumes-quickref/`}>六册速查一览表 →</a>
+            <a class="text-link" href={`${SITE.base}/textbooks/new-curriculum-2024-2026/`}>10 万字全文 →</a>
+            <a class="text-link" href={`${SITE.base}/textbooks/six-volumes-quickref/`}>六册速查表 →</a>
             <a class="text-link" href={tbFolder.url} target="_blank" rel="noopener noreferrer">谷歌云原稿 ↗</a>
           </div>
         </div>
 
         <aside class="hero-aside" aria-label="教材展厅导览">
-          <p class="hero-aside-title">展厅导览</p>
+          <p class="hero-aside-title">章节直达</p>
           <ul class="hero-aside-list">
-            <li><a href="#explorer">01 · 七上至九下六册交互展板</a><span>按册切换</span></li>
-            <li><a href="#proofing">02 · 新版古诗文校勘字红印</a><span>2027 必改</span></li>
-            <li><a href="#upgrades">03 · 本轮修订七项系统升级</a><span>结构变化</span></li>
-            <li><a href="#tb-docs">04 · 10 万字报告与速查表</a><span>2 份全文</span></li>
+            <li><a href="#explorer">01 · 七上至九下六册对照</a><span>按册切换</span></li>
+            <li><a href="#proofing">02 · 2027 古诗文校勘自测</a><span>支持遮罩背诵</span></li>
+            <li><a href="#upgrades">03 · 七项系统升级总览</a><span>结构变化</span></li>
+            <li><a href="#tb-docs">04 · 全文报告与速查表</a><span>2 份长文</span></li>
           </ul>
         </aside>
       </div>
 
-      <!-- 三年能力进阶阶梯 -->
-      <div class="ladder-grid" style="margin-block-start:2.25rem;">
+      <!-- 三年能力进阶阶梯（去三色方框，改典籍序数） -->
+      <div class="ladder-grid" style="margin-block-start:2.5rem;">
         <div class="ladder-col">
-          <span class="badge badge--jade">第一阶段 · 七年级</span>
+          <span class="ladder-num">一 · 七年级</span>
           <h3>衔接筑基期</h3>
-          <p>不分文体、文白混编。专攻<strong>朗读、默读、精读、略读、浏览、批注</strong>六大通用阅读法与一般记叙抒情写作。</p>
+          <p>不分文体、文白混编。主攻朗读、默读、精读、略读、浏览、批注六法与记叙抒情。</p>
         </div>
         <div class="ladder-col">
-          <span class="badge badge--slate">第二阶段 · 八年级（分水岭）</span>
+          <span class="ladder-num">二 · 八年级</span>
           <h3>文体爬坡期</h3>
-          <p>转入<strong>分文体 + 文白分编</strong>。主攻新闻、传记、事理/事物说明文、演讲与高密度经典文言（双古文单元）。</p>
+          <p>转入分文体 + 文白分编。主攻新闻、传记、说明文、演讲与双经典文言单元。</p>
         </div>
         <div class="ladder-col">
-          <span class="badge badge--accent">第三阶段 · 九年级（收官）</span>
-          <h3>思辨审美与中考攻坚</h3>
-          <p>史传文言整体前移九上、明清小说后移九下；配齐双议论单元、《学会深入思考》与文艺评论美学。</p>
+          <span class="ladder-num ladder-num--accent">三 · 九年级</span>
+          <h3>思辨与攻坚期</h3>
+          <p>史传文言前移九上、明清小说后移九下；配齐双议论单元与《学会深入思考》。</p>
         </div>
       </div>
     </div>
@@ -254,7 +254,7 @@ const slides: PresSlide[] = [
     </div>
   </section>
 
-  <!-- 新版古诗文校勘字红印速览 -->
+  <!-- 新版古诗文校勘字红印速览（附遮罩自测） -->
   <section class="band" id="proofing">
     <div class="container">
       <div class="section-head">
@@ -262,17 +262,21 @@ const slides: PresSlide[] = [
           <p class="kicker">古诗文校勘</p>
           <h2 class="section-title">新版古诗文权威校勘字（2027 首考必改）</h2>
         </div>
-        <span style="font-size:0.84rem; color:var(--ink-tertiary);">默写错漏一字整空 0 分</span>
+        <button type="button" class="btn" id="proofing-quiz-toggle" aria-pressed="false">
+          遮罩自测
+        </button>
       </div>
 
-      <div class="proof-grid">
+      <div class="proof-grid" id="proofing-grid">
         {tb.proofingChars.map((p) => (
-          <div class="proof-item">
+          <div class="proof-item" data-proof-card>
             <div class="proof-title">{p.text}</div>
             <div class="proof-diff">
               <span class="proof-old">{p.old}</span>
               <span aria-hidden="true">→</span>
-              <strong class="proof-new">{p.new}</strong>
+              <button type="button" class="proof-reveal" data-proof-btn>
+                <strong class="proof-new">{p.new}</strong>
+              </button>
             </div>
             <p>{p.note}</p>
           </div>
@@ -589,6 +593,41 @@ const slides: PresSlide[] = [
   .doc-row h3 { margin: 0 0 0.35rem; font-family: var(--font-serif); font-size: 1.18rem; }
   .doc-row p { margin: 0; font-size: 0.9rem; color: var(--ink-secondary); max-inline-size: 62ch; }
 
+  .ladder-num {
+    display: inline-block;
+    font-family: var(--font-serif);
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--ink-tertiary);
+    letter-spacing: 0.04em;
+  }
+
+  .ladder-num--accent {
+    color: var(--accent);
+  }
+
+  .proof-reveal {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .proof-grid.is-quiz .proof-item:not(.is-revealed) .proof-new {
+    color: transparent;
+    background: var(--bg-muted);
+    border-color: var(--rule-strong);
+    user-select: none;
+  }
+
+  .proof-grid.is-quiz .proof-item:not(.is-revealed) .proof-reveal::after {
+    content: "点击核对";
+    margin-inline-start: 0.45rem;
+    font-size: 0.76rem;
+    color: var(--ink-tertiary);
+  }
+
   @media (max-width: 58rem) {
     .ladder-grid,
     .vol-detail-grid,
@@ -619,6 +658,25 @@ const slides: PresSlide[] = [
           const next = tabs[(idx + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
           next.focus();
           next.click();
+        }
+      });
+    });
+
+    // 校勘字遮罩自测开关
+    const quizBtn = document.getElementById('proofing-quiz-toggle');
+    const proofGrid = document.getElementById('proofing-grid');
+    const cards = Array.from(document.querySelectorAll('[data-proof-card]'));
+    quizBtn?.addEventListener('click', () => {
+      const on = !proofGrid?.classList.contains('is-quiz');
+      proofGrid?.classList.toggle('is-quiz', on);
+      cards.forEach((c) => c.classList.remove('is-revealed'));
+      quizBtn.setAttribute('aria-pressed', String(on));
+      quizBtn.textContent = on ? '显示全部校勘字' : '遮罩自测';
+    });
+    cards.forEach((card) => {
+      card.querySelector('[data-proof-btn]')?.addEventListener('click', () => {
+        if (proofGrid?.classList.contains('is-quiz')) {
+          card.classList.toggle('is-revealed');
         }
       });
     });

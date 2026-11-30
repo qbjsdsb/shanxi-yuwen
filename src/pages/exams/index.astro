@@ -7,6 +7,7 @@ import resources from '../../data/resources.json';
 const exams = (await getCollection('exams')).sort((a, b) => a.data.order - b.data.order);
 const mockPdf = resources.files.find((f) => f.category === 'mockExams' && f.ext === 'PDF');
 const mockDocx = resources.files.find((f) => f.category === 'mockExams' && f.ext === 'DOCX');
+const raw2026Pdf = resources.files.find((f) => f.name.includes('2026年山西省中考语文真题（空白原卷）'));
 
 const rawFiles = resources.files.filter((f) => f.category === 'rawExams');
 const years = ['2026', '2025', '2024', '2023', '2022', '2021'];
@@ -16,144 +17,112 @@ const groupedRaw = years.map((yr) => ({
 }));
 ---
 <BaseLayout
-  title="原创命题示范卷与历年真题归档"
-  description="2027年山西省中考语文全真命题示范卷（含双向细目表与SOLO评分细则）在线自测与2021–2026六年山西省中考原卷云端归档。"
+  title="试卷与真题库"
+  description="2027 年山西省中考语文全真命题示范卷、2026 年真题逐题精析及 2021–2026 六年历年原卷归档。"
 >
-  <!-- 扉页 -->
   <section class="band">
     <div class="container">
       <div class="hero-split">
         <div>
-          <p class="kicker">示范卷与真题</p>
-          <h1 class="page-title">原创示范卷与历年真题库</h1>
+          <p class="kicker">试卷与真题</p>
+          <h1 class="page-title">原创示范卷与历年真题</h1>
           <p class="lead">
-            将考情实证与修订版教材调研直接转化为可打印、可自测的命题成果，并同步沉淀 2021—2026 连续六年山西省中考语文空白原卷与参考答案。
+            2027 全真命题示范卷、2026 真题逐题精析及 2021—2026 历年原卷。
           </p>
           <div class="hero-links">
-            <a class="btn btn--primary" href={`${SITE.base}/exams/2027-model-paper/`}>打开 2027 原创示范卷</a>
-            <a class="text-link" href="#raw-archive">2021–2026 真题原卷 ↓</a>
+            <a class="btn btn--primary" href={`${SITE.base}/exams/2027-model-paper/`}>打开 2027 示范卷</a>
+            <a class="text-link" href={`${SITE.base}/exams/2026-real-analysis/`}>2026 真题逐题精析 →</a>
+            <a class="text-link" href="#raw-archive">六年原卷下载 ↓</a>
           </div>
         </div>
 
-        <aside class="hero-aside" aria-label="试卷库概览">
-          <p class="hero-aside-title">试卷归档一览</p>
+        <aside class="hero-aside" aria-label="试卷库目录">
+          <p class="hero-aside-title">在线阅读</p>
           <ul class="hero-aside-list">
-            <li><a href={`${SITE.base}/exams/2027-model-paper/`}>2027 全真命题示范卷</a><span>含答案与细则</span></li>
-            <li><a href="#raw-archive">2024–2026 卷面 3.0 真题</a><span>3 套原卷 + 解析</span></li>
-            <li><a href="#raw-archive">2021–2023 卷面 2.0 真题</a><span>3 套原卷 + 答案</span></li>
+            {exams.map((exam) => (
+              <li>
+                <a href={`${SITE.base}/exams/${exam.id}/`}>{exam.data.title}</a>
+                <span class="tabular">{exam.data.examYear}</span>
+              </li>
+            ))}
+            <li>
+              <a href="#raw-archive">2021–2026 历年真题原卷</a>
+              <span class="tabular">{rawFiles.length} 份</span>
+            </li>
           </ul>
         </aside>
       </div>
     </div>
   </section>
 
-  <!-- 旗舰原创示范卷展区 -->
+  <!-- 在线精读试卷双栏 -->
   <section class="band band--subtle">
     <div class="container">
       <div class="section-head">
-        <div>
-          <p class="kicker">原创示范卷</p>
-          <h2 class="section-title">原创全真命题示范卷</h2>
-        </div>
+        <h2 class="section-title">在线试卷与精析</h2>
         <a class="more-link" href={resources.folders.mockExams.url} target="_blank" rel="noopener noreferrer">
-          打开谷歌云示范卷目录 ↗
+          谷歌云目录 ↗
         </a>
       </div>
 
-      {exams.map((exam) => (
-        <article class="exam-feature">
-          <div class="exam-feature-top">
-            <div class="exam-badges">
-              <span class="badge badge--accent">{exam.data.examYear} 前瞻</span>
-              <span class="badge badge--slate">{exam.data.examType}</span>
-              <span class="badge tabular">{exam.data.totalScore} 分 · {exam.data.duration}</span>
-            </div>
-            <h3>
-              <a href={`${SITE.base}/exams/${exam.id}/`}>{exam.data.title}</a>
-            </h3>
-            {exam.data.subtitle && <p class="exam-sub">{exam.data.subtitle}</p>}
-            <p class="exam-summary">{exam.data.summary}</p>
-          </div>
+      <div class="exam-grid">
+        {exams.map((exam) => {
+          const is2027 = exam.id.includes('2027');
+          return (
+            <article class="exam-item">
+              <div class="exam-meta-line">
+                <span class:list={['badge', is2027 && 'badge--accent']}>{exam.data.examYear} · {exam.data.examType}</span>
+                <span class="tabular">{exam.data.totalScore} 分 / {exam.data.duration}</span>
+              </div>
+              <h3>
+                <a href={`${SITE.base}/exams/${exam.id}/`}>{exam.data.title}</a>
+              </h3>
+              <p class="exam-summary">{exam.data.summary}</p>
 
-          <dl class="exam-specs">
-            <div>
-              <dt>卷面架构</dt>
-              <dd>3.0 四板块 16 题</dd>
-            </div>
-            <div>
-              <dt>客观择序占比</dt>
-              <dd class="tabular">0.83%（仅 1 分）</dd>
-            </div>
-            <div>
-              <dt>中高阶认知</dt>
-              <dd class="tabular">84.2%（101 分）</dd>
-            </div>
-            <div>
-              <dt>硬字数写作</dt>
-              <dd class="tabular">70 分（5 题 / ≥1010 字）</dd>
-            </div>
-            <div>
-              <dt>核心教考对接</dt>
-              <dd>新版霪/耀 · 邹忌 · 慢思考 · 应县木塔</dd>
-            </div>
-          </dl>
-
-          <div class="exam-actions">
-            <a class="btn btn--primary" href={`${SITE.base}/exams/${exam.id}/`}>在线阅卷（答案可折叠自测）</a>
-            {mockPdf && (
-              <a class="btn" href={mockPdf.viewUrl} target="_blank" rel="noopener noreferrer">
-                打印级 PDF 原卷 ↗
-              </a>
-            )}
-            {mockDocx && (
-              <a class="btn" href={mockDocx.viewUrl} target="_blank" rel="noopener noreferrer">
-                Word 可编辑版 ↗
-              </a>
-            )}
-          </div>
-        </article>
-      ))}
+              <div class="exam-links">
+                <a class="more-link" href={`${SITE.base}/exams/${exam.id}/`}>
+                  {is2027 ? '在线自测（答案默认折叠）→' : '阅读逐题答案与 SOLO 解析 →'}
+                </a>
+                {is2027 && mockPdf && (
+                  <a class="sub-link" href={mockPdf.viewUrl} target="_blank" rel="noopener noreferrer">PDF ↗</a>
+                )}
+                {is2027 && mockDocx && (
+                  <a class="sub-link" href={mockDocx.viewUrl} target="_blank" rel="noopener noreferrer">Word ↗</a>
+                )}
+                {!is2027 && raw2026Pdf && (
+                  <a class="sub-link" href={raw2026Pdf.viewUrl} target="_blank" rel="noopener noreferrer">2026 空白原卷 PDF ↗</a>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
     </div>
   </section>
 
-  <!-- 2021–2026 历年原卷云端归档 -->
+  <!-- 2021–2026 历年原卷归档 -->
   <section class="band" id="raw-archive">
     <div class="container">
       <div class="section-head">
-        <div>
-          <p class="kicker">历年原卷</p>
-          <h2 class="section-title">2021—2026 山西省中考语文历年真题原卷归档</h2>
-        </div>
+        <h2 class="section-title">2021—2026 历年原卷（谷歌云）</h2>
         <a class="more-link" href={resources.folders.rawExams.url} target="_blank" rel="noopener noreferrer">
-          进入谷歌云整包目录 ↗
+          打开整包目录 ↗
         </a>
       </div>
 
-      <p style="margin:-0.6rem 0 1.4rem; font-size:0.9rem; color:var(--ink-secondary); max-inline-size:66ch;">
-        以下为本站全部数据编码与 10 项勘误所依据的一手原始考卷与参考答案，已统一托管至谷歌云公开资料库，支持在线预览与原件直链下载。
-      </p>
-
       <div class="raw-years">
         {groupedRaw.map((grp) => (
-          <div class="raw-year-block">
-            <div class="raw-year-head">
-              <strong class="tabular">{grp.year} 年山西省中考语文</strong>
-              <span class="tabular">{grp.files.length} 份文件</span>
-            </div>
+          <div class="raw-year-row">
+            <strong class="raw-yr tabular">{grp.year}</strong>
             <ul class="raw-file-list">
               {grp.files.map((f) => (
-                <li class="raw-file-item">
-                  <div class="raw-file-info">
-                    <span class:list={['badge', f.ext === 'PDF' ? 'badge--accent' : f.ext === 'DOCX' ? 'badge--slate' : 'badge--jade']}>
-                      {f.ext}
-                    </span>
-                    <span class="raw-file-name">{f.name}</span>
-                    <span class="raw-file-size tabular">{f.sizeText}</span>
-                  </div>
-                  <div class="raw-file-links">
-                    <a href={f.viewUrl} target="_blank" rel="noopener noreferrer">在线预览 ↗</a>
-                    <a href={f.downloadUrl} target="_blank" rel="noopener noreferrer">直链下载 ↓</a>
-                  </div>
+                <li>
+                  <span class="raw-name">{f.name}</span>
+                  <span class="raw-ops">
+                    <span class="tabular raw-sz">{f.ext} · {f.sizeText}</span>
+                    <a href={f.viewUrl} target="_blank" rel="noopener noreferrer">预览 ↗</a>
+                    <a href={f.downloadUrl} target="_blank" rel="noopener noreferrer">下载 ↓</a>
+                  </span>
                 </li>
               ))}
             </ul>
@@ -165,102 +134,88 @@ const groupedRaw = years.map((yr) => ({
 </BaseLayout>
 
 <style>
-  .exam-feature {
-    background: var(--bg);
-    border: 1px solid var(--rule-strong);
-    border-block-start: 3px solid var(--accent);
-    padding: clamp(1.4rem, 3vw, 2.2rem);
+  .exam-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.5rem, 3.5vw, 3rem);
+    border-block-start: 1.5px solid var(--ink);
+    padding-block-start: 1.75rem;
   }
 
-  .exam-badges {
+  .exam-item {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-    margin-block-end: 0.75rem;
+    flex-direction: column;
   }
 
-  .exam-feature h3 {
-    margin: 0 0 0.45rem;
+  .exam-item + .exam-item {
+    padding-inline-start: clamp(0rem, 2.5vw, 2rem);
+    border-inline-start: 1px solid var(--rule-strong);
+  }
+
+  .exam-meta-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    font-size: 0.78rem;
+    color: var(--ink-tertiary);
+    margin-block-end: 0.55rem;
+  }
+
+  .exam-item h3 {
+    margin: 0 0 0.55rem;
     font-family: var(--font-serif);
-    font-size: clamp(1.3rem, 1.05rem + 0.7vw, 1.65rem);
+    font-size: clamp(1.22rem, 1.05rem + 0.55vw, 1.5rem);
     line-height: 1.3;
   }
 
-  .exam-feature h3 a {
+  .exam-item h3 a { text-decoration: none; }
+  .exam-item h3 a:hover { color: var(--accent); }
+
+  .exam-summary {
+    margin: 0 0 1.25rem;
+    font-size: 0.9rem;
+    color: var(--ink-secondary);
+    line-height: 1.68;
+  }
+
+  .exam-links {
+    margin-block-start: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.25rem;
+  }
+
+  .sub-link {
+    font-size: 0.84rem;
+    color: var(--ink-secondary);
     text-decoration: none;
   }
 
-  .exam-feature h3 a:hover {
-    color: var(--accent);
-  }
-
-  .exam-sub {
-    margin: 0 0 0.6rem;
-    font-family: var(--font-kai);
-    font-size: 1rem;
-    color: var(--accent);
-  }
-
-  .exam-summary {
-    margin: 0;
-    max-inline-size: 68ch;
-    font-size: 0.94rem;
-    color: var(--ink-secondary);
-  }
-
-  .exam-specs {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-    gap: 0.9rem 1.5rem;
-    margin: 1.5rem 0;
-    padding-block: 1.15rem;
-    border-block: 1px solid var(--rule);
-  }
-
-  .exam-specs dt {
-    font-size: 0.75rem;
-    color: var(--ink-tertiary);
-    margin-block-end: 0.15rem;
-  }
-
-  .exam-specs dd {
-    margin: 0;
-    font-size: 0.9rem;
-    font-weight: 700;
+  .sub-link:hover {
     color: var(--ink);
-  }
-
-  .exam-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.65rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   .raw-years {
+    border-block-start: 1.5px solid var(--ink);
+  }
+
+  .raw-year-row {
     display: grid;
-    gap: 1.25rem;
-  }
-
-  .raw-year-block {
-    border: 1px solid var(--rule-strong);
-    background: var(--bg);
-  }
-
-  .raw-year-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0.75rem 1.15rem;
-    background: var(--bg-subtle);
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: 1rem 2rem;
+    padding-block: 1.15rem;
     border-block-end: 1px solid var(--rule);
-    font-family: var(--font-serif);
-    font-size: 0.98rem;
+    align-items: baseline;
   }
 
-  .raw-year-head span {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    color: var(--ink-tertiary);
+  .raw-yr {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    color: var(--accent);
   }
 
   .raw-file-list {
@@ -269,52 +224,58 @@ const groupedRaw = years.map((yr) => ({
     padding: 0;
   }
 
-  .raw-file-item {
+  .raw-file-list li {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     justify-content: space-between;
-    gap: 0.6rem 1.25rem;
-    padding: 0.8rem 1.15rem;
-    border-block-end: 1px solid var(--rule);
+    align-items: baseline;
+    gap: 0.4rem 1.25rem;
+    padding-block: 0.42rem;
   }
 
-  .raw-file-item:last-child {
-    border-block-end: 0;
+  .raw-file-list li + li {
+    border-block-start: 1px solid var(--rule);
   }
 
-  .raw-file-info {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.55rem;
-  }
-
-  .raw-file-name {
+  .raw-name {
     font-size: 0.9rem;
-    font-weight: 500;
   }
 
-  .raw-file-size {
+  .raw-ops {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+
+  .raw-sz {
     font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     color: var(--ink-tertiary);
   }
 
-  .raw-file-links {
-    display: flex;
-    gap: 1rem;
-    font-size: 0.84rem;
+  .raw-ops a {
+    color: var(--accent);
+    text-decoration: none;
     font-weight: 600;
   }
 
-  .raw-file-links a {
-    color: var(--accent);
-    text-decoration: none;
-  }
-
-  .raw-file-links a:hover {
+  .raw-ops a:hover {
     text-decoration: underline;
     text-underline-offset: 3px;
+  }
+
+  @media (max-width: 56rem) {
+    .exam-grid,
+    .raw-year-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .exam-item + .exam-item {
+      padding-inline-start: 0;
+      padding-block-start: 1.5rem;
+      border-inline-start: 0;
+      border-block-start: 1px solid var(--rule-strong);
+    }
   }
 </style>

@@ -1,0 +1,397 @@
+---
+import stats from '../data/yearly-stats.json';
+
+interface Props {
+  kind: 'evolution' | 'policy' | 'dictation' | 'writing';
+  compact?: boolean;
+}
+
+const { kind, compact = false } = Astro.props;
+
+const years = stats.yearly;
+const policy = stats.policy;
+const dictation = stats.dictationByGrade;
+
+// 坐标计算：evolution 双图（SVG viewBox 840 x 300）
+const leftOriginX = 34;
+const leftBarStep = 58;
+const leftBaseY = 236;
+const leftMaxH = 148; // 8分满高
+
+const rightOriginX = 496;
+const rightStep = 60;
+const rightBaseY = 236;
+const rightTopY = 74;
+// y 映射：70% -> rightBaseY (236), 88% -> rightTopY (74)
+const mapMidHighY = (pct: number) =>
+  Math.round(rightBaseY - ((pct - 70) / 18) * (rightBaseY - rightTopY));
+
+const linePoints = years
+  .map((y, i) => `${rightOriginX + i * rightStep},${mapMidHighY(y.midHighPct)}`)
+  .join(' ');
+const areaPoints = `${rightOriginX},${rightBaseY} ${linePoints} ${rightOriginX + (years.length - 1) * rightStep},${rightBaseY}`;
+---
+
+{kind === 'evolution' && (
+  <figure class:list={['ed-chart', compact && 'ed-chart--compact']}>
+    <svg
+      viewBox="0 0 840 296"
+      role="img"
+      aria-label="2021至2026年山西省中考语文客观选择题分值由8分降至1分，中高阶认知占比由75.0%升至84.2%"
+    >
+      <!-- 左半：客观分出清 -->
+      <text x="16" y="24" class="svg-sub">A · 客观择序分值（满分 120）</text>
+      <text x="16" y="44" class="svg-note">2024 起传统四选一清零，仅余 1 分</text>
+      <line x1="16" y1={leftBaseY} x2="394" y2={leftBaseY} class="svg-axis" />
+
+      {years.map((y, i) => {
+        const h = Math.max(Math.round((y.objectiveScore / 8) * leftMaxH), 14);
+        const x = leftOriginX + i * leftBarStep;
+        const barY = leftBaseY - h;
+        const isFinal = y.year >= 2025;
+        return (
+          <g>
+            <rect
+              x={x}
+              y={barY}
+              width="30"
+              height={h}
+              rx="1.5"
+              class={isFinal ? 'svg-bar-accent' : 'svg-bar-muted'}
+            />
+            <text
+              x={x + 15}
+              y={barY - 9}
+              text-anchor="middle"
+              class={isFinal ? 'svg-val-accent' : 'svg-val'}
+            >
+              {y.objectiveScore}分
+            </text>
+            <text x={x + 15} y={leftBaseY + 22} text-anchor="middle" class="svg-yr">
+              {y.year}
+            </text>
+          </g>
+        );
+      })}
+
+      <!-- 中央分隔线 -->
+      <line x1="422" y1="18" x2="422" y2="268" class="svg-divider" />
+
+      <!-- 右半：中高阶思维曲线 -->
+      <text x="448" y="24" class="svg-sub">B · 布鲁姆中高阶认知占比</text>
+      <text x="448" y="44" class="svg-note">六年净升 9.2 个百分点，低阶降至 15.8%</text>
+
+      {[75, 80, 85].map((tick) => {
+        const ty = mapMidHighY(tick);
+        return (
+          <g>
+            <line x1="448" y1={ty} x2="818" y2={ty} class="svg-grid" />
+            <text x="448" y={ty - 4} class="svg-tick">{tick}%</text>
+          </g>
+        );
+      })}
+      <line x1="448" y1={rightBaseY} x2="818" y2={rightBaseY} class="svg-axis" />
+
+      <polygon points={areaPoints} class="svg-area" />
+      <polyline points={linePoints} class="svg-line" />
+
+      {years.map((y, i) => {
+        const cx = rightOriginX + i * rightStep;
+        const cy = mapMidHighY(y.midHighPct);
+        const isPeak = y.year === 2026;
+        return (
+          <g>
+            <circle
+              cx={cx}
+              cy={cy}
+              r={isPeak ? 5 : 3.5}
+              class={isPeak ? 'svg-dot-accent' : 'svg-dot'}
+            />
+            <text
+              x={cx}
+              y={cy - 12}
+              text-anchor="middle"
+              class={isPeak ? 'svg-val-accent' : 'svg-val'}
+            >
+              {y.midHighPct}%
+            </text>
+            <text x={cx} y={rightBaseY + 22} text-anchor="middle" class="svg-yr">
+              {y.year}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  </figure>
+)}
+
+{kind === 'policy' && (
+  <figure class:list={['ed-chart', compact && 'ed-chart--compact']}>
+    <svg
+      viewBox="0 0 760 225"
+      role="img"
+      aria-label="山西中考总分由2025届850分降至2027届720分，语文120分占比从14.12%升至16.67%"
+    >
+      <text x="0" y="20" class="svg-sub">总分瘦身与语文占比对比（语文恒定 120 分）</text>
+      {policy.map((p, i) => {
+        const y = 52 + i * 58;
+        const totalW = Math.round((p.total / 850) * 440);
+        const cnW = Math.round((p.chinese / 850) * 440);
+        const is2027 = i === 2;
+        return (
+          <g>
+            <text x="0" y={y + 18} class={is2027 ? 'svg-label-strong' : 'svg-label'}>
+              {p.cohort}
+            </text>
+            <text x="0" y={y + 34} class="svg-tick">{p.stage}</text>
+
+            <rect x="116" y={y + 4} width={totalW} height="24" rx="1.5" class="svg-bar-track" />
+            <rect
+              x="116"
+              y={y + 4}
+              width={cnW}
+              height="24"
+              rx="1.5"
+              class={is2027 ? 'svg-bar-accent' : 'svg-bar-ink'}
+            />
+            <text x="124" y={y + 20} class="svg-on-bar">120</text>
+
+            <text
+              x={116 + totalW + 12}
+              y={y + 21}
+              class={is2027 ? 'svg-val-accent' : 'svg-val'}
+            >
+              {p.total} 分 · 语文占 {p.weight.toFixed(2)}%
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  </figure>
+)}
+
+{kind === 'dictation' && (
+  <figure class:list={['ed-chart', compact && 'ed-chart--compact']}>
+    <svg
+      viewBox="0 0 760 290"
+      role="img"
+      aria-label="2021至2026年60空古诗文默写分布：七年级下册16空占26.7%居首，七八年级合计占63.3%"
+    >
+      <text x="0" y="20" class="svg-sub">六年 60 空默写学段分布（七八年级合计 38 空，占 63.3%）</text>
+      {dictation.map((d, i) => {
+        const y = 46 + i * 34;
+        const w = Math.max(Math.round((d.count / 16) * 400), 16);
+        const isTop = i === 0;
+        return (
+          <g>
+            <text x="0" y={y + 16} class={isTop ? 'svg-label-strong' : 'svg-label'}>
+              {d.grade}
+            </text>
+            <rect x="108" y={y + 3} width="400" height="17" rx="1" class="svg-bar-track" />
+            <rect
+              x="108"
+              y={y + 3}
+              width={w}
+              height="17"
+              rx="1"
+              class={isTop ? 'svg-bar-accent' : 'svg-bar-ink'}
+            />
+            <text
+              x={108 + w + 10}
+              y={y + 16}
+              class={isTop ? 'svg-val-accent' : 'svg-val'}
+            >
+              {d.count} 空 · {d.pct}%
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  </figure>
+)}
+
+{kind === 'writing' && (
+  <figure class:list={['ed-chart', compact && 'ed-chart--compact']}>
+    <svg
+      viewBox="0 0 760 195"
+      role="img"
+      aria-label="山西卷3.0四大板块120分结构与70分硬字数写作构成"
+    >
+      <!-- 上行：四大板块 120 分 -->
+      <text x="0" y="20" class="svg-sub">卷面 3.0 四板块分值（120 分 / 16 题）</text>
+      <g transform="translate(0, 34)">
+        <rect x="0" y="0" width="171" height="34" class="svg-seg-1" />
+        <text x="85" y="22" text-anchor="middle" class="svg-on-bar">古典之美 27</text>
+
+        <rect x="173" y="0" width="171" height="34" class="svg-seg-2" />
+        <text x="258" y="22" text-anchor="middle" class="svg-on-bar">文学之约 27</text>
+
+        <rect x="346" y="0" width="164" height="34" class="svg-seg-3" />
+        <text x="428" y="22" text-anchor="middle" class="svg-on-bar">现实之思 26</text>
+
+        <rect x="512" y="0" width="248" height="34" class="svg-bar-accent" />
+        <text x="636" y="22" text-anchor="middle" class="svg-on-bar">心灵之旅 · 大作文 40</text>
+      </g>
+
+      <!-- 下行：5道硬字数写作 70 分 -->
+      <text x="0" y="106" class="svg-sub">五道硬字数写作总盘：70 分（58.3%）· 最低成文 1,010 字</text>
+      <g transform="translate(0, 120)">
+        <rect x="0" y="0" width="64" height="30" class="svg-bar-muted" />
+        <text x="32" y="19" text-anchor="middle" class="svg-seg-lbl">名著 6</text>
+        <text x="32" y="48" text-anchor="middle" class="svg-tick">≥80字</text>
+
+        <rect x="66" y="0" width="108" height="30" class="svg-bar-ink" />
+        <text x="120" y="19" text-anchor="middle" class="svg-on-bar">短评 10</text>
+        <text x="120" y="48" text-anchor="middle" class="svg-tick">≥150字</text>
+
+        <rect x="176" y="0" width="64" height="30" class="svg-bar-muted" />
+        <text x="208" y="19" text-anchor="middle" class="svg-seg-lbl">说明 6</text>
+        <text x="208" y="48" text-anchor="middle" class="svg-tick">≥80字</text>
+
+        <rect x="242" y="0" width="86" height="30" class="svg-bar-ink" />
+        <text x="285" y="19" text-anchor="middle" class="svg-on-bar">建言 8</text>
+        <text x="285" y="48" text-anchor="middle" class="svg-tick">≥100字</text>
+
+        <rect x="330" y="0" width="430" height="30" class="svg-bar-accent" />
+        <text x="545" y="19" text-anchor="middle" class="svg-on-bar">大作文 40 分（含书写 3 分）</text>
+        <text x="545" y="48" text-anchor="middle" class="svg-tick">≥600字</text>
+      </g>
+    </svg>
+  </figure>
+)}
+
+<style>
+  .ed-chart {
+    margin: 0;
+    inline-size: 100%;
+  }
+
+  .ed-chart svg {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    font-family: var(--font-sans);
+    overflow: visible;
+  }
+
+  .svg-sub {
+    font-family: var(--font-serif);
+    font-size: 15px;
+    font-weight: 700;
+    fill: var(--ink);
+  }
+
+  .svg-note {
+    font-size: 12px;
+    fill: var(--ink-tertiary);
+  }
+
+  .svg-tick {
+    font-size: 11px;
+    fill: var(--ink-tertiary);
+  }
+
+  .svg-yr {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    fill: var(--ink-secondary);
+  }
+
+  .svg-label {
+    font-size: 13px;
+    font-weight: 500;
+    fill: var(--ink-secondary);
+  }
+
+  .svg-label-strong {
+    font-size: 13.5px;
+    font-weight: 700;
+    fill: var(--accent);
+  }
+
+  .svg-val {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 700;
+    fill: var(--ink);
+  }
+
+  .svg-val-accent {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    fill: var(--accent);
+  }
+
+  .svg-on-bar {
+    font-size: 12px;
+    font-weight: 700;
+    fill: #FFFFFF;
+  }
+
+  .svg-seg-lbl {
+    font-size: 12px;
+    font-weight: 700;
+    fill: var(--ink);
+  }
+
+  .svg-axis {
+    stroke: var(--ink);
+    stroke-width: 1.25;
+  }
+
+  .svg-divider {
+    stroke: var(--rule-strong);
+    stroke-width: 1;
+    stroke-dasharray: 3 4;
+  }
+
+  .svg-grid {
+    stroke: var(--rule);
+    stroke-width: 1;
+  }
+
+  .svg-bar-track {
+    fill: var(--bg-muted);
+  }
+
+  .svg-bar-muted {
+    fill: var(--rule-strong);
+  }
+
+  .svg-bar-ink {
+    fill: var(--ink);
+    opacity: 0.82;
+  }
+
+  .svg-bar-accent {
+    fill: var(--accent);
+  }
+
+  .svg-seg-1 { fill: var(--ink); opacity: 0.72; }
+  .svg-seg-2 { fill: var(--ink); opacity: 0.85; }
+  .svg-seg-3 { fill: var(--ink); opacity: 0.58; }
+
+  .svg-area {
+    fill: var(--accent);
+    opacity: 0.08;
+  }
+
+  .svg-line {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .svg-dot {
+    fill: var(--bg);
+    stroke: var(--accent);
+    stroke-width: 2.2;
+  }
+
+  .svg-dot-accent {
+    fill: var(--accent);
+  }
+</style>

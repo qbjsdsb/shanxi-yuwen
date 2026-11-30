@@ -91,32 +91,30 @@ const testedCount = classics.filter((c) => c.status === 'tested').length;
   .filter-group {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.35rem;
+    gap: 0.35rem 1.1rem;
   }
 
   .filter-btn {
-    min-block-size: 2.15rem;
-    padding: 0.3rem 0.72rem;
-    border: 1px solid var(--rule-strong);
-    border-radius: 0.25rem;
-    background: var(--bg);
-    color: var(--ink-secondary);
+    min-block-size: 2.1rem;
+    padding: 0.28rem 0.1rem;
+    border: 0;
+    border-block-end: 2px solid transparent;
+    background: transparent;
+    color: var(--ink-tertiary);
     font-family: var(--font-sans);
-    font-size: 0.8rem;
+    font-size: 0.84rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.18s, border-color 0.18s, color 0.18s;
+    transition: border-color 0.18s, color 0.18s;
   }
 
   .filter-btn:hover {
-    border-color: var(--ink);
     color: var(--ink);
   }
 
   .filter-btn.is-active {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: var(--bg);
+    color: var(--accent);
+    border-block-end-color: var(--accent);
   }
 
   .radar-input {

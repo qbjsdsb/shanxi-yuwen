@@ -1,4 +1,6 @@
 ---
+import EditorialCharts from './EditorialCharts.astro';
+
 export interface PresMetric {
   value: string;
   label: string;
@@ -28,6 +30,7 @@ export interface PresSlide {
   takeaway?: string;
   meta?: { label: string; value: string }[];
   metrics?: PresMetric[];
+  chartKind?: 'evolution' | 'policy' | 'dictation' | 'writing';
   chartSrc?: string;
   chartAlt?: string;
   bullets?: string[];
@@ -146,8 +149,12 @@ const { id, deckTitle, slides } = Astro.props;
                 )}
                 {s.takeaway && <p class="slide-takeaway">{s.takeaway}</p>}
               </div>
-              <div class="slide-chart-mat">
-                {s.chartSrc && <img src={s.chartSrc} alt={s.chartAlt || s.title} />}
+              <div class:list={['slide-chart-mat', s.chartKind && 'slide-chart-mat--svg']}>
+                {s.chartKind ? (
+                  <EditorialCharts kind={s.chartKind} />
+                ) : (
+                  s.chartSrc && <img src={s.chartSrc} alt={s.chartAlt || s.title} />
+                )}
               </div>
             </div>
           )}
@@ -290,13 +297,23 @@ const { id, deckTitle, slides } = Astro.props;
     --p-bg: #FAF9F5;
     --p-surface: #FFFFFF;
     --p-subtle: #F1EFE8;
-    --p-ink: #18181B;
-    --p-ink-2: #4B5058;
-    --p-ink-3: #6D737C;
+    --p-ink: #141413;
+    --p-ink-2: #4E4D49;
+    --p-ink-3: #7D7B74;
     --p-rule: #DDD9CE;
     --p-rule-strong: #BDB6A8;
-    --p-accent: #A32B24;
-    --p-accent-soft: rgba(163, 43, 36, 0.08);
+    --p-accent: #9E2A22;
+    --p-accent-soft: rgba(158, 42, 34, 0.08);
+
+    /* 同步给原生 SVG 图表使用，暗室投影自动反转 */
+    --bg: var(--p-bg);
+    --bg-muted: var(--p-subtle);
+    --ink: var(--p-ink);
+    --ink-secondary: var(--p-ink-2);
+    --ink-tertiary: var(--p-ink-3);
+    --rule: var(--p-rule);
+    --rule-strong: var(--p-rule-strong);
+    --accent: var(--p-accent);
 
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto;
@@ -621,6 +638,12 @@ const { id, deckTitle, slides } = Astro.props;
     padding: 0.85rem;
     border: 1px solid var(--p-rule-strong);
     background: #FFFFFF;
+  }
+
+  .slide-chart-mat--svg {
+    padding: 1.5rem 1.75rem;
+    border: 1px solid var(--p-rule);
+    background: var(--p-surface);
   }
 
   .slide-chart-mat img {

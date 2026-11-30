@@ -37,9 +37,9 @@ const countByCat = (key: string) =>
       <div class="hero-split">
         <div>
           <p class="kicker">资料云库 · 谷歌云</p>
-          <h1 class="page-title">谷歌云开放资料馆</h1>
+          <h1 class="page-title">谷歌云资料馆</h1>
           <p class="lead">
-            网页负责阅读与展示，谷歌云负责长久保存高清原件。全部 35 份研究成果、数据图版、可编辑 Word/PPT 与历年真题原卷均已设为公开只读，支持在线预览与直链下载。
+            35 份公开只读原件（PDF、Word、PPT、图表与六年原卷），支持预览与直链下载。
           </p>
 
           <div class="hero-links">
@@ -256,7 +256,7 @@ const countByCat = (key: string) =>
   .dl-exts {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.35rem;
+    gap: 0.35rem 1.15rem;
   }
 
   .dl-subbar {
@@ -265,38 +265,37 @@ const countByCat = (key: string) =>
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem 1.25rem;
+    padding-block-start: 0.65rem;
+    border-block-start: 1px solid var(--rule);
   }
 
   .dl-btn {
-    min-block-size: 2.1rem;
-    padding: 0.28rem 0.72rem;
-    border: 1px solid var(--rule-strong);
-    border-radius: 0.25rem;
-    background: var(--bg);
-    color: var(--ink-secondary);
+    min-block-size: 2.05rem;
+    padding: 0.25rem 0.1rem;
+    border: 0;
+    border-block-end: 2px solid transparent;
+    background: transparent;
+    color: var(--ink-tertiary);
     font-family: var(--font-sans);
-    font-size: 0.8rem;
+    font-size: 0.84rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.16s, border-color 0.16s, color 0.16s;
+    transition: border-color 0.16s, color 0.16s;
   }
 
   .dl-btn--sm {
-    min-block-size: 1.9rem;
-    padding: 0.2rem 0.58rem;
+    min-block-size: 1.85rem;
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.78rem;
   }
 
   .dl-btn:hover {
-    border-color: var(--ink);
     color: var(--ink);
   }
 
   .dl-btn.is-active {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: var(--bg);
+    color: var(--accent);
+    border-block-end-color: var(--accent);
   }
 
   .dl-search {
