@@ -10,9 +10,10 @@ const tasks = [
   { title: '按年份看真题', detail: `2021—2026 · ${examMajorQuestionCount} 道大题 / ${examQuestionCount} 条作答任务`, href: '/exams/#papers' },
 ];
 const shortcuts = [
-  { title: '2026 真题精析', label: '试卷', href: '/exams/2026-real-analysis/' },
-  { title: '2027 原创示范卷', label: '试卷', href: '/exams/2027-model-paper/' },
-  { title: '课标古诗文', label: '篇目对照', href: '/research/classics/' },
+  { title: '按题型跨年对照', label: '六年演变', href: '/research/#cross-year' },
+  { title: '课标 60 项古诗文', label: '热力对照', href: '/research/classics/' },
+  { title: '2026 真题总评与辨析', label: '长文精析', href: '/exams/2026-real-analysis/' },
+  { title: '2027 原创示范卷', label: '全真模考', href: '/exams/2027-model-paper/' },
   { title: '逐课教研', label: '教案与逐字稿', href: '/lessons/' },
 ];
 const years = stats.yearly.filter(({ year }) => year === 2021 || year === 2026);
@@ -30,6 +31,14 @@ const years = stats.yearly.filter(({ year }) => year === 2021 || year === 2026);
           </a>
         ))}
       </nav>
+      <button type="button" class="home-search-bar" data-open-search>
+        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <span class="home-search-text">直达题号或课文：如 2025 第 15 题、口袋公园、岳阳楼记、八上第三单元…</span>
+        <kbd aria-hidden="true">⌘K</kbd>
+      </button>
     </div>
     <aside class="home-briefing" aria-labelledby="home-briefing-title">
       <h2 id="home-briefing-title">教研汇报</h2>
@@ -50,9 +59,9 @@ const years = stats.yearly.filter(({ year }) => year === 2021 || year === 2026);
       <figure class="home-chart">
         <figcaption>中阶增加 9 分，高阶增加 2 分</figcaption>
         <ul class="home-legend" aria-label="认知层级">
-          <li><i class="level-low"></i>低阶</li>
-          <li><i class="level-middle"></i>中阶</li>
-          <li><i class="level-high"></i>高阶</li>
+          <li><i class="level-low"></i>低阶（默写识记）</li>
+          <li><i class="level-middle"></i>中阶（语境分析）</li>
+          <li><i class="level-high"></i>高阶（短评、建言与作文）</li>
         </ul>
         {years.map((entry) => (
           <div class="home-bar-row">
@@ -139,6 +148,45 @@ const years = stats.yearly.filter(({ year }) => year === 2021 || year === 2026);
   }
 
   .home-arrow { color: var(--accent); }
+
+  .home-search-bar {
+    margin-block-start: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    inline-size: 100%;
+    padding: 0.62rem 0.88rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink-tertiary);
+    font-family: var(--font-sans);
+    font-size: 0.83rem;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.16s, color 0.16s, background-color 0.16s;
+  }
+  .home-search-bar:hover {
+    border-color: var(--accent);
+    color: var(--ink);
+    background: var(--surface-hover);
+  }
+  .home-search-text {
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .home-search-bar kbd {
+    padding: 0.08rem 0.36rem;
+    border: 1px solid var(--rule);
+    border-radius: 0.22rem;
+    background: var(--bg-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--ink-secondary);
+    flex-shrink: 0;
+  }
 
   .home-briefing {
     padding: clamp(1.45rem, 3.6vw, 2.35rem);

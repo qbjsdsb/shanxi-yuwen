@@ -52,7 +52,9 @@ const raw2026Pdf = resources.files.find((f) => f.name.includes('2026年山西省
                 <span class="tabular">{exam.data.totalScore} 分 / {exam.data.duration}</span>
               </div>
               <h3>
-                <a href={`${SITE.base}/exams/${exam.id}/`}>{exam.data.title}</a>
+                <a href={`${SITE.base}/exams/${exam.id}/`}>
+                  {isModel ? exam.data.title : '2026 真题总评、争议辨析与作文深析'}
+                </a>
               </h3>
               <p class="exam-summary">{exam.data.summary}</p>
 

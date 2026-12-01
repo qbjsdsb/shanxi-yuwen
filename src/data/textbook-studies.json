@@ -62,7 +62,7 @@
         "texts": "《小圣施威降大圣》《皇帝的新装》《女娲造人》",
         "method": "限时浏览找出关键转折，再换角色讲一遍，核对人物能知道什么。",
         "product": "一张情节转折图和一段指定角色的复述。",
-        "type": "retell",
+        "type": "narrative-evidence",
         "year": 2022,
         "question": "15-1"
       }
@@ -288,7 +288,7 @@
         "texts": "《我爱这土地》《乡愁》《我看》",
         "method": "追踪一首诗里两个意象如何变化，再仿写一个与同主题有关的意象。",
         "product": "一张情感变化图及一节仿写，解释保留了什么句式。",
-        "type": "imitation",
+        "type": "modern-poetry",
         "year": 2026,
         "question": "10"
       },

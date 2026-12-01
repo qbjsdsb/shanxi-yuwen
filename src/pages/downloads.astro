@@ -83,7 +83,9 @@ function parseSizeBytes(sizeText: string): number {
           <a class="vault-card" href={folder.url} target="_blank" rel="noopener noreferrer">
             <span class="vault-num tabular">目录 0{idx + 1}</span>
             <strong>{folder.name.replace(/^0\d_/, '')}</strong>
-            <span class="vault-link">进入云端文件夹 ↗</span>
+            <span class="vault-link">
+              {folder.name.includes('读写方法') ? '云端专题目录（持续归档）↗' : '进入云端文件夹 ↗'}
+            </span>
           </a>
         ))}
       </div>

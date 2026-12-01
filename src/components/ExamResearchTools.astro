@@ -43,143 +43,151 @@ const pacingPresets = {
 ---
 <section class="band" id="tools">
   <div class="container">
-    <div class="section-head"><h2 class="section-title">备考工具</h2></div>
-  <details class="editorial-disclosure" id="books-radar">
-    <summary>整本书阅读考查</summary>
-    <div class="disclosure-body">
-      <div class="section-head">
-        <a class="more-link" href={SITE.base + '/exams/types/books/'}>查名著阅读真题 →</a>
-        <div class="books-controls">
-          <div class="tier-group" role="group" aria-label="按题例记录筛选名著">
-            <button type="button" class="tier-btn is-active" data-tier="all">全部 ({books.length})</button>
-            <button type="button" class="tier-btn" data-tier="T0">六年 0 考 ({books.filter((b) => b.count === 0).length})</button>
-            <button type="button" class="tier-btn" data-tier="T1">高频 3 次 ({books.filter((b) => b.count >= 3).length})</button>
-            <button type="button" class="tier-btn" data-tier="T2">实考 1—2 次 ({books.filter((b) => b.count >= 1 && b.count < 3).length})</button>
-          </div>
-          <label for="books-search" class="visually-hidden">搜索名著书名或情节</label>
-          <input id="books-search" type="search" class="books-search" placeholder="筛书名、读法或情节…" />
-        </div>
+    <div class="section-head">
+      <div>
+        <p class="kicker">实战教研工具台</p>
+        <h2 class="section-title">短评四档 · 整本书 · 150 分钟配速</h2>
+      </div>
+      <a class="more-link" href={SITE.base + '/research/classics/'}>课标 60 项古诗文热力图 →</a>
+    </div>
+
+    <div class="tools-shell" data-tools-root>
+      <div class="ic-tabs" role="tablist" aria-label="切换备考实战工具">
+        <button type="button" class="ic-tab" role="tab" id="tab-solo-workbench" data-tool-tab="solo-workbench" aria-controls="solo-workbench" aria-selected="true" tabindex="0">文学短评四档对照</button>
+        <button type="button" class="ic-tab" role="tab" id="tab-books-radar" data-tool-tab="books-radar" aria-controls="books-radar" aria-selected="false" tabindex="-1">整本书阅读考查</button>
+        <button type="button" class="ic-tab" role="tab" id="tab-stylometry" data-tool-tab="stylometry" aria-controls="stylometry" aria-selected="false" tabindex="-1">150 分钟答题配速</button>
       </div>
 
-      <p class="meta-hint">覆盖 2024—2026 修订版（含 2018 版九下《儒林外史》）及 2023—2024 曾实考的 2 部旧版书目；点击年份直达对应真题。</p>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="初中语文整本书阅读2021至2026年山西中考考查频次与原题对照表">
-        <table class="data-table" id="books-table" data-external-filter="true">
-          <caption class="visually-hidden">初中语文整本书阅读2021至2026年山西中考考查频次与原题对照表</caption>
-          <thead>
-            <tr>
-              <th scope="col">书名</th>
-              <th scope="col">教材册次</th>
-              <th scope="col" data-type="number">六年记录与原题</th>
-              <th scope="col">课标读书方法</th>
-              <th scope="col">阅读线索</th>
-            </tr>
-          </thead>
-          <tbody>
-            {books.map((b) => {
-              const tierCode = b.tier.slice(0, 2);
-              return (
-                <tr
-                  data-tier={tierCode}
-                  data-search={`${b.title} ${b.grade} ${b.tier} ${b.method} ${b.key}`.toLowerCase()}
-                >
-                  <td><strong class="book-title">{b.title}</strong></td>
-                  <td>{b.grade}</td>
-                  <td data-value={b.count} class="tabular">
-                    <div class="freq-cell">
-                      <strong>{b.count ? b.count + ' 次' : '0 次'}</strong>
-                      <span class="freq-track" aria-hidden="true">
-                        <span
-                          class:list={['freq-fill', b.count === 0 ? 'freq-fill--zero' : b.count >= 3 ? 'freq-fill--hot' : '']}
-                          style={`inline-size: ${Math.max((b.count / 3) * 100, 12)}%`}
-                        />
-                      </span>
-                    </div>
-                    {b.seen.length > 0 && (
-                      <div class="book-seen-links">
-                        {b.seen.map((s) => (
-                          <a href={questionHref(s.year, s.question)}>{s.year} Q{s.question.replace('-', '·')}</a>
-                        ))}
+      <div class="tool-panel" id="solo-workbench" role="tabpanel" aria-labelledby="tab-solo-workbench" data-tool-panel="solo-workbench">
+        <SoloWorkbench />
+      </div>
+
+      <div class="tool-panel" id="books-radar" role="tabpanel" aria-labelledby="tab-books-radar" data-tool-panel="books-radar" hidden>
+        <div class="section-head" style="margin-block-end:0.9rem;">
+          <a class="more-link" href={SITE.base + '/exams/types/books/'}>查名著阅读真题 →</a>
+          <div class="books-controls">
+            <div class="tier-group" role="group" aria-label="按题例记录筛选名著">
+              <button type="button" class="tier-btn is-active" data-tier="all">全部 ({books.length})</button>
+              <button type="button" class="tier-btn" data-tier="T0">六年 0 考 ({books.filter((b) => b.count === 0).length})</button>
+              <button type="button" class="tier-btn" data-tier="T1">高频 3 次 ({books.filter((b) => b.count >= 3).length})</button>
+              <button type="button" class="tier-btn" data-tier="T2">实考 1—2 次 ({books.filter((b) => b.count >= 1 && b.count < 3).length})</button>
+            </div>
+            <label for="books-search" class="visually-hidden">搜索名著书名或情节</label>
+            <input id="books-search" type="search" class="books-search" placeholder="筛书名、读法或情节…" />
+          </div>
+        </div>
+
+        <p class="meta-hint">覆盖 2024—2026 修订版（含 2018 版九下《儒林外史》）及 2023—2024 曾实考的 2 部旧版书目；点击年份直达对应真题。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="初中语文整本书阅读2021至2026年山西中考考查频次与原题对照表">
+          <table class="data-table" id="books-table" data-external-filter="true">
+            <caption class="visually-hidden">初中语文整本书阅读2021至2026年山西中考考查频次与原题对照表</caption>
+            <thead>
+              <tr>
+                <th scope="col">书名</th>
+                <th scope="col">教材册次</th>
+                <th scope="col" data-type="number">六年记录与原题</th>
+                <th scope="col">课标读书方法</th>
+                <th scope="col">阅读线索</th>
+              </tr>
+            </thead>
+            <tbody>
+              {books.map((b) => {
+                const tierCode = b.tier.slice(0, 2);
+                return (
+                  <tr
+                    data-tier={tierCode}
+                    data-search={`${b.title} ${b.grade} ${b.tier} ${b.method} ${b.key}`.toLowerCase()}
+                  >
+                    <td><strong class="book-title">{b.title}</strong></td>
+                    <td>{b.grade}</td>
+                    <td data-value={b.count} class="tabular">
+                      <div class="freq-cell">
+                        <strong>{b.count ? b.count + ' 次' : '0 次'}</strong>
+                        <span class="freq-track" aria-hidden="true">
+                          <span
+                            class:list={['freq-fill', b.count === 0 ? 'freq-fill--zero' : b.count >= 3 ? 'freq-fill--hot' : '']}
+                            style={`inline-size: ${Math.max((b.count / 3) * 100, 12)}%`}
+                          />
+                        </span>
                       </div>
-                    )}
-                  </td>
-                  <td>{b.method}</td>
-                  <td style="color:var(--ink-secondary);">{b.key}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                      {b.seen.length > 0 && (
+                        <div class="book-seen-links">
+                          {b.seen.map((s) => (
+                            <a href={questionHref(s.year, s.question)}>{s.year} Q{s.question.replace('-', '·')}</a>
+                          ))}
+                        </div>
+                      )}
+                    </td>
+                    <td>{b.method}</td>
+                    <td style="color:var(--ink-secondary);">{b.key}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tool-panel" id="stylometry" role="tabpanel" aria-labelledby="tab-stylometry" data-tool-panel="stylometry" hidden>
+        <div class="pacing-block" id="pacing-widget" data-presets={JSON.stringify(pacingPresets)}>
+          <div class="pacing-title-row">
+            <div>
+              <h3>150 分钟答题配速示例</h3>
+              <p class="pacing-summary" id="pacing-summary">{pacingPresets.standard.summary}</p>
+            </div>
+            <div class="ic-tabs" role="tablist" aria-label="选择考场配速策略">
+              <button type="button" class="ic-tab" role="tab" data-preset="standard" aria-selected="true" tabindex="0">标准稳健</button>
+              <button type="button" class="ic-tab" role="tab" data-preset="sprint" aria-selected="false" tabindex="-1">思辨冲 112+</button>
+              <button type="button" class="ic-tab" role="tab" data-preset="safe" aria-selected="false" tabindex="-1">慢写护航</button>
+            </div>
+          </div>
+
+          <div class="pacing-bar" id="pacing-bar" role="group" aria-label="150分钟分板块时间条，点击任意段查看细则">
+            {pacingPresets.standard.segments.map((p, idx) => (
+              <button
+                type="button"
+                class:list={['pacing-seg', idx === 3 && 'is-active']}
+                data-seg-idx={idx}
+                style={`flex: ${p.mins} 0 0; background: ${p.color};`}
+                aria-pressed={idx === 3 ? 'true' : 'false'}
+              >
+                <span class="seg-name">{p.name.replace(/^[一二三四]、/, '')}</span>
+                <span class="tabular seg-min">{p.mins}m</span>
+              </button>
+            ))}
+          </div>
+
+          <div class="pacing-detail" id="pacing-detail" aria-live="polite">
+            <div class="pd-head">
+              <strong id="pd-name">{pacingPresets.standard.segments[3].name}</strong>
+              <span class="badge badge--accent tabular" id="pd-clock">{pacingPresets.standard.segments[3].clock}</span>
+              <span class="badge tabular" id="pd-meta">{pacingPresets.standard.segments[3].score} · {pacingPresets.standard.segments[3].mins} 分钟 · {pacingPresets.standard.segments[3].words}</span>
+            </div>
+            <p id="pd-tip">{pacingPresets.standard.segments[3].tip}</p>
+          </div>
+
+          <ol class="pacing-list" id="pacing-list">
+            {pacingPresets.standard.segments.map((p, idx) => (
+              <li class:list={[idx === 3 && 'is-active']} data-seg-card={idx}>
+                <div class="pacing-li-head">
+                  <span class="pacing-dot" style={`background:${p.color};`} aria-hidden="true" />
+                  <strong>{p.name}</strong>
+                  <span class="tabular pacing-min">{p.mins} 分钟</span>
+                </div>
+                <div class="pacing-li-clock tabular">{p.clock} · {p.score}</div>
+                <p>{p.tip}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </div>
-  </details>
-
-  <details class="editorial-disclosure" id="solo-workbench">
-    <summary>文学短评四档对照</summary>
-    <div class="disclosure-body"><SoloWorkbench /></div>
-  </details>
-
-  <details class="editorial-disclosure" id="stylometry">
-    <summary>150 分钟答题配速</summary>
-    <div class="disclosure-body">
-      <div class="pacing-block" id="pacing-widget" data-presets={JSON.stringify(pacingPresets)}>
-        <div class="pacing-title-row">
-          <div>
-            <h3>150 分钟答题配速示例</h3>
-            <p class="pacing-summary" id="pacing-summary">{pacingPresets.standard.summary}</p>
-          </div>
-          <div class="ic-tabs" role="tablist" aria-label="选择考场配速策略">
-            <button type="button" class="ic-tab" role="tab" data-preset="standard" aria-selected="true" tabindex="0">标准稳健</button>
-            <button type="button" class="ic-tab" role="tab" data-preset="sprint" aria-selected="false" tabindex="-1">思辨冲 112+</button>
-            <button type="button" class="ic-tab" role="tab" data-preset="safe" aria-selected="false" tabindex="-1">慢写护航</button>
-          </div>
-        </div>
-
-        <div class="pacing-bar" id="pacing-bar" role="group" aria-label="150分钟分板块时间条，点击任意段查看细则">
-          {pacingPresets.standard.segments.map((p, idx) => (
-            <button
-              type="button"
-              class:list={['pacing-seg', idx === 3 && 'is-active']}
-              data-seg-idx={idx}
-              style={`flex: ${p.mins} 0 0; background: ${p.color};`}
-              aria-pressed={idx === 3 ? 'true' : 'false'}
-            >
-              <span class="seg-name">{p.name.replace(/^[一二三四]、/, '')}</span>
-              <span class="tabular seg-min">{p.mins}m</span>
-            </button>
-          ))}
-        </div>
-
-        <div class="pacing-detail" id="pacing-detail" aria-live="polite">
-          <div class="pd-head">
-            <strong id="pd-name">{pacingPresets.standard.segments[3].name}</strong>
-            <span class="badge badge--accent tabular" id="pd-clock">{pacingPresets.standard.segments[3].clock}</span>
-            <span class="badge tabular" id="pd-meta">{pacingPresets.standard.segments[3].score} · {pacingPresets.standard.segments[3].mins} 分钟 · {pacingPresets.standard.segments[3].words}</span>
-          </div>
-          <p id="pd-tip">{pacingPresets.standard.segments[3].tip}</p>
-        </div>
-
-        <ol class="pacing-list" id="pacing-list">
-          {pacingPresets.standard.segments.map((p, idx) => (
-            <li class:list={[idx === 3 && 'is-active']} data-seg-card={idx}>
-              <div class="pacing-li-head">
-                <span class="pacing-dot" style={`background:${p.color};`} aria-hidden="true" />
-                <strong>{p.name}</strong>
-                <span class="tabular pacing-min">{p.mins} 分钟</span>
-              </div>
-              <div class="pacing-li-clock tabular">{p.clock} · {p.score}</div>
-              <p>{p.tip}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </div>
-  </details>
   </div>
 </section>
 
 <style>
-  #tools, .editorial-disclosure { scroll-margin-top: 5.5rem; }
-  .editorial-disclosure + .editorial-disclosure { margin-block-start: 0.65rem; }
+  #tools, .tool-panel { scroll-margin-top: 5.5rem; }
+  .tool-panel { padding-block-start: 1.25rem; }
   .meta-hint {
     font-size: 0.82rem;
     color: var(--ink-tertiary);
@@ -453,11 +461,44 @@ const pacingPresets = {
 
 <script is:inline>
   (() => {
+    const toolTabs = Array.from(document.querySelectorAll('[data-tool-tab]'));
+    const toolPanels = Array.from(document.querySelectorAll('[data-tool-panel]'));
+
+    function activateTool(id, shouldScroll = false) {
+      if (!toolPanels.some((p) => p.dataset.toolPanel === id)) return;
+      toolTabs.forEach((t) => {
+        const on = t.dataset.toolTab === id;
+        t.setAttribute('aria-selected', String(on));
+        t.setAttribute('tabindex', on ? '0' : '-1');
+      });
+      toolPanels.forEach((p) => {
+        p.hidden = p.dataset.toolPanel !== id;
+      });
+      if (shouldScroll) {
+        document.getElementById('tools')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    toolTabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => activateTool(tab.dataset.toolTab || 'solo-workbench'));
+      tab.addEventListener('keydown', (e) => {
+        let next = -1;
+        if (e.key === 'ArrowRight') next = (idx + 1) % toolTabs.length;
+        else if (e.key === 'ArrowLeft') next = (idx - 1 + toolTabs.length) % toolTabs.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = toolTabs.length - 1;
+        if (next >= 0) {
+          e.preventDefault();
+          toolTabs[next].focus();
+          activateTool(toolTabs[next].dataset.toolTab || 'solo-workbench');
+        }
+      });
+    });
+
     function showLinkedTool() {
-      const tool = document.getElementById(location.hash.slice(1));
-      if (tool instanceof HTMLDetailsElement && tool.closest('#tools')) {
-        tool.open = true;
-        tool.scrollIntoView();
+      const h = location.hash.slice(1);
+      if (h === 'solo-workbench' || h === 'books-radar' || h === 'stylometry') {
+        activateTool(h, true);
       }
     }
     showLinkedTool();

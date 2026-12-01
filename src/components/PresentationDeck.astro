@@ -985,6 +985,11 @@ const { id, deckTitle, slides } = Astro.props;
         });
       });
 
+      const playParam = new URLSearchParams(window.location.search).get('play');
+      if (playParam && (playParam === deckId || `${playParam}-deck` === deckId)) {
+        requestAnimationFrame(() => openDeck(0));
+      }
+
       prevBtn?.addEventListener('click', () => show(current - 1));
       nextBtn?.addEventListener('click', () => show(current + 1));
       dots.forEach((d) => {
@@ -998,6 +1003,12 @@ const { id, deckTitle, slides } = Astro.props;
 
       dlg.addEventListener('close', () => {
         if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        const params = new URLSearchParams(window.location.search);
+        if (params.has('play')) {
+          params.delete('play');
+          const qs = params.toString();
+          history.replaceState(null, '', `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`);
+        }
       });
 
       fsBtn?.addEventListener('click', () => {

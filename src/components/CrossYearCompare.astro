@@ -3,11 +3,13 @@ import {
   examMajorQuestionCount,
   examPapers,
   examQuestionCount,
+  examTypes,
   questionHref,
   questionLabel,
   questionSolution,
   typeHref,
 } from '../data/exam-research';
+import { SITE } from '../data/site';
 
 interface CompareRow {
   year: number;
@@ -159,7 +161,7 @@ const tabs: CompareTab[] = [
         <p class="kicker">按题型跨年对照</p>
         <h2 class="section-title">核心高频题型六年演变对照（2021—2026）</h2>
       </div>
-      <a class="more-link" href={typeHref('commentary')}>全部 25 类题型讲评 →</a>
+      <a class="more-link" href={SITE.base + '/exams/#types'}>全部 {examTypes.length} 类题型讲评 →</a>
     </div>
 
     <p class="cy-scope-note tabular">

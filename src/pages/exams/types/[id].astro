@@ -1,31 +1,52 @@
 ---
 import ResearchReferenceLayout from '../../../layouts/ResearchReferenceLayout.astro';
+import LegacyRedirect from '../../../components/LegacyRedirect.astro';
 import { SITE } from '../../../data/site';
 import {
-  examPapers, examTypes, questionHref, questionLabel, questionSolution,
+  examPapers, examTypes, questionHref, questionLabel, questionSolution, typeHref,
 } from '../../../data/exam-research';
 import volumes from '../../../data/textbook-studies.json';
 
 export function getStaticPaths() {
-  return examTypes.map((type) => ({ params: { id: type.id }, props: { type } }));
+  const legacyRedirects: Record<string, string> = {
+    grammar: 'language',
+    'classical-structure': 'classical-reading',
+    imitation: 'modern-poetry',
+    retell: 'narrative-evidence',
+  };
+  return [
+    ...examTypes.map((type) => ({ params: { id: type.id }, props: { type, redirectTo: null } })),
+    ...Object.entries(legacyRedirects).map(([oldId, targetId]) => ({
+      params: { id: oldId },
+      props: { type: null, redirectTo: targetId },
+    })),
+  ];
 }
 
 interface Props {
-  type: (typeof examTypes)[number];
+  type: (typeof examTypes)[number] | null;
+  redirectTo: string | null;
 }
 
-const { type } = Astro.props;
-const cases = [...examPapers].reverse().flatMap((paper) => paper.items
-  .filter((item) => item.type === type.id)
-  .map((item) => ({
-    year: paper.year,
-    solution: questionSolution(paper.year, item.id),
-    ...item,
-  })));
-const units = volumes.flatMap((volume) => volume.units
-  .filter((unit) => unit.type === type.id)
-  .map((unit) => ({ volume, unit })));
+const { type, redirectTo } = Astro.props;
+const cases = type
+  ? [...examPapers].reverse().flatMap((paper) => paper.items
+      .filter((item) => item.type === type.id)
+      .map((item) => ({
+        year: paper.year,
+        solution: questionSolution(paper.year, item.id),
+        ...item,
+      })))
+  : [];
+const units = type
+  ? volumes.flatMap((volume) => volume.units
+      .filter((unit) => unit.type === type.id)
+      .map((unit) => ({ volume, unit })))
+  : [];
 ---
+{redirectTo || !type ? (
+  <LegacyRedirect href={typeHref(redirectTo || 'commentary')} />
+) : (
 <ResearchReferenceLayout
   title={type.title}
   description={type.recognize}
@@ -92,3 +113,4 @@ const units = volumes.flatMap((volume) => volume.units
     </section>
   )}
 </ResearchReferenceLayout>
+)}
