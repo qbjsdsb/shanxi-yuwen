@@ -6,26 +6,26 @@ const hotQueries = [
   '2026 12-2',
   '口袋公园',
   '坚逾平日',
-  '文学短评',
+  '岳阳楼记',
+  '八上第三单元',
   '夜雨寄北',
-  '720分',
 ];
 ---
 <dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title">
   <div class="search-head">
     <div>
       <h2 id="search-title">全站中文教研检索</h2>
-      <p class="search-sub">支持直达真题题号（如 2025 第 15 题）与全站检索；↑ / ↓ 选择，Enter 直达，Esc 关闭</p>
+      <p class="search-sub">支持直达真题题号与教材篇目/单元；↑ / ↓ 选择，Enter 直达，Esc 关闭</p>
     </div>
     <button type="button" class="btn btn--sm" id="close-search">关闭 ✕</button>
   </div>
 
   <div class="search-input-wrap">
-    <label for="site-search-input" class="visually-hidden">搜索题号或关键词</label>
+    <label for="site-search-input" class="visually-hidden">搜索题号、课文篇目或关键词</label>
     <input
       id="site-search-input"
       type="search"
-      placeholder="输入题号、篇目或关键词（如：2025 第 15 题、2026 12-2、口袋公园、坚逾平日）"
+      placeholder="输入题号、课文或关键词（如：2025 第 15 题、口袋公园、岳阳楼记、八上第三单元）"
       autocomplete="off"
     />
   </div>
@@ -38,7 +38,7 @@ const hotQueries = [
   </div>
 
   <p class="search-status" id="search-status" role="status">
-    支持输入“年份 + 题号”直达单题原卷与参考答案，也支持全站报告、真题与六册教材全文检索。
+    支持输入“年份 + 题号”直达单题原卷与答案，“册次/课文名”直达教材单元，或全站全文检索。
   </p>
 
   <div class="search-scroll" id="search-scroll">
@@ -48,6 +48,14 @@ const hotQueries = [
         <span class="search-group-meta" id="search-q-meta"></span>
       </div>
       <ul class="search-results search-results--questions" id="search-q-results"></ul>
+    </section>
+
+    <section class="search-group" id="search-u-group" hidden aria-label="直达教材单元">
+      <div class="search-group-head">
+        <span class="search-group-lbl">直达教材篇目与单元</span>
+        <span class="search-group-meta" id="search-u-meta"></span>
+      </div>
+      <ul class="search-results search-results--questions" id="search-u-results"></ul>
     </section>
 
     <section class="search-group" id="search-pf-group" hidden aria-label="全站文档检索">
@@ -231,6 +239,11 @@ const hotQueries = [
     font-size: 0.74rem;
     font-weight: 700;
   }
+  .search-results--questions :global(.sq-id--unit) {
+    background: var(--jade-soft);
+    border-color: color-mix(in oklab, var(--jade) 32%, transparent);
+    color: var(--jade);
+  }
   .search-results--questions :global(.sq-tag) {
     display: inline-flex;
     align-items: center;
@@ -269,16 +282,31 @@ const hotQueries = [
     const qGroup = document.getElementById('search-q-group');
     const qMeta = document.getElementById('search-q-meta');
     const qList = document.getElementById('search-q-results');
+    const uGroup = document.getElementById('search-u-group');
+    const uMeta = document.getElementById('search-u-meta');
+    const uList = document.getElementById('search-u-results');
     const pfGroup = document.getElementById('search-pf-group');
     const pfMeta = document.getElementById('search-pf-meta');
     const pfList = document.getElementById('search-results');
 
     const defaultStatus =
-      '支持输入“年份 + 题号”直达单题原卷与参考答案，也支持全站报告、真题与六册教材全文检索。';
+      '支持输入“年份 + 题号”直达单题原卷与答案，“册次/课文名”直达教材单元，或全站全文检索。';
+
+    const cnNumMap = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6 };
+    const volAliasMap = {
+      '七上': '7a', '七年级上': '7a', '七年级上册': '7a', '7a': '7a',
+      '七下': '7b', '七年级下': '7b', '七年级下册': '7b', '7b': '7b',
+      '八上': '8a', '八年级上': '8a', '八年级上册': '8a', '8a': '8a',
+      '八下': '8b', '八年级下': '8b', '八年级下册': '8b', '8b': '8b',
+      '九上': '9a', '九年级上': '9a', '九年级上册': '9a', '9a': '9a',
+      '九下': '9b', '九年级下': '9b', '九年级下册': '9b', '9b': '9b',
+    };
 
     let pagefind = null;
     let questionIndex = null;
     let questionPromise = null;
+    let unitIndex = null;
+    let unitPromise = null;
     let activeIdx = -1;
     let searchSeq = 0;
 
@@ -320,6 +348,20 @@ const hotQueries = [
       return questionPromise;
     }
 
+    async function loadUnitIndex() {
+      if (unitIndex) return unitIndex;
+      if (!unitPromise) {
+        unitPromise = fetch(`${base}/textbooks/unit-index.json`)
+          .then((r) => (r.ok ? r.json() : []))
+          .then((data) => {
+            unitIndex = Array.isArray(data) ? data : [];
+            return unitIndex;
+          })
+          .catch(() => []);
+      }
+      return unitPromise;
+    }
+
     async function loadPagefind() {
       if (pagefind) return pagefind;
       try {
@@ -338,7 +380,6 @@ const hotQueries = [
       let major = null;
       let part = '';
 
-      // 1) Extract year: 2021-2026 (or 21-26 when followed by 年 / 第 / q / number)
       const fullYear = rest.match(/(?:^|[^\d])(202[1-6])\s*年?/);
       if (fullYear) {
         year = Number(fullYear[1]);
@@ -351,7 +392,6 @@ const hotQueries = [
         }
       }
 
-      // 2) Extract question number (+ optional sub-part)
       const patterns = [
         /第\s*(\d{1,2})\s*题?\s*(?:[-.(]\s*(\d+)\s*\)?|第\s*(\d+)\s*小?问)?/,
         /(?:^|[\s,])q\s*(\d{1,2})\s*(?:[-.(]\s*(\d+)\s*\)?)?/,
@@ -372,7 +412,6 @@ const hotQueries = [
         }
       }
 
-      // If year is explicitly specified, allow bare numbers like "2025 15" or "2025 15 2"
       if (year !== null && major === null) {
         const bare = rest.match(/(?:^|\s)(\d{1,2})(?:\s+(\d))?(?=\s|$)/);
         if (bare) {
@@ -392,6 +431,53 @@ const hotQueries = [
         .filter((t) => t && t !== '年' && t !== '第' && t !== '题' && t !== '真题' && t !== '山西' && t !== '中考');
 
       return { year, major, part, tokens };
+    }
+
+    function parseUnitQuery(raw) {
+      let rest = normalizeQuery(raw).toLowerCase();
+      let vid = null;
+      let unitNum = null;
+
+      // Match volume alias (longest first)
+      const aliasKeys = Object.keys(volAliasMap).sort((a, b) => b.length - a.length);
+      for (const key of aliasKeys) {
+        if (rest.includes(key)) {
+          vid = volAliasMap[key];
+          rest = rest.replace(key, ' ');
+          break;
+        }
+      }
+
+      const unitMatch = rest.match(/第?\s*([1-6一二三四五六])\s*单元/);
+      if (unitMatch) {
+        unitNum = cnNumMap[unitMatch[1]] || Number(unitMatch[1]);
+        rest = rest.replace(unitMatch[0], ' ');
+      } else if (vid) {
+        const bareUnit = rest.match(/(?:^|\s)([1-6一二三四五六])(?:\s|$)/);
+        if (bareUnit) {
+          unitNum = cnNumMap[bareUnit[1]] || Number(bareUnit[1]);
+          rest = rest.replace(bareUnit[0], ' ');
+        }
+      }
+
+      const tokens = rest
+        .replace(/[()\-.,，。、；：？！“”‘’《》〈〉]+/g, ' ')
+        .split(/\s+/)
+        .map((t) => t.trim())
+        .filter((t) => t && t !== '教材' && t !== '单元' && t !== '课文' && t !== '第');
+
+      return { vid, unitNum, tokens };
+    }
+
+    function highlightText(text, tokens) {
+      const safe = escapeHtml(text);
+      if (!tokens.length) return safe;
+      const valid = [...new Set(tokens.filter((t) => t.length >= 1))]
+        .sort((a, b) => b.length - a.length)
+        .map((t) => escapeRegExp(escapeHtml(t)));
+      if (!valid.length) return safe;
+      const re = new RegExp(`(${valid.join('|')})`, 'gi');
+      return safe.replace(re, '<mark>$1</mark>');
     }
 
     function buildQuestionSnippet(item, tokens) {
@@ -414,30 +500,12 @@ const hotQueries = [
       return highlightText(text, tokens);
     }
 
-    function highlightText(text, tokens) {
-      const safe = escapeHtml(text);
-      if (!tokens.length) return safe;
-      const valid = [...new Set(tokens.filter((t) => t.length >= 1))]
-        .sort((a, b) => b.length - a.length)
-        .map((t) => escapeRegExp(escapeHtml(t)));
-      if (!valid.length) return safe;
-      const re = new RegExp(`(${valid.join('|')})`, 'gi');
-      return safe.replace(re, '<mark>$1</mark>');
-    }
-
     function matchQuestions(raw, index) {
       if (!index || !index.length) return [];
       const { year, major, part, tokens } = parseQuestionQuery(raw);
 
-      // Bare year without question number or keywords -> let Pagefind show the paper page
-      if (year !== null && major === null && tokens.length === 0) {
-        return [];
-      }
-      // Pure keyword query requires at least 2 chars total (unless year or major is given)
-      if (year === null && major === null) {
-        const joinedLen = tokens.join('').length;
-        if (joinedLen < 2) return [];
-      }
+      if (year !== null && major === null && tokens.length === 0) return [];
+      if (year === null && major === null && tokens.join('').length < 2) return [];
 
       const fullPhrase = tokens.join('');
       const scored = [];
@@ -494,8 +562,62 @@ const hotQueries = [
         return a.item.p.localeCompare(b.item.p, 'zh-CN');
       });
 
-      const limit = year !== null && major !== null ? 6 : 8;
+      const limit = year !== null && major !== null ? 6 : 6;
       return scored.slice(0, limit);
+    }
+
+    function matchUnits(raw, index) {
+      if (!index || !index.length) return [];
+      // Skip unit search if query clearly specifies a 4-digit exam year + question number
+      const qParsed = parseQuestionQuery(raw);
+      if (qParsed.year !== null && qParsed.major !== null) return [];
+
+      const { vid, unitNum, tokens } = parseUnitQuery(raw);
+      if (!vid && unitNum === null && tokens.join('').length < 2) return [];
+      // Bare volume name without unit number or text keyword -> show all 6 units only if user explicitly asked for unit
+      if (vid && unitNum === null && tokens.length === 0) return [];
+
+      const scored = [];
+      for (const item of index) {
+        if (vid && item.vid !== vid) continue;
+        if (unitNum !== null && item.n !== unitNum) continue;
+
+        let score = 0;
+        if (vid) score += 60;
+        if (unitNum !== null) score += 140;
+
+        if (tokens.length) {
+          const txStr = item.tx.join(' ').toLowerCase();
+          const titleL = item.t.toLowerCase();
+          const writeL = (item.w || '').toLowerCase();
+          const snL = item.sn.toLowerCase();
+          const kwL = item.kw.toLowerCase();
+          let ok = true;
+
+          for (const tok of tokens) {
+            if (txStr.includes(tok)) score += 90;
+            else if (titleL.includes(tok)) score += 70;
+            else if (writeL.includes(tok)) score += 55;
+            else if (snL.includes(tok)) score += 30;
+            else if (kwL.includes(tok)) score += 16;
+            else {
+              ok = false;
+              break;
+            }
+          }
+          if (!ok) continue;
+        }
+
+        scored.push({ item, score, tokens });
+      }
+
+      scored.sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        if (a.item.vid !== b.item.vid) return a.item.vid.localeCompare(b.item.vid);
+        return a.item.n - b.item.n;
+      });
+
+      return scored.slice(0, 5);
     }
 
     function renderQuestions(matches) {
@@ -526,10 +648,38 @@ const hotQueries = [
         .join('');
     }
 
+    function renderUnits(matches) {
+      if (!matches.length) {
+        uGroup.hidden = true;
+        uList.innerHTML = '';
+        uMeta.textContent = '';
+        return;
+      }
+      uGroup.hidden = false;
+      uMeta.textContent = `${matches.length} 个单元`;
+      uList.innerHTML = matches
+        .map(({ item, tokens }) => {
+          const textsLine = item.tx.slice(0, 5).join(' ');
+          return `<li>
+            <a href="${escapeHtml(item.u)}">
+              <div class="sq-head">
+                <span class="sq-id sq-id--unit">${escapeHtml(item.sh)} · 第 ${item.n} 单元</span>
+                ${item.w ? `<span class="sq-tag">写作：${escapeHtml(item.w)}</span>` : ''}
+                <span class="sq-jump">直达单元 →</span>
+              </div>
+              <strong>${highlightText(item.t, tokens)}</strong>
+              <p>${highlightText(textsLine || item.sn, tokens)}</p>
+            </a>
+          </li>`;
+        })
+        .join('');
+    }
+
     function openDialog() {
       dlg?.showModal();
       input?.focus();
       loadQuestionIndex();
+      loadUnitIndex();
       loadPagefind();
     }
 
@@ -552,27 +702,31 @@ const hotQueries = [
       if (!q) {
         qGroup.hidden = true;
         qList.innerHTML = '';
+        uGroup.hidden = true;
+        uList.innerHTML = '';
         pfGroup.hidden = true;
         pfList.innerHTML = '';
         status.textContent = defaultStatus;
         return;
       }
 
-      // 1) Instant question-level direct matches
-      const qIdx = await loadQuestionIndex();
+      const [qIdx, uIdx] = await Promise.all([loadQuestionIndex(), loadUnitIndex()]);
       if (seq !== searchSeq) return;
-      const qMatches = matchQuestions(q, qIdx);
-      renderQuestions(qMatches);
 
-      // 2) Site-wide Pagefind full-text results
+      const qMatches = matchQuestions(q, qIdx);
+      const uMatches = matchUnits(q, uIdx);
+      renderQuestions(qMatches);
+      renderUnits(uMatches);
+
       const pf = await loadPagefind();
       if (seq !== searchSeq) return;
 
       if (!pf) {
         pfGroup.hidden = true;
         pfList.innerHTML = '';
-        status.textContent = qMatches.length
-          ? `已匹配 ${qMatches.length} 道真题直达入口（全文索引在正式构建后启用）。`
+        const directTotal = qMatches.length + uMatches.length;
+        status.textContent = directTotal
+          ? `已匹配 ${directTotal} 条直达入口（全文索引在正式构建后启用）。`
           : '提示：中文全文索引将在正式 build 构建后启用。';
         return;
       }
@@ -599,24 +753,22 @@ const hotQueries = [
         pfMeta.textContent = '';
       }
 
-      if (qMatches.length && top.length) {
-        status.textContent = `直达 ${qMatches.length} 道真题，另找到 ${res.results.length} 篇站内文档`;
-      } else if (qMatches.length) {
-        status.textContent = `直达 ${qMatches.length} 道真题（点击或按 Enter 直接定位到题号）`;
-      } else if (top.length) {
-        status.textContent = `共找到 ${res.results.length} 篇相关内容（展示前 ${top.length} 篇）`;
-      } else {
-        status.textContent = `未找到包含“${q}”的内容`;
-      }
+      const parts = [];
+      if (qMatches.length) parts.push(`直达 ${qMatches.length} 道真题`);
+      if (uMatches.length) parts.push(`${uMatches.length} 个教材单元`);
+      if (top.length) parts.push(`${res.results.length} 篇站内文档`);
+      status.textContent = parts.length ? parts.join(' · ') : `未找到包含“${q}”的内容`;
     }
 
     openBtn?.addEventListener('click', openDialog);
+    document.querySelectorAll('[data-open-search]').forEach((el) => {
+      el.addEventListener('click', openDialog);
+    });
     closeBtn?.addEventListener('click', () => dlg?.close());
     dlg?.addEventListener('click', (e) => {
       if (e.target === dlg) dlg.close();
     });
 
-    // Close dialog when clicking any result link (important for same-page #q-... jumps)
     scrollBox?.addEventListener('click', (e) => {
       const link = e.target instanceof Element ? e.target.closest('a') : null;
       if (link) dlg?.close();

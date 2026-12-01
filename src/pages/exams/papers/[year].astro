@@ -54,6 +54,9 @@ const textbookLinks = volumes.flatMap((volume) => volume.units
         <button type="button" class="btn btn--sm no-print" id="toggle-paper-answers" aria-pressed="true">
           隐藏参考答案
         </button>
+        <button type="button" class="btn btn--sm no-print" id="print-paper-btn" onclick="window.print()">
+          打印本卷（含答案）
+        </button>
       </div>
     </div>
     <div class="paper-scorebar" aria-hidden="true">
@@ -168,6 +171,7 @@ const textbookLinks = volumes.flatMap((volume) => volume.units
 <script is:inline>
   (() => {
     const btn = document.getElementById('toggle-paper-answers');
+    const printBtn = document.getElementById('print-paper-btn');
     const blocks = Array.from(document.querySelectorAll('[data-answer-block]'));
     if (!btn || blocks.length === 0) return;
     let shown = true;
@@ -176,6 +180,9 @@ const textbookLinks = volumes.flatMap((volume) => volume.units
       blocks.forEach((el) => { el.hidden = !shown; });
       btn.setAttribute('aria-pressed', String(shown));
       btn.textContent = shown ? '隐藏参考答案' : '显示参考答案';
+      if (printBtn) {
+        printBtn.textContent = shown ? '打印本卷（含答案）' : '打印本卷（无答案导学版）';
+      }
     });
   })();
 </script>

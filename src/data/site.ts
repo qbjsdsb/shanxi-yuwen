@@ -1,14 +1,22 @@
+const buildDate = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Shanghai',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+}).format(new Date());
+
 export const SITE = {
   name: '三晋语研',
   fullTitle: '三晋语研 · 山西初中语文教研档案',
   tagline: '山西中考实证 · 统编教材深研 · 逐课教学设计',
   description:
     '统编初中语文六册研究、山西历年中考真题、题型讲评与备课资料。',
+  origin: 'https://qbjsdsb.github.io',
   base: '/shanxi-yuwen',
   githubRepo: 'https://github.com/qbjsdsb/shanxi-yuwen',
   driveRootUrl: 'https://drive.google.com/drive/folders/1u6TfBYlwx1Q4T81d8mx5_Q0jzJ6SKzep',
   author: '三晋语研',
-  updatedAt: '2026-12-01',
+  updatedAt: buildDate,
 };
 
 export const NAV_ITEMS = [

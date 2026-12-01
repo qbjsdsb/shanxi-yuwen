@@ -33,6 +33,9 @@ const changes: Record<string, string> = {
 };
 
 const names = ['一', '二', '三', '四', '五', '六'];
+const volIdx = volumes.findIndex((v) => v.id === volume.id);
+const prevVol = volIdx > 0 ? volumes[volIdx - 1] : null;
+const nextVol = volIdx >= 0 && volIdx < volumes.length - 1 ? volumes[volIdx + 1] : null;
 ---
 <ResearchReferenceLayout
   title={volume.title + '教材详研'}
@@ -40,7 +43,13 @@ const names = ['一', '二', '三', '四', '五', '六'];
   backHref={SITE.base + '/textbooks/'}
   backLabel="教材研究"
 >
-  <p slot="header" class="edition">{study.edition}</p>
+  <div slot="header" class="vol-head-bar">
+    <p class="edition">{study.edition}</p>
+    <div class="vol-head-tools no-print">
+      <button type="button" class="btn btn--sm" id="toggle-all-units" aria-pressed="false">展开全部 6 个单元</button>
+      <button type="button" class="btn btn--sm" onclick="window.print()">打印本册</button>
+    </div>
+  </div>
   <nav slot="header" aria-label="册内目录">
     <ul class="reference-links">
       {volume.units.map((unit) => (
@@ -124,15 +133,50 @@ const names = ['一', '二', '三', '四', '五', '六'];
     <ul class="dossier-sources">
       {sourceIds.map((key) => (
         <li id={'source-' + key}>
-          <a href={references[key].url}>{references[key].title}</a>
+          <a href={references[key].url} target="_blank" rel="noopener noreferrer">{references[key].title} ↗</a>
           {sourceNotes.has(key) && <p>{sourceNotes.get(key)}</p>}
         </li>
       ))}
     </ul>
   </section>
+
+  <nav class="volume-pager no-print" aria-label="六册上下翻页">
+    {prevVol ? (
+      <a class="volume-pager-link" href={SITE.base + '/textbooks/volumes/' + prevVol.id + '/'}>
+        <span>← 上一册</span>
+        <strong>{prevVol.title}</strong>
+      </a>
+    ) : <span />}
+    {nextVol && (
+      <a class="volume-pager-link volume-pager-link--next" href={SITE.base + '/textbooks/volumes/' + nextVol.id + '/'}>
+        <span>下一册 →</span>
+        <strong>{nextVol.title}</strong>
+      </a>
+    )}
+  </nav>
 </ResearchReferenceLayout>
 
 <script>
+  const unitDetails = Array.from(document.querySelectorAll<HTMLDetailsElement>('.study-unit details.unit-details'));
+  const toggleBtn = document.getElementById('toggle-all-units');
+
+  function syncToggleBtn() {
+    if (!toggleBtn || unitDetails.length === 0) return;
+    const allOpen = unitDetails.every((d) => d.open);
+    toggleBtn.setAttribute('aria-pressed', String(allOpen));
+    toggleBtn.textContent = allOpen ? '收起其余单元' : '展开全部 6 个单元';
+  }
+
+  toggleBtn?.addEventListener('click', () => {
+    const allOpen = unitDetails.every((d) => d.open);
+    unitDetails.forEach((d, idx) => {
+      d.open = allOpen ? idx === 0 : true;
+    });
+    syncToggleBtn();
+  });
+
+  unitDetails.forEach((d) => d.addEventListener('toggle', syncToggleBtn));
+
   function openLinkedUnit() {
     const hash = window.location.hash;
     if (!/^#unit-[1-6]$/.test(hash)) return;
@@ -140,6 +184,7 @@ const names = ['一', '二', '三', '四', '五', '六'];
     const details = unit?.querySelector('details');
     if (details) {
       details.open = true;
+      syncToggleBtn();
       unit?.scrollIntoView();
     }
   }
@@ -148,7 +193,15 @@ const names = ['一', '二', '三', '四', '五', '六'];
 </script>
 
 <style>
-  .edition { margin-block: 0.5rem; font-size: 0.85rem; }
+  .vol-head-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-block: 0.5rem; }
+  .vol-head-tools { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .edition { margin: 0; font-size: 0.85rem; color: var(--ink-secondary); }
+  .volume-pager { display: flex; justify-content: space-between; gap: 1rem; margin-block-start: 2.5rem; padding-block-start: 1.25rem; border-block-start: 1px solid var(--rule-strong); }
+  .volume-pager-link { display: flex; flex-direction: column; gap: 0.15rem; text-decoration: none; }
+  .volume-pager-link span { font-size: 0.78rem; color: var(--ink-tertiary); }
+  .volume-pager-link strong { font-family: var(--font-serif); font-size: 1.05rem; color: var(--ink); }
+  .volume-pager-link:hover strong { color: var(--accent); }
+  .volume-pager-link--next { text-align: right; }
   .study-overview { max-inline-size: 52rem; }
   .study-unit { border-block-start: 1px solid var(--rule-strong); padding-block-start: 1.15rem; }
   .study-unit:target { background: none; border-block-start-color: var(--accent); }

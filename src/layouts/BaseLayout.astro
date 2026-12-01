@@ -19,6 +19,8 @@ const {
   indexable = true,
 } = Astro.props;
 const fullTitle = title === SITE.name ? SITE.fullTitle : `${title} | ${SITE.name}`;
+const canonicalUrl = new URL(currentPath, Astro.site || SITE.origin).toString();
+const ogImageUrl = `${SITE.origin}${SITE.base}/og-cover.png`;
 ---
 <!DOCTYPE html>
 <html lang="zh-CN">
@@ -38,9 +40,22 @@ const fullTitle = title === SITE.name ? SITE.fullTitle : `${title} | ${SITE.name
       } catch {}
     </script>
     <link rel="preload" as="font" type="font/woff2" crossorigin href={`${SITE.base}/fonts/serif-sc-bold.woff2`} />
-    <link rel="preload" as="font" type="font/woff2" crossorigin href={`${SITE.base}/fonts/sans-sc-regular.woff2`} />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
     <link rel="icon" type="image/svg+xml" href={`${SITE.base}/favicon.svg`} />
   </head>
   <body>

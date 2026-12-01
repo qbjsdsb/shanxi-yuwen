@@ -1,6 +1,7 @@
 ---
 import SoloWorkbench from './SoloWorkbench.astro';
 import { SITE } from '../data/site';
+import { questionHref } from '../data/exam-research';
 import books from '../data/books-12.json';
 
 const pacingPresets = {
@@ -50,25 +51,25 @@ const pacingPresets = {
         <a class="more-link" href={SITE.base + '/exams/types/books/'}>查名著阅读真题 →</a>
         <div class="books-controls">
           <div class="tier-group" role="group" aria-label="按题例记录筛选名著">
-            <button type="button" class="tier-btn is-active" data-tier="all">全部</button>
-            <button type="button" class="tier-btn" data-tier="T0">未标注</button>
-            <button type="button" class="tier-btn" data-tier="T1">3 次</button>
-            <button type="button" class="tier-btn" data-tier="T2">1—2 次</button>
+            <button type="button" class="tier-btn is-active" data-tier="all">全部 ({books.length})</button>
+            <button type="button" class="tier-btn" data-tier="T0">六年 0 考 ({books.filter((b) => b.count === 0).length})</button>
+            <button type="button" class="tier-btn" data-tier="T1">高频 3 次 ({books.filter((b) => b.count >= 3).length})</button>
+            <button type="button" class="tier-btn" data-tier="T2">实考 1—2 次 ({books.filter((b) => b.count >= 1 && b.count < 3).length})</button>
           </div>
           <label for="books-search" class="visually-hidden">搜索名著书名或情节</label>
           <input id="books-search" type="search" class="books-search" placeholder="筛书名、读法或情节…" />
         </div>
       </div>
 
-      <p class="meta-hint">沿用本站 2021—2026 年整理记录，破折号表示暂无可靠标注。</p>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="初中语文12部必读名著2021至2026年山西中考考查频次与2027备考梯队表">
+      <p class="meta-hint">覆盖 2024—2026 修订版（含 2018 版九下《儒林外史》）及 2023—2024 曾实考的 2 部旧版书目；点击年份直达对应真题。</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="初中语文整本书阅读2021至2026年山西中考考查频次与原题对照表">
         <table class="data-table" id="books-table" data-external-filter="true">
-          <caption class="visually-hidden">初中语文12部必读名著2021至2026年山西中考考查频次与2027备考梯队表</caption>
+          <caption class="visually-hidden">初中语文整本书阅读2021至2026年山西中考考查频次与原题对照表</caption>
           <thead>
             <tr>
               <th scope="col">书名</th>
               <th scope="col">教材册次</th>
-              <th scope="col" data-type="number">六年记录</th>
+              <th scope="col" data-type="number">六年记录与原题</th>
               <th scope="col">课标读书方法</th>
               <th scope="col">阅读线索</th>
             </tr>
@@ -82,10 +83,10 @@ const pacingPresets = {
                   data-search={`${b.title} ${b.grade} ${b.tier} ${b.method} ${b.key}`.toLowerCase()}
                 >
                   <td><strong class="book-title">{b.title}</strong></td>
-                  <td>{b.title === '《水浒传》' ? '旧版九上' : b.title === '《简·爱》' ? '修订版九上、2018 年版九下' : b.grade}</td>
+                  <td>{b.grade}</td>
                   <td data-value={b.count} class="tabular">
                     <div class="freq-cell">
-                      <strong>{b.count ? b.count + ' 次' : '—'}</strong>
+                      <strong>{b.count ? b.count + ' 次' : '0 次'}</strong>
                       <span class="freq-track" aria-hidden="true">
                         <span
                           class:list={['freq-fill', b.count === 0 ? 'freq-fill--zero' : b.count >= 3 ? 'freq-fill--hot' : '']}
@@ -93,6 +94,13 @@ const pacingPresets = {
                         />
                       </span>
                     </div>
+                    {b.seen.length > 0 && (
+                      <div class="book-seen-links">
+                        {b.seen.map((s) => (
+                          <a href={questionHref(s.year, s.question)}>{s.year} Q{s.question.replace('-', '·')}</a>
+                        ))}
+                      </div>
+                    )}
                   </td>
                   <td>{b.method}</td>
                   <td style="color:var(--ink-secondary);">{b.key}</td>
@@ -260,6 +268,25 @@ const pacingPresets = {
   .freq-fill--zero { background: var(--accent); opacity: 0.32; }
   .freq-fill--hot { background: var(--accent); }
 
+  .book-seen-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.55rem;
+    margin-block-start: 0.25rem;
+    font-size: 0.74rem;
+  }
+
+  .book-seen-links a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .book-seen-links a:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
   /* 150分钟交互配速带：开放书版排布 */
   .pacing-block {
     padding-block-start: 1.25rem;
@@ -304,7 +331,7 @@ const pacingPresets = {
     padding: 0.2rem 0.35rem;
     border: 2px solid transparent;
     border-radius: 2px;
-    color: #FFFFFF;
+    color: var(--on-fill);
     font-family: var(--font-sans);
     cursor: pointer;
     opacity: 0.8;

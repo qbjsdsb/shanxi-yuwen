@@ -2,590 +2,678 @@
   {
     "number": 1,
     "title": "关雎",
-    "seen": []
+    "author": "《诗经》",
+    "grade": "八下",
+    "genre": "古诗词",
+    "status": "zero",
+    "seen": [],
+    "note": "连续六年 0 出镜；2026 第 2 题首考姐妹篇《蒹葭》，备考可配对练意象与情感取证。"
   },
   {
     "number": 2,
     "title": "蒹葭",
-    "seen": [
-      {
-        "year": 2026,
-        "question": "2"
-      }
-    ]
+    "author": "《诗经》",
+    "grade": "八下",
+    "genre": "古诗词",
+    "status": "reading",
+    "seen": [{ "year": 2026, "question": "2", "kind": "赏析" }],
+    "note": "2026 第 2 题首次取消书法，改考 3 分意象画面与怅惘心境微赏析。"
   },
   {
     "number": 3,
     "title": "十五从军征",
-    "seen": []
+    "author": "汉乐府",
+    "grade": "九下",
+    "genre": "古诗词",
+    "status": "zero",
+    "seen": [],
+    "note": "连续六年 0 出镜；白描老兵归乡细节，反战悲剧意蕴深厚。"
   },
   {
     "number": 4,
     "title": "观沧海",
+    "author": "曹操",
+    "grade": "七上",
+    "genre": "古诗词",
+    "status": "dictation",
     "seen": [
-      {
-        "year": 2024,
-        "question": "1"
-      },
-      {
-        "year": 2025,
-        "question": "1"
-      },
-      {
-        "year": 2026,
-        "question": "1"
-      }
-    ]
+      { "year": 2024, "question": "1", "kind": "默写" },
+      { "year": 2025, "question": "1", "kind": "默写" },
+      { "year": 2026, "question": "1", "kind": "默写" }
+    ],
+    "note": "2024—2026 连续三年入卷（4 空），注意“竦峙”“星汉灿烂”字形。"
   },
   {
     "number": 5,
     "title": "饮酒（结庐在人境）",
-    "seen": [
-      {
-        "year": 2024,
-        "question": "1"
-      }
-    ]
+    "author": "陶渊明",
+    "grade": "八上",
+    "genre": "古诗词",
+    "status": "dictation",
+    "seen": [{ "year": 2024, "question": "1", "kind": "默写" }],
+    "note": "2024 默写“悠然见南山”，注意“悠然”与“见”（非“望”）。"
   },
   {
     "number": 6,
     "title": "木兰辞（木兰诗）",
+    "author": "北朝民歌",
+    "grade": "七下",
+    "genre": "古诗词",
+    "status": "reading",
     "seen": [
-      {
-        "year": 2021,
-        "question": "2"
-      },
-      {
-        "year": 2025,
-        "question": "2"
-      }
-    ]
+      { "year": 2021, "question": "2", "kind": "默写" },
+      { "year": 2025, "question": "2", "kind": "书法" }
+    ],
+    "note": "2021 默写三连空（木兰不用尚书郎等），2025 第 2 题借书法考归家喜悦心情。"
   },
   {
     "number": 7,
     "title": "送杜少府之任蜀州",
-    "seen": []
+    "author": "王勃",
+    "grade": "八下",
+    "genre": "古诗词",
+    "status": "zero",
+    "seen": [],
+    "note": "连续六年 0 出镜；“海内存知己，天涯若比邻”亦是开放默写百搭句。"
   },
   {
     "number": 8,
     "title": "登幽州台歌",
-    "seen": []
+    "author": "陈子昂",
+    "grade": "七下",
+    "genre": "古诗词",
+    "status": "zero",
+    "seen": [],
+    "note": "连续六年 0 出镜；时间纵深与空间苍茫感适合微赏析训练。"
   },
   {
     "number": 9,
     "title": "次北固山下",
+    "author": "王湾",
+    "grade": "七上",
+    "genre": "古诗词",
+    "status": "dictation",
     "seen": [
-      {
-        "year": 2021,
-        "question": "2"
-      },
-      {
-        "year": 2022,
-        "question": "2"
-      },
-      {
-        "year": 2024,
-        "question": "1"
-      }
-    ]
+      { "year": 2021, "question": "2", "kind": "默写" },
+      { "year": 2022, "question": "2", "kind": "默写" },
+      { "year": 2024, "question": "1", "kind": "默写" }
+    ],
+    "note": "六年三考三空，七上高频篇目；“海日生残夜，江春入旧年”兼具哲理。"
   },
   {
     "number": 10,
     "title": "使至塞上",
-    "seen": [
-      {
-        "year": 2021,
-        "question": "2"
-      }
-    ]
+    "author": "王维",
+    "grade": "八上",
+    "genre": "古诗词",
+    "status": "dictation",
+    "seen": [{ "year": 2021, "question": "2", "kind": "默写" }],
+    "note": "2021 默写“长河落日圆”，边塞画面感强，适合意象赏析。"
   },
   {
     "number": 11,
     "title": "闻王昌龄左迁龙标遥有此寄",
-    "seen": []
+    "author": "李白",
+    "grade": "七上",
+    "genre": "古诗词",
+    "status": "zero",
+    "seen": [],
+    "note": "连续六年 0 出镜；“杨花落尽子规啼”写景起兴与寄月传情极具赏析价值。"
   },
   {
     "number": 12,
     "title": "行路难（金樽清酒斗十千）",
+    "author": "李白",
+    "grade": "九上",
+    "genre": "古诗词",
+    "status": "dictation",
     "seen": [
-      {
-        "year": 2022,
-        "question": "2"
-      },
-      {
-        "year": 2025,
-        "question": "1"
-      }
-    ]
+      { "year": 2022, "question": "2", "kind": "默写" },
+      { "year": 2025, "question": "1", "kind": "默写" }
+    ],
+    "note": "两度默写“直挂云帆济沧海”，注意“沧”字形；极佳开放默写备用句。"
   },
   {
     "number": 13,
     "title": "黄鹤楼",
-    "seen": []
+    "author": "崔颢",
+    "grade": "八上",
+    "genre": "古诗词",
+    "status": "zero",
+    "seen": [],
+    "note": "连续六年 0 出镜；前四句吊古虚写、后四句登楼实景与乡愁层层推进。"
   },
   {
     "number": 14,
     "title": "望岳",
+    "author": "杜甫",
+    "grade": "七下",
+    "genre": "古诗词",
+    "status": "dictation",
     "seen": [
-      {
-        "year": 2022,
-        "question": "2"
-      },
-      {
-        "year": 2024,
-        "question": "1"
-      }
-    ]
+      { "year": 2022, "question": "2", "kind": "默写" },
+      { "year": 2024, "question": "1", "kind": "默写" }
+    ],
+    "note": "两考三空（齐鲁青未了、造化钟神秀、阴阳割昏晓），注意“决眦”字形。"
   },
   {
     "number": 15,
     "title": "春望",
-    "seen": []
+    "author": "杜甫",
+    "grade": "八上",
+    "genre": "古诗词",
+    "status": "zero",
+    "seen": [],
+    "note": "连续六年 0 出镜；“感时花溅泪，恨别鸟惊心”以乐景衬哀情，赏析高频靶点。"
   },
   {
     "number": 16,
     "title": "茅屋为秋风所破歌",
+    "author": "杜甫",
+    "grade": "八下",
+    "genre": "古诗词",
+    "status": "dictation",
     "seen": [
-      {
-        "year": 2025,
-        "question": "1"
-      },
-      {
-        "year": 2026,
-        "question": "1"
-      }
-    ]
+      { "year": 2025, "question": "1", "kind": "默写" },
+      { "year": 2026, "question": "1", "kind": "默写" }
+    ],
+    "note": "2025/2026 连续两年入卷（安得广厦千万间、吾庐独破受冻死亦足），注意“厦”“庐”。"
   },
   {
     "number": 17,
     "title": "白雪歌送武判官归京",
+    "author": "岑参",
+    "grade": "九下",
+    "genre": "古诗词",
+    "status": "dictation",
     "seen": [
-      {
-        "year": 2021,
-        "question": "2"
-      },
-      {
-        "year": 2023,
-        "question": "2"
-      },
-      {
-        "year": 2025,
-        "question": "1"
-      }
-    ]
+      { "year": 2021, "question": "2", "kind": "默写" },
+      { "year": 2023, "question": "2", "kind": "默写" },
+      { "year": 2025, "question": "1", "kind": "默写" }
+    ],
+    "note": "2021/2023/2025 三次默写共 4 空，注意“掣”“阑干”等易错字。"
   },
   {
     "number": 18,
     "title": "酬乐天扬州初逢席上见赠",
-    "seen": [
-      {
-        "year": 2022,
-        "question": "10"
-      }
-    ]
+    "author": "刘禹锡",
+    "grade": "九上",
+    "genre": "古诗词",
+    "status": "reading",
+    "seen": [{ "year": 2022, "question": "10", "kind": "赏析" }],
+    "note": "2022 第 10 题考颈联摘句批注；亦是乐观豁达类开放默写优选句。"
   },
   {
     "number": 19,
     "title": "卖炭翁",
-    "seen": []
+    "author": "白居易",
+    "grade": "八下",
+    "genre": "古诗词",
+    "status": "zero",
+    "seen": [],
+    "note": "连续六年 0 出镜；“心忧炭贱愿天寒”矛盾心理描写典型。"
   },
   {
     "number": 20,
     "title": "钱塘湖春行",
+    "author": "白居易",
+    "grade": "八上",
+    "genre": "古诗词",
+    "status": "dictation",
     "seen": [
-      {
-        "year": 2023,
-        "question": "2"
-      },
-      {
-        "year": 2025,
-        "question": "1"
-      }
-    ]
+      { "year": 2023, "question": "2", "kind": "默写" },
+      { "year": 2025, "question": "1", "kind": "默写" }
+    ],
+    "note": "两考三空（浅草才能没马蹄、几处早莺争暖树、谁家新燕啄春泥），注意“暖”“啄”。"
   },
   {
     "number": 21,
     "title": "雁门太守行",
-    "seen": []
+    "author": "李贺",
+    "grade": "八上",
+    "genre": "古诗词",
+    "status": "zero",
+    "seen": [],
+    "note": "连续六年 0 出镜；兼具山西雁门关地域意象与浓烈色彩炼字，适合微赏析训练。"
   },
   {
     "number": 22,
     "title": "赤壁",
-    "seen": []
+    "author": "杜牧",
+    "grade": "八上",
+    "genre": "古诗词",
+    "status": "zero",
+    "seen": [],
+    "note": "连续六年 0 出镜；咏史设想与以小见大手法突出。"
   },
   {
     "number": 23,
     "title": "泊秦淮",
-    "seen": []
+    "author": "杜牧",
+    "grade": "七下",
+    "genre": "古诗词",
+    "status": "zero",
+    "seen": [],
+    "note": "连续六年 0 出镜；“烟笼寒水月笼沙”画面凝练，讽喻深沉。"
   },
   {
     "number": 24,
     "title": "夜雨寄北",
-    "seen": []
+    "author": "李商隐",
+    "grade": "七上",
+    "genre": "古诗词",
+    "status": "zero",
+    "seen": [],
+    "note": "连续六年 0 出镜；“涨”字炼字与时空虚实相生极具 3 分古诗微赏析潜质（本站含配套逐课教研）。",
+    "lessonHref": "/lessons/g7a-yeyujibei-research/"
   },
   {
     "number": 25,
     "title": "无题（相见时难别亦难）",
-    "seen": [
-      {
-        "year": 2022,
-        "question": "2"
-      }
-    ]
+    "author": "李商隐",
+    "grade": "九上",
+    "genre": "古诗词",
+    "status": "dictation",
+    "seen": [{ "year": 2022, "question": "2", "kind": "默写" }],
+    "note": "2022 默写尾联两空（蓬山此去无多路、青鸟殷勤为探看），注意“殷勤”。"
   },
   {
     "number": 26,
     "title": "相见欢（无言独上西楼）",
-    "seen": []
+    "author": "李煜",
+    "grade": "九上",
+    "genre": "古诗词",
+    "status": "zero",
+    "seen": [],
+    "note": "2023 第 17 题仅借用词牌名《相见欢》作作文题，词句本体连续六年 0 出镜。"
   },
   {
     "number": 27,
     "title": "渔家傲（塞下秋来风景异）",
-    "seen": [
-      {
-        "year": 2021,
-        "question": "2"
-      }
-    ]
+    "author": "范仲淹",
+    "grade": "九下",
+    "genre": "古诗词",
+    "status": "dictation",
+    "seen": [{ "year": 2021, "question": "2", "kind": "默写" }],
+    "note": "2021 默写“浊酒一杯家万里”，注意与李清照《渔家傲》区分。"
   },
   {
     "number": 28,
     "title": "浣溪沙（一曲新词酒一杯）",
-    "seen": []
+    "author": "晏殊",
+    "grade": "八上",
+    "genre": "古诗词",
+    "status": "zero",
+    "seen": [],
+    "note": "连续六年 0 出镜；“无可奈何花落去，似曾相识燕归来”惋惜与欣慰交织。"
   },
   {
     "number": 29,
     "title": "登飞来峰",
-    "seen": [
-      {
-        "year": 2026,
-        "question": "1"
-      }
-    ]
+    "author": "王安石",
+    "grade": "七下",
+    "genre": "古诗词",
+    "status": "dictation",
+    "seen": [{ "year": 2026, "question": "1", "kind": "默写" }],
+    "note": "2026 默写“自缘身在最高层”，重点核对“自缘”（易误写“只缘”）。"
   },
   {
     "number": 30,
     "title": "江城子（老夫聊发少年狂）",
-    "seen": []
+    "author": "苏轼",
+    "grade": "九下",
+    "genre": "古诗词",
+    "status": "zero",
+    "seen": [],
+    "note": "连续六年 0 出镜；豪放词代表，典故（遣冯唐、射天狼）与抒情结合紧密。"
   },
   {
     "number": 31,
     "title": "水调歌头（明月几时有）",
-    "seen": []
+    "author": "苏轼",
+    "grade": "九上",
+    "genre": "古诗词",
+    "status": "zero",
+    "seen": [],
+    "note": "连续六年 0 出镜；注意新版教材注释已将苏轼称谓由“诗人”校勘为“词人”。"
   },
   {
     "number": 32,
     "title": "渔家傲（天接云涛连晓雾）",
+    "author": "李清照",
+    "grade": "八上",
+    "genre": "古诗词",
+    "status": "reading",
     "seen": [
-      {
-        "year": 2021,
-        "question": "11"
-      },
-      {
-        "year": 2024,
-        "question": "1"
-      },
-      {
-        "year": 2026,
-        "question": "1"
-      }
-    ]
+      { "year": 2021, "question": "11", "kind": "赏析" },
+      { "year": 2024, "question": "1", "kind": "默写" },
+      { "year": 2026, "question": "1", "kind": "默写" }
+    ],
+    "note": "2021 与《北冥有鱼》词文联读，2024/2026 连续入默写，注意“蓬舟”。"
   },
   {
     "number": 33,
     "title": "游山西村",
+    "author": "陆游",
+    "grade": "七下",
+    "genre": "古诗词",
+    "status": "dictation",
     "seen": [
-      {
-        "year": 2023,
-        "question": "2"
-      },
-      {
-        "year": 2024,
-        "question": "1"
-      }
-    ]
+      { "year": 2023, "question": "2", "kind": "默写" },
+      { "year": 2024, "question": "1", "kind": "默写" }
+    ],
+    "note": "2023/2024 连考（山重水复疑无路、拄杖无时夜叩门），注意“拄”“叩”。"
   },
   {
     "number": 34,
     "title": "南乡子（何处望神州）",
-    "seen": [
-      {
-        "year": 2021,
-        "question": "2"
-      }
-    ]
+    "author": "辛弃疾",
+    "grade": "九下",
+    "genre": "古诗词",
+    "status": "dictation",
+    "seen": [{ "year": 2021, "question": "2", "kind": "默写" }],
+    "note": "2021 默写起句“何处望神州”，问答结构鲜明。"
   },
   {
     "number": 35,
     "title": "破阵子（醉里挑灯看剑）",
-    "seen": [
-      {
-        "year": 2026,
-        "question": "1"
-      }
-    ]
+    "author": "辛弃疾",
+    "grade": "九下",
+    "genre": "古诗词",
+    "status": "dictation",
+    "seen": [{ "year": 2026, "question": "1", "kind": "默写" }],
+    "note": "2026 默写“了却君王天下事”，结句“可怜白发生”悲壮转折常作赏析点。"
   },
   {
     "number": 36,
     "title": "过零丁洋",
+    "author": "文天祥",
+    "grade": "九下",
+    "genre": "古诗词",
+    "status": "reading",
     "seen": [
-      {
-        "year": 2022,
-        "question": "2"
-      },
-      {
-        "year": 2023,
-        "question": "10"
-      }
-    ]
+      { "year": 2022, "question": "2", "kind": "默写" },
+      { "year": 2023, "question": "10", "kind": "赏析" }
+    ],
+    "note": "2022 默写尾联，2023 第 10 题与《曹刿论战》《出师表》同卷考心志赏析。"
   },
   {
     "number": 37,
     "title": "天净沙·秋思",
-    "seen": []
+    "author": "马致远",
+    "grade": "七上",
+    "genre": "古诗词",
+    "status": "zero",
+    "seen": [],
+    "note": "连续六年 0 出镜；纯意象并置勾勒秋郊游子思乡图，入门赏析典范。"
   },
   {
     "number": 38,
     "title": "山坡羊·潼关怀古",
-    "seen": []
+    "author": "张养浩",
+    "grade": "九下",
+    "genre": "古诗词",
+    "status": "zero",
+    "seen": [],
+    "note": "连续六年 0 出镜；“兴，百姓苦；亡，百姓苦”凝练民本视角。"
   },
   {
     "number": 39,
     "title": "己亥杂诗（浩荡离愁白日斜）",
+    "author": "龚自珍",
+    "grade": "七下",
+    "genre": "古诗词",
+    "status": "dictation",
     "seen": [
-      {
-        "year": 2023,
-        "question": "2"
-      },
-      {
-        "year": 2025,
-        "question": "1"
-      }
-    ]
+      { "year": 2023, "question": "2", "kind": "默写" },
+      { "year": 2025, "question": "1", "kind": "默写" }
+    ],
+    "note": "2023/2025 两考四空，均考“落红不是无情物，化作春泥更护花”。"
   },
   {
     "number": 40,
     "title": "满江红（小住京华）",
+    "author": "秋瑾",
+    "grade": "九下",
+    "genre": "古诗词",
+    "status": "reading",
     "seen": [
-      {
-        "year": 2023,
-        "question": "2"
-      },
-      {
-        "year": 2024,
-        "question": "2"
-      }
-    ]
+      { "year": 2023, "question": "2", "kind": "默写" },
+      { "year": 2024, "question": "2", "kind": "书法" }
+    ],
+    "note": "2023 默写“为篱下黄花开遍”，2024 第 2 题借周恩来题词“鉴湖女侠”关联秋瑾诗句。"
   },
   {
     "number": 41,
     "title": "《论语》十二章",
+    "author": "孔门弟子",
+    "grade": "七上",
+    "genre": "文言文",
+    "status": "reading",
     "seen": [
-      {
-        "year": 2022,
-        "question": "9"
-      }
-    ]
+      { "year": 2022, "question": "9", "kind": "阅读" },
+      { "year": 2022, "question": "11", "kind": "阅读" },
+      { "year": 2025, "question": "6", "kind": "迁移" }
+    ],
+    "note": "2022 文言阅读担纲甲文，2025 第 6 题以“逝者如斯夫”迁移课外实词“斯”。"
   },
   {
     "number": 42,
     "title": "曹刿论战",
+    "author": "《左传》",
+    "grade": "九上（新版前移）",
+    "genre": "文言文",
+    "status": "reading",
     "seen": [
-      {
-        "year": 2023,
-        "question": "8"
-      }
-    ]
+      { "year": 2023, "question": "8", "kind": "阅读" },
+      { "year": 2023, "question": "11", "kind": "阅读" }
+    ],
+    "note": "2023 与《出师表》并读；2026 秋修订版前移至九上第六单元。"
   },
   {
     "number": 43,
     "title": "《孟子》三则（鱼我所欲也、得道多助，失道寡助、天将降大任于是人也）",
-    "seen": []
+    "author": "孟子",
+    "grade": "八上 / 九下",
+    "genre": "文言文",
+    "status": "zero",
+    "seen": [],
+    "note": "连续六年 0 出镜；《得道多助，失道寡助》系 2022 课标新增必背篇目，说理脉络与实词须重点覆盖。"
   },
   {
     "number": 44,
     "title": "《庄子》一则（北冥有鱼）",
+    "author": "庄子",
+    "grade": "八下",
+    "genre": "文言文",
+    "status": "reading",
     "seen": [
-      {
-        "year": 2021,
-        "question": "11"
-      },
-      {
-        "year": 2025,
-        "question": "5"
-      }
-    ]
+      { "year": 2021, "question": "11", "kind": "阅读" },
+      { "year": 2025, "question": "5", "kind": "阅读" }
+    ],
+    "note": "2021、2025 隔四年两度担纲课内文言甲文，重点练“抟”“去”“以”与句式翻译。"
   },
   {
     "number": 45,
     "title": "《礼记》一则（虽有嘉肴）",
+    "author": "《礼记》",
+    "grade": "八下",
+    "genre": "文言文",
+    "status": "reading",
     "seen": [
-      {
-        "year": 2022,
-        "question": "9"
-      },
-      {
-        "year": 2026,
-        "question": "5"
-      }
-    ]
+      { "year": 2022, "question": "9", "kind": "阅读" },
+      { "year": 2026, "question": "5", "kind": "阅读" }
+    ],
+    "note": "2022、2026 隔四年两度入卷；教材篇名统一为“虽有嘉肴”，注意类比与对偶说理。"
   },
   {
     "number": 46,
     "title": "《吕氏春秋》一则（伯牙鼓琴）",
-    "seen": []
+    "author": "《吕氏春秋》",
+    "grade": "六上 / 课标推荐",
+    "genre": "文言文",
+    "status": "zero",
+    "seen": [],
+    "note": "连续六年 0 出镜；知音主题短文，实词迁移（善、志、乃）可随堂巩固。"
   },
   {
     "number": 47,
     "title": "邹忌讽齐王纳谏",
-    "seen": []
+    "author": "《战国策》",
+    "grade": "九上（新版前移）",
+    "genre": "文言文",
+    "status": "zero",
+    "seen": [],
+    "note": "连续六年 0 出镜；新版前移九上第六单元，注意校勘字“谤议于市朝”（原“谤讥”）。"
   },
   {
     "number": 48,
     "title": "出师表",
+    "author": "诸葛亮",
+    "grade": "九上（新版前移）",
+    "genre": "文言文",
+    "status": "reading",
     "seen": [
-      {
-        "year": 2023,
-        "question": "8"
-      }
-    ]
+      { "year": 2023, "question": "8", "kind": "阅读" },
+      { "year": 2023, "question": "11", "kind": "阅读" }
+    ],
+    "note": "2023 文言阅读乙文；新版前移九上第六单元，关注劝谏逻辑与情感表达。"
   },
   {
     "number": 49,
     "title": "桃花源记",
-    "seen": [
-      {
-        "year": 2023,
-        "question": "2"
-      }
-    ]
+    "author": "陶渊明",
+    "grade": "八下",
+    "genre": "文言文",
+    "status": "dictation",
+    "seen": [{ "year": 2023, "question": "2", "kind": "默写" }],
+    "note": "六年仅考过 2023 默写“落英缤纷”，尚未入文言阅读大题。"
   },
   {
     "number": 50,
     "title": "答谢中书书",
-    "seen": []
+    "author": "陶弘景",
+    "grade": "八上",
+    "genre": "文言文",
+    "status": "zero",
+    "seen": [],
+    "note": "连续六年 0 出镜；写景短札，适合与山水游记或课外短札对比阅读。"
   },
   {
     "number": 51,
     "title": "三峡",
+    "author": "郦道元",
+    "grade": "八上",
+    "genre": "文言文",
+    "status": "dictation",
     "seen": [
-      {
-        "year": 2022,
-        "question": "2"
-      },
-      {
-        "year": 2026,
-        "question": "6"
-      }
-    ]
+      { "year": 2022, "question": "2", "kind": "默写" },
+      { "year": 2026, "question": "6", "kind": "迁移" }
+    ],
+    "note": "2022 默写“素湍绿潭”，2026 第 6 题以“略无阙处”迁移实词“略”；尚未考文言阅读大题。"
   },
   {
     "number": 52,
     "title": "杂说（四）（马说）",
-    "seen": []
+    "author": "韩愈",
+    "grade": "八下",
+    "genre": "文言文",
+    "status": "zero",
+    "seen": [],
+    "note": "连续六年 0 出镜；托物寓意与反问语气鲜明，虚词“其”“之”辨析典型。"
   },
   {
     "number": 53,
     "title": "陋室铭",
+    "author": "刘禹锡",
+    "grade": "七下",
+    "genre": "文言文",
+    "status": "dictation",
     "seen": [
-      {
-        "year": 2024,
-        "question": "1"
-      },
-      {
-        "year": 2025,
-        "question": "1"
-      }
-    ]
+      { "year": 2024, "question": "1", "kind": "默写" },
+      { "year": 2025, "question": "1", "kind": "默写" }
+    ],
+    "note": "2024/2025 连续两年默写（可以调素琴、草色入帘青），尚未考文言阅读大题。"
   },
   {
     "number": 54,
     "title": "小石潭记",
+    "author": "柳宗元",
+    "grade": "八下",
+    "genre": "文言文",
+    "status": "reading",
     "seen": [
-      {
-        "year": 2022,
-        "question": "2"
-      },
-      {
-        "year": 2024,
-        "question": "5"
-      }
-    ]
+      { "year": 2022, "question": "2", "kind": "默写" },
+      { "year": 2024, "question": "5", "kind": "阅读" }
+    ],
+    "note": "2022 默写“青树翠蔓”，2024 与《湖心亭看雪》组成写景对比阅读。"
   },
   {
     "number": 55,
     "title": "岳阳楼记",
+    "author": "范仲淹",
+    "grade": "九上",
+    "genre": "文言文",
+    "status": "dictation",
     "seen": [
-      {
-        "year": 2022,
-        "question": "2"
-      },
-      {
-        "year": 2023,
-        "question": "2"
-      },
-      {
-        "year": 2024,
-        "question": "1"
-      },
-      {
-        "year": 2026,
-        "question": "1"
-      }
-    ]
+      { "year": 2022, "question": "2", "kind": "默写" },
+      { "year": 2023, "question": "2", "kind": "默写" },
+      { "year": 2024, "question": "1", "kind": "默写" },
+      { "year": 2026, "question": "1", "kind": "默写" }
+    ],
+    "note": "六年默写 4 考 5 空居全卷第一，但尚未考文言阅读大题；注意新版校勘“霪雨霏霏 / 日星隐耀”。"
   },
   {
     "number": 56,
     "title": "醉翁亭记",
-    "seen": [
-      {
-        "year": 2026,
-        "question": "5"
-      }
-    ]
+    "author": "欧阳修",
+    "grade": "九上",
+    "genre": "文言文",
+    "status": "reading",
+    "seen": [{ "year": 2026, "question": "5", "kind": "阅读" }],
+    "note": "2026 文言阅读乙文，并与课外丙文《亦政堂读书笔记》联读评判欧阳修“夷险一致”。"
   },
   {
     "number": 57,
     "title": "爱莲说",
+    "author": "周敦颐",
+    "grade": "七下",
+    "genre": "文言文",
+    "status": "reading",
     "seen": [
-      {
-        "year": 2023,
-        "question": "2"
-      },
-      {
-        "year": 2025,
-        "question": "5"
-      }
-    ]
+      { "year": 2023, "question": "2", "kind": "默写" },
+      { "year": 2025, "question": "5", "kind": "阅读" }
+    ],
+    "note": "2023 默写“濯清涟而不妖”，2025 与《北冥有鱼》同卷考“遵循本心”文言对比。"
   },
   {
     "number": 58,
     "title": "记承天寺夜游",
-    "seen": [
-      {
-        "year": 2021,
-        "question": "2"
-      }
-    ]
+    "author": "苏轼",
+    "grade": "八上",
+    "genre": "文言文",
+    "status": "dictation",
+    "seen": [{ "year": 2021, "question": "2", "kind": "默写" }],
+    "note": "2021 默写两连空（庭下如积水空明、水中藻荇交横），尚未考文言阅读大题。"
   },
   {
     "number": 59,
     "title": "送东阳马生序（课标节选）",
-    "seen": [
-      {
-        "year": 2025,
-        "question": "1"
-      }
-    ]
+    "author": "宋濂",
+    "grade": "九下",
+    "genre": "文言文",
+    "status": "dictation",
+    "seen": [{ "year": 2025, "question": "1", "kind": "默写" }],
+    "note": "2025 默写“以中有足乐者”，尚未考文言阅读大题。"
   },
   {
     "number": 60,
     "title": "湖心亭看雪",
-    "seen": [
-      {
-        "year": 2024,
-        "question": "5"
-      }
-    ]
+    "author": "张岱",
+    "grade": "九上",
+    "genre": "文言文",
+    "status": "reading",
+    "seen": [{ "year": 2024, "question": "5", "kind": "阅读" }],
+    "note": "2024 与《小石潭记》并读，重点考实词“拥”与白描“影”之笔法。"
   }
 ]

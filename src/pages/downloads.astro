@@ -3,10 +3,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import resources from '../data/resources.json';
 import { SITE } from '../data/site';
 
-const files = resources.files.filter((file) => file.category !== 'rawExams');
+const files = resources.files;
 
 const categories = [
   { key: 'all', label: '全部资料' },
+  { key: 'rawExams', label: '历年原卷真题' },
   { key: 'examResearch', label: '中考考情与图表' },
   { key: 'mockExams', label: '2027 原创示范卷' },
   { key: 'textbooks', label: '教材早期资料' },
@@ -17,6 +18,7 @@ const formats = ['ALL', 'PDF', 'DOCX', 'PPTX', 'PNG', 'MD'];
 
 const masterFolders = [
   resources.folders.examResearch,
+  resources.folders.rawExams,
   resources.folders.mockExams,
   resources.folders.textbooks,
   resources.folders.lessons,
@@ -48,7 +50,10 @@ function parseSizeBytes(sizeText: string): number {
           <p class="kicker">资料云库 · 谷歌云</p>
           <h1 class="page-title">谷歌云资料馆</h1>
           <p class="lead">
-            {files.length} 份资料
+            全库共 {files.length} 份开放教研文件（含 2021—2026 真题原卷、考情报告、示范卷与逐课稿件）。
+          </p>
+          <p class="drive-notice">
+            访问提示：原件托管于 Google Drive；如当前网络环境暂无法直连云盘，可先直接使用本站网页版逐题精析、六册详研与 <a href={SITE.base + '/briefings/#print-summary'}>A4 一页打印摘要</a>。
           </p>
 
           <div class="hero-links">
@@ -56,17 +61,18 @@ function parseSizeBytes(sizeText: string): number {
               打开谷歌云总资料库 ↗
             </a>
             <a class="text-link" href="#file-ledger">按分类检索 ↓</a>
-            <a class="text-link" href={SITE.base + '/exams/#raw-archive'}>历年原卷 →</a>
+            <a class="text-link" href={SITE.base + '/exams/#papers'}>网页版真题索引 →</a>
           </div>
         </div>
 
         <aside class="hero-aside" aria-label="云库体量概览">
-          <p class="hero-aside-title">云端资料结构</p>
+          <p class="hero-aside-title">云端资料结构（共 {files.length} 份）</p>
           <ul class="hero-aside-list">
-            <li><span>中考考情、图版与汇报 PPT</span><span class="tabular">12 份</span></li>
-            <li><span>2027 原创示范卷（PDF/Word/MD）</span><span class="tabular">3 份</span></li>
-            <li><span>教材早期资料</span><span class="tabular">2 份</span></li>
-            <li><span>逐课教研与课堂实录</span><span class="tabular">5 份</span></li>
+            <li><span>2021—2026 历年原卷与解析</span><span class="tabular">{countByCat('rawExams')} 份</span></li>
+            <li><span>中考考情、图版与汇报 PPT</span><span class="tabular">{countByCat('examResearch')} 份</span></li>
+            <li><span>2027 原创示范卷（PDF/Word/MD）</span><span class="tabular">{countByCat('mockExams')} 份</span></li>
+            <li><span>教材早期资料</span><span class="tabular">{countByCat('textbooks')} 份</span></li>
+            <li><span>逐课教研与课堂实录</span><span class="tabular">{countByCat('lessons')} 份</span></li>
           </ul>
         </aside>
       </div>
@@ -190,6 +196,20 @@ function parseSizeBytes(sizeText: string): number {
 </BaseLayout>
 
 <style>
+  .drive-notice {
+    margin: 0.55rem 0 0;
+    padding: 0.55rem 0.85rem;
+    border-inline-start: 2px solid var(--rule-strong);
+    background: var(--bg-subtle);
+    font-size: 0.82rem;
+    color: var(--ink-secondary);
+    max-inline-size: 54ch;
+  }
+  .drive-notice a {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
   .vault-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));

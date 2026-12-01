@@ -354,7 +354,12 @@
 
 @media print {
   .research-reference { padding: 0; }
-  .reference-header > a, .paper-questions { display: none; }
+  .reference-header > a,
+  .reference-header .reference-links,
+  .paper-questions,
+  .paper-map-tools .no-print,
+  .reference-item details:not([open]) { display: none !important; }
+  .solution-dl[hidden] { display: none !important; }
   .reference-item, .reference-dl > div, .reference-table tr { break-inside: avoid; }
   .reference-table { overflow: visible; }
   .reference-table table { min-inline-size: 0; }

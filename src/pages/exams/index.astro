@@ -9,6 +9,7 @@ import resources from '../../data/resources.json';
 const exams = (await getCollection('exams')).sort((a, b) => a.data.order - b.data.order);
 const mockPdf = resources.files.find((f) => f.category === 'mockExams' && f.ext === 'PDF');
 const mockDocx = resources.files.find((f) => f.category === 'mockExams' && f.ext === 'DOCX');
+const raw2026Pdf = resources.files.find((f) => f.name.includes('2026年山西省中考语文真题（空白原卷）'));
 
 ---
 <BaseLayout
@@ -34,7 +35,7 @@ const mockDocx = resources.files.find((f) => f.category === 'mockExams' && f.ext
     <div class="container">
       <div class="section-head">
         <div>
-          <h2 class="section-title">原创示范卷</h2>
+          <h2 class="section-title">专题示范卷与长文精析</h2>
         </div>
         <a class="more-link" href={resources.folders.mockExams.url} target="_blank" rel="noopener noreferrer">
           谷歌云目录 ↗
@@ -42,11 +43,12 @@ const mockDocx = resources.files.find((f) => f.category === 'mockExams' && f.ext
       </div>
 
       <div class="exam-grid">
-        {exams.filter((exam) => exam.id === '2027-model-paper').map((exam) => {
+        {exams.map((exam) => {
+          const isModel = exam.id === '2027-model-paper';
           return (
-            <article class="exam-item exam-item--accent">
+            <article class:list={['exam-item', isModel && 'exam-item--accent']}>
               <div class="exam-meta-line">
-                <span class="badge badge--accent">{exam.data.examYear} · {exam.data.examType}</span>
+                <span class:list={['badge', isModel ? 'badge--accent' : 'badge--indigo']}>{exam.data.examYear} · {exam.data.examType}</span>
                 <span class="tabular">{exam.data.totalScore} 分 / {exam.data.duration}</span>
               </div>
               <h3>
@@ -56,13 +58,19 @@ const mockDocx = resources.files.find((f) => f.category === 'mockExams' && f.ext
 
               <div class="exam-links">
                 <a class="more-link" href={`${SITE.base}/exams/${exam.id}/`}>
-                  在线自测 →
+                  {isModel ? '在线自测与细则 →' : '阅读长文版精析 →'}
                 </a>
-                {mockPdf && (
+                {isModel && mockPdf && (
                   <a class="sub-link" href={mockPdf.viewUrl} target="_blank" rel="noopener noreferrer">PDF ↗</a>
                 )}
-                {mockDocx && (
+                {isModel && mockDocx && (
                   <a class="sub-link" href={mockDocx.viewUrl} target="_blank" rel="noopener noreferrer">Word ↗</a>
+                )}
+                {!isModel && (
+                  <a class="sub-link" href={`${SITE.base}/exams/papers/2026/`}>题号索引页 →</a>
+                )}
+                {!isModel && raw2026Pdf && (
+                  <a class="sub-link" href={raw2026Pdf.viewUrl} target="_blank" rel="noopener noreferrer">原卷 PDF ↗</a>
                 )}
               </div>
             </article>
@@ -76,7 +84,14 @@ const mockDocx = resources.files.find((f) => f.category === 'mockExams' && f.ext
 
 <style>
   #model-paper { scroll-margin-top: 5.5rem; }
-  .exam-grid { max-inline-size: 50rem; }
+  .exam-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem 2.25rem;
+  }
+  @media (max-width: 48rem) {
+    .exam-grid { grid-template-columns: 1fr; }
+  }
 
   .exam-item {
     display: flex;

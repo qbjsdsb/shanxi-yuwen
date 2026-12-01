@@ -13,22 +13,6 @@
 }
 
 @font-face {
-  font-family: "ShanxiSans";
-  src: url("/shanxi-yuwen/fonts/sans-sc-regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "ShanxiSans";
-  src: url("/shanxi-yuwen/fonts/sans-sc-bold.woff2") format("woff2");
-  font-weight: 600 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
   font-family: "ShanxiKai";
   src: url("/shanxi-yuwen/fonts/kai-regular.woff2") format("woff2");
   font-weight: 400;
@@ -70,6 +54,8 @@
   --accent: light-dark(#9E2B25, #E07569);
   --accent-soft: light-dark(rgba(158, 43, 37, 0.075), rgba(224, 117, 105, 0.14));
   --accent-border: light-dark(rgba(158, 43, 37, 0.28), rgba(224, 117, 105, 0.36));
+  --on-fill: light-dark(#FFFFFF, #151618);
+  --seal-bg: light-dark(#9E2B25, #B53730);
 
   --indigo: light-dark(#2C5266, #7CAEC9);
   --indigo-soft: light-dark(rgba(44, 82, 102, 0.08), rgba(124, 174, 201, 0.14));
@@ -94,7 +80,7 @@
   --shadow-float: 0 18px 46px -12px var(--shadow-color);
 
   --font-serif: "ShanxiSerif", "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
-  --font-sans: "ShanxiSans", "Noto Sans CJK SC", "Source Han Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-sans: "Noto Sans CJK SC", "Source Han Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --font-kai: "ShanxiKai", "LXGW WenKai", "霞鹜文楷", "Kaiti SC", "STKaiti", serif;
   --font-mono: ui-monospace, "SF Mono", "Noto Sans Mono CJK SC", Menlo, monospace;
 
@@ -109,6 +95,7 @@ html[data-prose-size="lg"] { --prose-scale: 1.12; }
 html[data-prose-wide="1"] { --prose-width: 100%; }
 
 *, *::before, *::after { box-sizing: border-box; }
+[hidden]:not([hidden="until-found"]) { display: none !important; }
 
 html {
   font-size: 100%;
@@ -169,7 +156,7 @@ a { color: inherit; }
   padding: 0.5rem 1rem;
   border-radius: var(--radius-sm);
   background: var(--accent);
-  color: #FFFFFF;
+  color: var(--on-fill);
   font-weight: 600;
   text-decoration: none;
 }
@@ -378,7 +365,7 @@ a { color: inherit; }
 .btn--primary:hover {
   background: var(--accent);
   border-color: var(--accent);
-  color: #FFFFFF;
+  color: var(--on-fill);
 }
 
 .btn--sm {
@@ -873,7 +860,7 @@ th[aria-sort="descending"] .sort-ind::before { opacity: 0.2; }
 .ic-svg .ic-lbl-strong { font-size: 13.5px; font-weight: 700; fill: var(--accent); }
 .ic-svg .ic-val { font-family: var(--font-mono); font-size: 13px; font-weight: 700; fill: var(--ink); }
 .ic-svg .ic-val-accent { font-family: var(--font-mono); font-size: 13.5px; font-weight: 700; fill: var(--accent); }
-.ic-svg .ic-on-bar { font-size: 11.5px; font-weight: 700; fill: #FFFFFF; }
+.ic-svg .ic-on-bar { font-size: 11.5px; font-weight: 700; fill: var(--on-fill); }
 .ic-svg .ic-on-muted { font-size: 11.5px; font-weight: 600; fill: var(--ink-secondary); }
 
 .ic-svg .c-accent { fill: var(--accent); }

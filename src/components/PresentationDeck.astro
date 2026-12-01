@@ -308,8 +308,10 @@ const { id, deckTitle, slides } = Astro.props;
     --p-ochre: #8F5F1E;
     --p-ochre-soft: rgba(143, 95, 30, 0.09);
     --p-slate: #3F454F;
+    --p-on-fill: #FFFFFF;
 
     /* 同步给所有交互矢量图和表格使用，暗室投影一键联动 */
+    --on-fill: var(--p-on-fill);
     --bg: var(--p-bg);
     --surface: var(--p-surface);
     --surface-hover: var(--p-subtle);
@@ -353,6 +355,7 @@ const { id, deckTitle, slides } = Astro.props;
     --p-rule-strong: #414652;
     --p-accent: #DC786D;
     --p-accent-soft: rgba(220, 120, 109, 0.14);
+    --p-on-fill: #151618;
     --p-accent-border: rgba(220, 120, 109, 0.36);
     --p-indigo: #7AACC9;
     --p-indigo-soft: rgba(122, 172, 201, 0.14);
@@ -441,7 +444,7 @@ const { id, deckTitle, slides } = Astro.props;
   .pres-tool-btn--close:hover {
     background: var(--p-accent);
     border-color: var(--p-accent);
-    color: #FFFFFF;
+    color: var(--p-on-fill);
   }
 
   /* 舞台 */
@@ -888,7 +891,7 @@ const { id, deckTitle, slides } = Astro.props;
   .pres-nav-btn--next:hover:not(:disabled) {
     background: var(--p-accent);
     border-color: var(--p-accent);
-    color: #FFFFFF;
+    color: var(--p-on-fill);
   }
 
   @media (max-width: 32rem) {

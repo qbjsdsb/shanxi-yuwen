@@ -57,19 +57,4 @@ const exams = defineCollection({
   }),
 });
 
-const textbooks = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/textbooks' }),
-  schema: z.object({
-    title: z.string(),
-    subtitle: z.string().optional(),
-    scope: z.string(),
-    edition: z.string().default('2024–2026新课标修订版'),
-    summary: z.string(),
-    publishedAt: z.string(),
-    updatedAt: z.string(),
-    order: z.number().default(10),
-    tags: z.array(z.string()).default([]),
-  }),
-});
-
-export const collections = { research, lessons, exams, textbooks };
+export const collections = { research, lessons, exams };

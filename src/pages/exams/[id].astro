@@ -155,6 +155,32 @@ const hasAppendices = entry.id.includes('2027');
       syncButton();
     });
 
+    function openAppendixForId(rawId) {
+      if (!rawId) return false;
+      const id = decodeURIComponent(rawId.replace(/^#/, ''));
+      const target = document.getElementById(id);
+      if (!target) return false;
+      const host = target.closest('details.exam-appendix');
+      if (host instanceof HTMLDetailsElement) {
+        if (!host.open) {
+          host.open = true;
+          syncButton();
+        }
+        requestAnimationFrame(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+        return true;
+      }
+      return false;
+    }
+
+    openAppendixForId(window.location.hash);
+    window.addEventListener('hashchange', () => openAppendixForId(window.location.hash));
+    document.querySelectorAll('.article-toc a[href^="#"], .mobile-toc a[href^="#"]').forEach((link) => {
+      link.addEventListener('click', () => {
+        const href = link.getAttribute('href');
+        if (href) openAppendixForId(href);
+      });
+    });
+
     if (panels.length === 0 && toggleBtn) {
       toggleBtn.hidden = true;
     }

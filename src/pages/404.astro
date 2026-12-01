@@ -7,11 +7,12 @@ import { SITE } from '../data/site';
     <div class="container" style="padding-block: 3rem;">
       <p class="kicker">404 · 页面未找到</p>
       <h1 class="page-title">未找到该教研页面</h1>
-      <p class="lead">该链接可能已调整或尚未发布。你可以返回首页，或按 <kbd>Ctrl+K</kbd> 使用全站中文搜索直达目标报告、教材与课例。</p>
+      <p class="lead">该链接可能已调整或尚未发布。你可以返回首页，或直接打开全站检索查真题题号、课文与报告。</p>
       <div style="display:flex; flex-wrap:wrap; gap:0.65rem; margin-block-start:1.5rem;">
-        <a class="btn btn--primary" href={`${SITE.base}/`}>返回三晋语研首页</a>
+        <button type="button" class="btn btn--primary" data-open-search>打开全站中文检索</button>
+        <a class="btn" href={`${SITE.base}/`}>返回三晋语研首页</a>
+        <a class="btn" href={`${SITE.base}/exams/`}>山西真题</a>
         <a class="btn" href={`${SITE.base}/research/`}>中考考情</a>
-        <a class="btn" href={`${SITE.base}/downloads/`}>进入谷歌云资料馆</a>
       </div>
     </div>
   </section>
