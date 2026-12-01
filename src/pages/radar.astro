@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ClassicsRadar from '../components/ClassicsRadar.astro';
 import SoloWorkbench from '../components/SoloWorkbench.astro';
 import EditorialCharts from '../components/EditorialCharts.astro';
 import { SITE } from '../data/site';
@@ -58,10 +57,10 @@ function tierRank(tier: string) {
           <p class="kicker">考情雷达 · 2021—2026</p>
           <h1 class="page-title">考情雷达与交互备考工作台</h1>
           <p class="lead">
-            60 篇古诗文热力审计、60 空默写双轨交互图、12 部名著梯队、SOLO 四档结构透视与 150 分钟考场配速模拟。
+            课标古诗文与真题对照、60 空默写交互图、12 部名著梯队、SOLO 四档结构透视与 150 分钟考场配速模拟。
           </p>
           <div class="hero-links">
-            <a class="btn btn--primary" href="#classics-audit">筛选 60 篇古诗文</a>
+            <a class="btn btn--primary" href="#classics-audit">查课标古诗文</a>
             <a class="text-link" href={`${SITE.base}/research/`}>返回中考调研展厅 →</a>
           </div>
         </div>
@@ -69,7 +68,7 @@ function tierRank(tier: string) {
         <aside class="hero-aside" aria-label="本页工具索引">
           <p class="hero-aside-title">工作台五项交互工具</p>
           <ul class="hero-aside-list">
-            <li><a href="#classics-audit">01 · 课标 60 篇热力矩阵</a><span>25 篇零出镜</span></li>
+            <li><a href="#classics-audit">01 · 课标古诗文对照</a><span>60 项课标编号</span></li>
             <li><a href="#dictation-grade">02 · 60 空默写交互图谱</a><span>七下占 26.7%</span></li>
             <li><a href="#books-radar">03 · 12 部名著考查雷达</a><span>5 部 T0 靶区</span></li>
             <li><a href="#solo-workbench">04 · SOLO 短评四档透视</a><span>5分 vs 10分</span></li>
@@ -86,16 +85,16 @@ function tierRank(tier: string) {
       <div class="section-head">
         <div>
           <p class="kicker">工具一 · 60 篇古诗文</p>
-          <h2 class="section-title" id="radar-heading">课标 60 篇古诗文六年全覆盖热力审计</h2>
+          <h2 class="section-title" id="radar-heading">课标古诗文与山西真题对照</h2>
         </div>
         <a class="more-link" href={`${SITE.base}/research/shanxi-zhongkao-2021-2026/`}>查看完整实证章节 →</a>
       </div>
 
       <p class="section-note">
-        支持「热力方阵」与「排序明细表」双视图切换，可按考查状态、体裁、学段与关键词实时组合检索。朱砂标红项为 2027 届高优先级“零考盲区”靶区。
+        课标推荐篇目、已定位真题。
       </p>
 
-      <ClassicsRadar />
+      <a class="btn btn--primary" href={SITE.base + '/research/classics/'}>查看 60 项课标篇目和题号</a>
     </div>
   </section>
 
@@ -229,7 +228,7 @@ function tierRank(tier: string) {
       <div class="section-head">
         <div>
           <p class="kicker">工具五 · 句式与配速</p>
-          <h2 class="section-title">山西官方满分词句公式与 150 分钟交互配速尺</h2>
+          <h2 class="section-title">教研作答示例与 150 分钟配速</h2>
         </div>
         <a class="more-link" href={`${SITE.base}/exams/2027-model-paper/`}>在 2027 示范卷中实战演练 →</a>
       </div>

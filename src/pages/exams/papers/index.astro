@@ -1,0 +1,55 @@
+---
+import ResearchReferenceLayout from '../../../layouts/ResearchReferenceLayout.astro';
+import { SITE } from '../../../data/site';
+import { examPapers, examQuestionCount, paperHref, questionHref } from '../../../data/exam-research';
+import history from '../../../data/exam-history.json';
+
+const recent = [...examPapers].reverse();
+---
+<ResearchReferenceLayout
+  title="历年真题逐题索引"
+  description="从卷面分值查到具体题号、作答要求和课堂练法。2021—2026 年逐题整理，2008—2020 年提供卷面沿革。"
+  backHref={SITE.base + '/exams/'}
+  backLabel="试卷与真题"
+>
+  <nav slot="header" aria-label="真题索引导航">
+    <ul class="reference-links">
+      <li><a href={SITE.base + '/exams/types/'}>按题型查</a></li>
+      <li><a href="#early-papers">2008—2020 卷面沿革</a></li>
+      <li><a href={questionHref(2026, '2')}>《蒹葭》题例</a></li>
+      <li><a href={questionHref(2026, '12-2')}>文学短评题例</a></li>
+    </ul>
+  </nav>
+  <section class="reference-section" aria-labelledby="recent-papers">
+    <h2 id="recent-papers">近六年卷面结构</h2>
+    <p class="reference-note">{examQuestionCount} 条作答任务，缺少可靠标注的小题分值留空。</p>
+    <div class="reference-table" tabindex="0" role="region" aria-labelledby="recent-papers">
+      <table>
+        <thead><tr><th scope="col">年份</th><th scope="col">板块与分值</th><th scope="col">作答任务</th></tr></thead>
+        <tbody>
+          {recent.map((paper) => (
+            <tr>
+              <th scope="row"><a href={paperHref(paper.year)}>{paper.year} 年</a></th>
+              <td>{paper.sections.map((section) => section.name + ' ' + section.score + ' 分').join(' · ')}</td>
+              <td>{paper.items.length} 条 · <a href={paperHref(paper.year)}>查看全卷</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="reference-section" id="early-papers">
+    <h2>2008—2020 卷面沿革</h2>
+    <p class="reference-note">来源为历年试题整理本。</p>
+    <div class="reference-table" tabindex="0" role="region" aria-label="早年真题卷面沿革">
+      <table>
+        <thead><tr><th scope="col">年份</th><th scope="col">结构与分值</th><th scope="col">卷面观察</th></tr></thead>
+        <tbody>
+          {history.map((paper) => (
+            <tr><th scope="row">{paper.year}</th><td>{paper.structure}</td><td>{paper.note}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</ResearchReferenceLayout>

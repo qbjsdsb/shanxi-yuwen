@@ -1,0 +1,65 @@
+---
+import ResearchReferenceLayout from '../../../layouts/ResearchReferenceLayout.astro';
+import { SITE } from '../../../data/site';
+import { examPapers, examTypes, questionHref, questionLabel } from '../../../data/exam-research';
+import volumes from '../../../data/textbook-studies.json';
+
+export function getStaticPaths() {
+  return examTypes.map((type) => ({ params: { id: type.id }, props: { type } }));
+}
+
+interface Props {
+  type: (typeof examTypes)[number];
+}
+
+const { type } = Astro.props;
+const cases = [...examPapers].reverse().flatMap((paper) => paper.items
+  .filter((item) => item.type === type.id)
+  .map((item) => ({ year: paper.year, ...item })));
+const units = volumes.flatMap((volume) => volume.units
+  .filter((unit) => unit.type === type.id)
+  .map((unit) => ({ volume, unit })));
+---
+<ResearchReferenceLayout
+  title={type.title}
+  description={type.recognize}
+  backHref={SITE.base + '/exams/types/'}
+  backLabel="全部题型"
+>
+  <section class="reference-section" aria-labelledby="case-heading">
+    <h2 id="case-heading">历年真题对照</h2>
+    <div class="reference-table" tabindex="0" role="region" aria-labelledby="case-heading">
+      <table>
+        <thead><tr><th scope="col">卷次与题号</th><th scope="col">考查材料</th><th scope="col">本题作答要求</th></tr></thead>
+        <tbody>
+          {cases.map((item) => (
+            <tr>
+              <th scope="row"><a href={questionHref(item.year, item.id)}>{item.year} · {questionLabel(item.id)}</a></th>
+              <td>{item.title}</td>
+              <td>{item.focus}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="reference-section">
+    <h2>怎么读题、怎么教</h2>
+    <dl class="reference-dl">
+      <div><dt>作答过程</dt><dd>{type.method}</dd></div>
+      <div><dt>常见偏差</dt><dd>{type.diagnose}</dd></div>
+      <div><dt>课堂练法</dt><dd>{type.practice}</dd></div>
+    </dl>
+  </section>
+  {units.length > 0 && (
+    <section class="reference-section">
+      <h2>教材中可以这样练</h2>
+      {units.map(({ volume, unit }) => (
+        <div class="reference-item">
+          <h3><a href={SITE.base + '/textbooks/volumes/' + volume.id + '/#unit-' + unit.number}>{volume.title} · {unit.title}</a></h3>
+          <p>{unit.method}</p>
+        </div>
+      ))}
+    </section>
+  )}
+</ResearchReferenceLayout>

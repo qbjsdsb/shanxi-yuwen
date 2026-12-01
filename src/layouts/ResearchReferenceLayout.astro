@@ -1,0 +1,25 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import '../styles/research-reference.css';
+
+interface Props {
+  title: string;
+  description: string;
+  showDescription?: boolean;
+  backHref: string;
+  backLabel: string;
+}
+
+const { title, description, showDescription = false, backHref, backLabel } = Astro.props;
+---
+<BaseLayout title={title} description={description}>
+  <article class="container research-reference">
+    <header class="reference-header">
+      <a href={backHref}>← {backLabel}</a>
+      <h1>{title}</h1>
+      {showDescription && <p>{description}</p>}
+      <slot name="header" />
+    </header>
+    <slot />
+  </article>
+</BaseLayout>

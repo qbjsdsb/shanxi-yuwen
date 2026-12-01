@@ -1,0 +1,22 @@
+---
+import ResearchReferenceLayout from '../../../layouts/ResearchReferenceLayout.astro';
+import { SITE } from '../../../data/site';
+import volumes from '../../../data/textbook-studies.json';
+---
+<ResearchReferenceLayout
+  title="统编初中语文六册单元研究"
+  description="每册梳理六个单元的材料、阅读或表达动作、可观察的学习成果，以及可对读的山西真题。"
+  backHref={SITE.base + '/textbooks/'}
+  backLabel="新版教材"
+>
+  <section class="reference-section" aria-labelledby="volume-heading">
+    <h2 id="volume-heading">册次</h2>
+    {volumes.map((volume) => (
+      <div class="reference-item">
+        <h3><a href={SITE.base + '/textbooks/volumes/' + volume.id + '/'}>{volume.title}</a></h3>
+        <p>{volume.focus}</p>
+      </div>
+    ))}
+    <p><a href={SITE.base + '/textbooks/new-curriculum-2024-2026/'}>六册版本与编排总览</a></p>
+  </section>
+</ResearchReferenceLayout>

@@ -44,6 +44,9 @@ const hasAppendices = entry.id.includes('2027');
     </div>
   )}
 
+  {entry.id === '2026-real-analysis' && (
+    <p><a href={SITE.base + '/exams/papers/2026/'}>打开整卷结构与题号导航 →</a></p>
+  )}
   <Content />
 </ArticleLayout>
 

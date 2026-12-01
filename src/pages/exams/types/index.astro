@@ -1,0 +1,43 @@
+---
+import ResearchReferenceLayout from '../../../layouts/ResearchReferenceLayout.astro';
+import { SITE } from '../../../data/site';
+import { examPapers, examTypes, typeHref } from '../../../data/exam-research';
+
+const groups = [...new Set(examTypes.map((type) => type.group))];
+const counts = new Map(examTypes.map((type) => [
+  type.id,
+  examPapers.reduce((count, paper) => count + paper.items.filter((item) => item.type === type.id).length, 0),
+]));
+---
+<ResearchReferenceLayout
+  title="山西中考语文题型研究"
+  description={'按作答任务归纳近六年真题，提供 ' + examTypes.length + ' 个题型的辨认线索、解题过程、常见偏差和课堂练法。'}
+  backHref={SITE.base + '/exams/'}
+  backLabel="试卷与真题"
+>
+  <nav slot="header" aria-label="题型分组">
+    <ul class="reference-links">
+      {groups.map((group, index) => <li><a href={'#group-' + index}>{group}</a></li>)}
+      <li><a href={SITE.base + '/exams/papers/'}>按年份查题</a></li>
+    </ul>
+  </nav>
+  {groups.map((group, index) => (
+    <section class="reference-section" id={'group-' + index}>
+      <h2>{group}</h2>
+      <div class="reference-table" tabindex="0" role="region" aria-label={group + '题型'}>
+        <table>
+          <thead><tr><th scope="col">题型</th><th scope="col">作答任务</th><th scope="col">近六年例题</th></tr></thead>
+          <tbody>
+            {examTypes.filter((type) => type.group === group).map((type) => (
+              <tr>
+                <th scope="row"><a href={typeHref(type.id)}>{type.title}</a></th>
+                <td>{type.recognize}</td>
+                <td class="reference-score">{counts.get(type.id)} 条</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  ))}
+</ResearchReferenceLayout>

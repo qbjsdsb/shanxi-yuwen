@@ -3,12 +3,12 @@ export const SITE = {
   fullTitle: '三晋语研 · 山西初中语文教研档案',
   tagline: '山西中考实证 · 统编教材深研 · 逐课教学设计',
   description:
-    '山西省中考语文十年真题实证、2024–2026 修订版统编六册教材调研、原创示范卷与初中语文逐课教研档案。',
+    '统编初中语文六册研究、山西历年中考真题、题型讲评与备课资料。',
   base: '/shanxi-yuwen',
   githubRepo: 'https://github.com/qbjsdsb/shanxi-yuwen',
   driveRootUrl: 'https://drive.google.com/drive/folders/1u6TfBYlwx1Q4T81d8mx5_Q0jzJ6SKzep',
   author: '三晋语研',
-  updatedAt: '2026-11-30',
+  updatedAt: '2026-12-01',
 };
 
 export const NAV_ITEMS = [

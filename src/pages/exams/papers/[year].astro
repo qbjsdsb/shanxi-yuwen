@@ -1,0 +1,110 @@
+---
+import ResearchReferenceLayout from '../../../layouts/ResearchReferenceLayout.astro';
+import ExamStudyExample from '../../../components/ExamStudyExample.astro';
+import { SITE } from '../../../data/site';
+import volumes from '../../../data/textbook-studies.json';
+import references from '../../../data/exam-references.json';
+import type { ExamPaper } from '../../../data/exam-research';
+import {
+  examPapers, examTypeById, paperHref, questionHref, questionLabel,
+  sectionItems, sourceFile, typeHref,
+} from '../../../data/exam-research';
+
+export function getStaticPaths() {
+  return examPapers.map((paper) => ({ params: { year: String(paper.year) }, props: { paper } }));
+}
+
+interface Props {
+  paper: ExamPaper;
+}
+
+const { paper } = Astro.props;
+const title = paper.year + ' 年山西中考语文逐题索引';
+const source = sourceFile(paper.year);
+const publicReferences = references.find((entry) => entry.year === paper.year)?.links ?? [];
+const sections = paper.sections.map((section) => ({ ...section, items: sectionItems(paper, section) }));
+const textbookLinks = volumes.flatMap((volume) => volume.units
+  .filter((unit) => unit.year === paper.year)
+  .map((unit) => ({ volume, unit })));
+---
+<ResearchReferenceLayout
+  title={title}
+  description={paper.source}
+  showDescription
+  backHref={SITE.base + '/exams/papers/'}
+  backLabel="历年真题逐题索引"
+>
+  <ul slot="header" class="reference-links">
+    {source && <li><a href={source.viewUrl}>打开卷面资料</a></li>}
+    {paper.year === 2026 && <li><a href={SITE.base + '/exams/2026-real-analysis/'}>参考答案与完整精析</a></li>}
+    {examPapers.filter((other) => other.year !== paper.year).map((other) => (
+      <li><a href={paperHref(other.year)}>{other.year} 年卷</a></li>
+    ))}
+  </ul>
+  <section class="reference-section" aria-labelledby="paper-map">
+    <h2 id="paper-map">卷面导览</h2>
+    <div class="reference-table" tabindex="0" role="region" aria-labelledby="paper-map">
+      <table>
+        <thead><tr><th scope="col">板块</th><th scope="col">分值</th><th scope="col">跳到题号</th></tr></thead>
+        <tbody>
+          {sections.map((section) => (
+            <tr>
+              <th scope="row">{section.name}</th>
+              <td class="reference-score">{section.score} 分</td>
+              <td>
+                <ul class="reference-links">
+                  {section.items.map((item) => <li><a href={questionHref(paper.year, item.id)}>{questionLabel(item.id)}</a></li>)}
+                </ul>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {sections.map((section) => (
+    <section class="reference-section">
+      <h2>{section.name} · {section.score} 分</h2>
+      {section.items.map((item) => {
+        const type = examTypeById.get(item.type);
+        const related = textbookLinks.filter(({ unit }) => unit.question === item.id);
+        return (
+          <section class="reference-item" id={'q-' + item.id}>
+            <h3>{questionLabel(item.id)}　{item.title}</h3>
+            <p class="reference-note">
+              <a href={typeHref(item.type)}>{type?.title}</a>
+              {item.score !== undefined && <span>　{item.score} 分</span>}
+            </p>
+            <p><strong>作答关键</strong>　{item.focus}</p>
+            {paper.year === 2026 && <ExamStudyExample question={item.id} />}
+            {paper.year === 2026 && item.id === '6' && (
+              <p class="reference-note">义项有分歧。<a href={SITE.base + '/exams/2026-real-analysis/#q6-notes'}>查看两种解析</a></p>
+            )}
+            {related.length > 0 && (
+              <ul class="reference-links" aria-label="关联教材">
+                {related.map(({ volume, unit }) => (
+                  <li><a href={SITE.base + '/textbooks/volumes/' + volume.id + '/#unit-' + unit.number}>{volume.title} · {unit.title}</a></li>
+                ))}
+              </ul>
+            )}
+            {type && (
+              <details>
+                <summary>课堂练法与典型偏差</summary>
+                <p>{type.practice}</p>
+                <p class="reference-note">{type.diagnose}</p>
+              </details>
+            )}
+          </section>
+        );
+      })}
+    </section>
+  ))}
+  {publicReferences.length > 0 && (
+    <footer class="reference-section">
+      <h2>参考资料</h2>
+      <ul class="reference-links">
+        {publicReferences.map((reference) => <li><a href={reference.url}>{reference.label}</a></li>)}
+      </ul>
+    </footer>
+  )}
+</ResearchReferenceLayout>

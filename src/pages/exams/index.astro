@@ -27,10 +27,12 @@ const groupedRaw = years.map((yr) => ({
           <p class="kicker">试卷与真题</p>
           <h1 class="page-title">原创示范卷与历年真题</h1>
           <p class="lead">
-            2027 全真命题示范卷（支持答案默认折叠自测）、2026 真题逐题精析及 2021—2026 历年原卷归档。
+            历年真题、按题型讲评、原创示范卷。
           </p>
           <div class="hero-links">
-            <a class="btn btn--primary" href={`${SITE.base}/exams/2027-model-paper/`}>打开 2027 示范卷</a>
+            <a class="btn btn--primary" href={SITE.base + '/exams/papers/'}>按年份看真题</a>
+            <a class="text-link" href={SITE.base + '/exams/types/'}>按题型查</a>
+            <a class="btn" href={`${SITE.base}/exams/2027-model-paper/`}>打开 2027 示范卷</a>
             <a class="text-link" href={`${SITE.base}/exams/2026-real-analysis/`}>2026 真题逐题精析 →</a>
             <a class="text-link" href="#raw-archive">六年原卷按年检索 ↓</a>
           </div>

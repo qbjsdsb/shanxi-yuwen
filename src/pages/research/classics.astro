@@ -1,0 +1,44 @@
+---
+import ResearchReferenceLayout from '../../layouts/ResearchReferenceLayout.astro';
+import { SITE } from '../../data/site';
+import { questionHref, questionLabel } from '../../data/exam-research';
+import entries from '../../data/curriculum-classics.json';
+
+const source = 'https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220420582344386456.pdf';
+---
+<ResearchReferenceLayout
+  title="课标古诗文与山西真题对照"
+  description="按 2022 年版语文课标附录 1 的 7—9 年级编号列出 60 项。真题栏目前收录已定位到题号的例题，待补位置以破折号显示。"
+  backHref={SITE.base + '/radar/#classics-audit'}
+  backLabel="考情雷达"
+>
+  <ul slot="header" class="reference-links">
+    <li><a href={source}>课标原文 · 正文第 61—63 页</a></li>
+    <li><a href={SITE.base + '/exams/types/dictation/'}>古诗文默写真题</a></li>
+    <li><a href={SITE.base + '/exams/types/poetry/'}>古诗词赏析真题</a></li>
+  </ul>
+  <section class="reference-section" aria-labelledby="classics-list-heading">
+    <h2 id="classics-list-heading">60 项课标推荐篇目</h2>
+    <p class="reference-note">破折号表示考查记录待核。</p>
+    <div class="reference-table" tabindex="0" role="region" aria-labelledby="classics-list-heading">
+      <table>
+        <thead><tr><th scope="col">课标编号</th><th scope="col">篇目</th><th scope="col">已定位真题示例</th></tr></thead>
+        <tbody>
+          {entries.map((entry) => (
+            <tr>
+              <td>{entry.number}</td>
+              <th scope="row">{entry.title}</th>
+              <td>
+                {entry.seen.length > 0
+                  ? <ul class="reference-links">{entry.seen.map((item) => (
+                    <li><a href={questionHref(item.year, item.question)}>{item.year} · {questionLabel(item.question)}</a></li>
+                  ))}</ul>
+                  : '—'}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</ResearchReferenceLayout>
