@@ -88,14 +88,14 @@ function renderEvolution({ compact = false, inDeck = false, captionOverride = ''
     title: `${y.year} 年山西中考语文`,
     tag: y.arch,
     metrics: [
-      `客观择序：${y.objectiveScore} 分（${y.objectivePct}%）`,
-      `纯主观：${(100 - y.objectivePct).toFixed(2)}%`,
+      `选项作答：${y.objectiveScore} 分（${y.objectivePct}%）`,
+      `非选项作答：${(100 - y.objectivePct).toFixed(2)}%`,
       `低阶：${y.lowOrder} 分 (${y.lowPct}%)`,
       `中阶：${y.midOrder} 分 (${y.midPct}%)`,
       `高阶：${y.highOrder} 分 (${y.highPct}%)`,
       `中高阶合计：${y.midHighPct}%`,
     ],
-    desc: `${y.objectiveNote}；第 2 题：${y.q2}。`,
+    desc: `第 2 题：${y.q2}。`,
   }));
 
   // View 1: Bloom 3-tier full-width stacked columns (760 x 268)
@@ -176,7 +176,7 @@ function renderEvolution({ compact = false, inDeck = false, captionOverride = ''
 
       <line x1="398" y1="36" x2="398" y2="${oBaseY}" class="ic-divider" />
       <text x="410" y="54" class="ic-lbl-strong" style="font-size:12.5px;">2024 起传统「四选一」清零</text>
-      <text x="410" y="72" class="ic-note">2025—2026 仅余 1 分字典义项择序（纯主观 99.17%）</text>
+      <text x="410" y="72" class="ic-note">2025—2026 年选项作答占 1 分</text>
 
       <polyline points="${objPts}" class="s-accent" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
 
@@ -204,7 +204,7 @@ function renderEvolution({ compact = false, inDeck = false, captionOverride = ''
 
   const tableHtml = renderDataTable(
     '2021至2026年客观题与布鲁姆认知层级量化明细表',
-    ['年份', '卷面架构', '客观分值', '纯主观占比', '低阶识记', '中阶分析', '高阶创造', '中高阶合计'],
+    ['年份', '卷面架构', '选项作答分值', '非选项作答占比', '低阶识记', '中阶分析', '高阶创造', '中高阶合计'],
     years.map((y) => [
       { text: String(y.year), value: y.year },
       y.arch,
@@ -220,11 +220,11 @@ function renderEvolution({ compact = false, inDeck = false, captionOverride = ''
   return `
     <figure class="ic-figure${compact ? ' ic-figure--compact' : ''}" data-ic-chart data-ic-kind="evolution" data-ic-items="${esc(JSON.stringify(itemsPayload))}">
       <div class="ic-head">
-        <div class="ic-title-wrap">
+        ${inDeck ? '' : `<div class="ic-title-wrap">
           <span class="ic-num">图 1 · 认知层级与去选择题化</span>
           <h3 class="ic-title">${esc(captionOverride || '认知层级与选择题分值')}</h3>
-          <p class="ic-sub">柱顶数值为中高阶（分析+评价创造）合计占比；低阶识记六年降至 15.8%</p>
-        </div>
+          <p class="ic-sub">柱顶为中阶与高阶合计占比</p>
+        </div>`}
         ${renderTabs([
           { id: 'bloom', label: '布鲁姆认知结构' },
           { id: 'objective', label: '选择题分值' },
@@ -236,7 +236,7 @@ function renderEvolution({ compact = false, inDeck = false, captionOverride = ''
         <div class="ic-tooltip" data-ic-tooltip role="status" aria-live="polite"></div>
       </div>
       <div class="ic-legend" data-ic-legend="bloom">
-        <span class="ic-leg-item"><span class="ic-leg-dot" style="background:var(--accent);"></span>2026 高阶极值（55.8%）</span>
+        <span class="ic-leg-item"><span class="ic-leg-dot" style="background:var(--accent);"></span>2026 年高阶（55.8%）</span>
         <span class="ic-leg-item"><span class="ic-leg-dot" style="background:var(--ink); opacity:0.84;"></span>高阶：思辨评价与书面创造</span>
         <span class="ic-leg-item"><span class="ic-leg-dot" style="background:var(--indigo); opacity:0.86;"></span>中阶：情境应用与显微分析</span>
         <span class="ic-leg-item"><span class="ic-leg-dot" style="background:var(--bg-muted); border:1px solid var(--rule-strong);"></span>低阶：识记与基础理解</span>
