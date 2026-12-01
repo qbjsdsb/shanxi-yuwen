@@ -2,12 +2,12 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE } from '../data/site';
 import stats from '../data/yearly-stats.json';
-import { examQuestionCount, examTypes, paperHref } from '../data/exam-research';
+import { examMajorQuestionCount, examQuestionCount, examTypes, paperHref } from '../data/exam-research';
 
 const tasks = [
   { title: '按册备课', detail: '七上至九下 · 36 个单元', href: '/textbooks/' },
   { title: '按题型查真题', detail: examTypes.length + ' 个题型 · 历年例题', href: '/exams/#types' },
-  { title: '按年份看真题', detail: '2021—2026 · ' + examQuestionCount + ' 条作答任务', href: '/exams/#papers' },
+  { title: '按年份看真题', detail: `2021—2026 · ${examMajorQuestionCount} 道大题 / ${examQuestionCount} 条作答任务`, href: '/exams/#papers' },
 ];
 const shortcuts = [
   { title: '2026 真题精析', label: '试卷', href: '/exams/2026-real-analysis/' },

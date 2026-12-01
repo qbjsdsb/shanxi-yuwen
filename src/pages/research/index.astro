@@ -1,10 +1,12 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import CrossYearCompare from '../../components/CrossYearCompare.astro';
 import ExamResearchTools from '../../components/ExamResearchTools.astro';
 import EditorialCharts from '../../components/EditorialCharts.astro';
 import PresentationDeck from '../../components/PresentationDeck.astro';
 import { examBriefing } from '../../data/briefings';
+import { paperHref } from '../../data/exam-research';
 import { SITE } from '../../data/site';
 import stats from '../../data/yearly-stats.json';
 import errata from '../../data/errata.json';
@@ -47,6 +49,7 @@ const pptxDeck = resources.files.find((f) => f.name.includes('10页旗舰版）.
           <p class="hero-aside-title">目录</p>
           <ul class="hero-aside-list">
             <li><a href="#charts">数据图表</a></li>
+            <li><a href="#cross-year">按题型跨年对照</a></li>
             <li><a href="#essays">历年作文</a></li>
             <li><a href="#roadmap">三轮复习</a></li>
             <li><a href="#ledger">卷面数据与勘误</a></li>
@@ -87,8 +90,11 @@ const pptxDeck = resources.files.find((f) => f.name.includes('10页旗舰版）.
     </div>
   </section>
 
-  <!-- 02. 历年作文题目 -->
-  <section class="band" id="essays">
+  <!-- 02. 按题型跨年对照 -->
+  <CrossYearCompare />
+
+  <!-- 03. 历年作文题目 -->
+  <section class="band band--subtle" id="essays">
     <div class="container">
       <div class="section-head">
         <div>
@@ -113,7 +119,7 @@ const pptxDeck = resources.files.find((f) => f.name.includes('10页旗舰版）.
           <tbody>
             {stats.essays.map((e) => (
               <tr>
-                <td data-value={e.year}><strong class="tabular">{e.year}</strong></td>
+                <td data-value={e.year}><a href={paperHref(e.year) + (e.year >= 2024 ? '#q-16' : '#q-17')} style="color:var(--accent); text-decoration:none;"><strong class="tabular">{e.year}</strong></a></td>
                 <td data-value={e.scoreNum} class="tabular">{e.score}</td>
                 <td><strong>{e.track1}</strong></td>
                 <td><strong>{e.track2}</strong></td>
@@ -126,8 +132,8 @@ const pptxDeck = resources.files.find((f) => f.name.includes('10页旗舰版）.
     </div>
   </section>
 
-  <!-- 03. 2027 届九年级三轮备考路线图 -->
-  <section class="band band--subtle" id="roadmap">
+  <!-- 04. 2027 届九年级三轮备考路线图 -->
+  <section class="band" id="roadmap">
     <div class="container">
       <div class="section-head">
         <div>
@@ -155,8 +161,8 @@ const pptxDeck = resources.files.find((f) => f.name.includes('10页旗舰版）.
     </div>
   </section>
 
-  <!-- 04. 六年总表与 10 项勘误 -->
-  <section class="band" id="ledger">
+  <!-- 05. 六年总表与 10 项勘误 -->
+  <section class="band band--subtle" id="ledger">
     <div class="container">
       <div class="section-head">
         <div>
@@ -182,7 +188,7 @@ const pptxDeck = resources.files.find((f) => f.name.includes('10页旗舰版）.
           <tbody>
             {stats.yearly.map((y) => (
               <tr>
-                <td data-value={y.year}><strong class="tabular">{y.year}</strong></td>
+                <td data-value={y.year}><a href={paperHref(y.year)} style="color:var(--accent); text-decoration:none;"><strong class="tabular">{y.year}</strong></a></td>
                 <td><span class:list={['badge', y.archGen === '3.0' ? 'badge--accent' : 'badge--slate']}>{y.arch}</span></td>
                 <td data-value={y.objectiveScore} class="tabular">{y.objectiveScore}分 ({y.objectivePct}%)</td>
                 <td data-value={y.midHighPct} class="tabular"><strong style="color:var(--accent);">{y.midHighPct}%</strong></td>

@@ -1,23 +1,31 @@
 ---
 import { SITE } from '../data/site';
 
-const hotQueries = ['孟子', '岳阳楼记', 'SOLO', '720分', '夜雨寄北', '2027示范卷'];
+const hotQueries = [
+  '2025 第 15 题',
+  '2026 12-2',
+  '口袋公园',
+  '坚逾平日',
+  '文学短评',
+  '夜雨寄北',
+  '720分',
+];
 ---
 <dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title">
   <div class="search-head">
     <div>
       <h2 id="search-title">全站中文教研检索</h2>
-      <p class="search-sub">支持键盘 ↑ / ↓ 选择结果，Enter 直达，Esc 关闭</p>
+      <p class="search-sub">支持直达真题题号（如 2025 第 15 题）与全站检索；↑ / ↓ 选择，Enter 直达，Esc 关闭</p>
     </div>
     <button type="button" class="btn btn--sm" id="close-search">关闭 ✕</button>
   </div>
 
   <div class="search-input-wrap">
-    <label for="site-search-input" class="visually-hidden">搜索关键词</label>
+    <label for="site-search-input" class="visually-hidden">搜索题号或关键词</label>
     <input
       id="site-search-input"
       type="search"
-      placeholder="输入篇目、考点或关键词（如：孟子、夜雨寄北、霪雨、SOLO、720分）"
+      placeholder="输入题号、篇目或关键词（如：2025 第 15 题、2026 12-2、口袋公园、坚逾平日）"
       autocomplete="off"
     />
   </div>
@@ -29,14 +37,33 @@ const hotQueries = ['孟子', '岳阳楼记', 'SOLO', '720分', '夜雨寄北', 
     ))}
   </div>
 
-  <p class="search-status" id="search-status" role="status">支持全站报告、真题、示范卷、六册教材与逐课设计全文检索。</p>
-  <ul class="search-results" id="search-results"></ul>
+  <p class="search-status" id="search-status" role="status">
+    支持输入“年份 + 题号”直达单题原卷与参考答案，也支持全站报告、真题与六册教材全文检索。
+  </p>
+
+  <div class="search-scroll" id="search-scroll">
+    <section class="search-group" id="search-q-group" hidden aria-label="直达真题题号">
+      <div class="search-group-head">
+        <span class="search-group-lbl">直达真题题号</span>
+        <span class="search-group-meta" id="search-q-meta"></span>
+      </div>
+      <ul class="search-results search-results--questions" id="search-q-results"></ul>
+    </section>
+
+    <section class="search-group" id="search-pf-group" hidden aria-label="全站文档检索">
+      <div class="search-group-head">
+        <span class="search-group-lbl">全站文档检索</span>
+        <span class="search-group-meta" id="search-pf-meta"></span>
+      </div>
+      <ul class="search-results" id="search-results"></ul>
+    </section>
+  </div>
 </dialog>
 
 <style>
   .search-dialog {
-    inline-size: min(92dvw, 45rem);
-    max-block-size: 84dvh;
+    inline-size: min(92dvw, 46rem);
+    max-block-size: 86dvh;
     padding: 1.45rem 1.65rem;
     border: 1px solid var(--rule-strong);
     border-radius: var(--radius-lg);
@@ -114,24 +141,47 @@ const hotQueries = ['孟子', '岳阳楼记', 'SOLO', '720分', '夜雨寄北', 
     background: var(--accent-soft);
   }
   .search-status {
-    margin: 0.7rem 0 0.85rem;
+    margin: 0.7rem 0 0.75rem;
     font-size: 0.8rem;
+    color: var(--ink-tertiary);
+  }
+  .search-scroll {
+    max-block-size: 50dvh;
+    overflow-y: auto;
+  }
+  .search-group + .search-group {
+    margin-block-start: 0.95rem;
+  }
+  .search-group-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-block-end: 0.35rem;
+    border-block-end: 1px solid var(--rule-strong);
+  }
+  .search-group-lbl {
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--ink-secondary);
+  }
+  .search-group-meta {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
     color: var(--ink-tertiary);
   }
   .search-results {
     list-style: none;
     margin: 0;
     padding: 0;
-    max-block-size: 48dvh;
-    overflow-y: auto;
-    border-block-start: 1px solid var(--rule);
   }
   .search-results :global(li) {
     border-block-end: 1px solid var(--rule);
   }
   .search-results :global(a) {
     display: block;
-    padding: 0.82rem 0.65rem;
+    padding: 0.78rem 0.65rem;
     border-radius: var(--radius-sm);
     text-decoration: none;
     transition: background-color 0.14s;
@@ -162,6 +212,50 @@ const hotQueries = ['孟子', '岳阳楼记', 'SOLO', '720分', '夜雨寄北', 
     padding: 0 0.14rem;
     border-radius: 2px;
   }
+  .search-results--questions :global(.sq-head) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-block-end: 0.3rem;
+  }
+  .search-results--questions :global(.sq-id) {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.08rem 0.48rem;
+    border-radius: var(--radius-pill);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+  .search-results--questions :global(.sq-tag) {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.08rem 0.44rem;
+    border-radius: var(--radius-pill);
+    background: var(--bg-subtle);
+    border: 1px solid var(--rule);
+    color: var(--ink-secondary);
+    font-size: 0.72rem;
+  }
+  .search-results--questions :global(.sq-score) {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-tertiary);
+  }
+  .search-results--questions :global(.sq-score--pending) {
+    color: var(--ink-tertiary);
+    opacity: 0.82;
+  }
+  .search-results--questions :global(.sq-jump) {
+    margin-inline-start: auto;
+    font-size: 0.72rem;
+    color: var(--accent);
+    font-weight: 600;
+  }
 </style>
 
 <script is:inline define:vars={{ base: SITE.base }}>
@@ -171,10 +265,60 @@ const hotQueries = ['孟子', '岳阳楼记', 'SOLO', '720分', '夜雨寄北', 
     const closeBtn = document.getElementById('close-search');
     const input = document.getElementById('site-search-input');
     const status = document.getElementById('search-status');
-    const list = document.getElementById('search-results');
+    const scrollBox = document.getElementById('search-scroll');
+    const qGroup = document.getElementById('search-q-group');
+    const qMeta = document.getElementById('search-q-meta');
+    const qList = document.getElementById('search-q-results');
+    const pfGroup = document.getElementById('search-pf-group');
+    const pfMeta = document.getElementById('search-pf-meta');
+    const pfList = document.getElementById('search-results');
+
+    const defaultStatus =
+      '支持输入“年份 + 题号”直达单题原卷与参考答案，也支持全站报告、真题与六册教材全文检索。';
 
     let pagefind = null;
+    let questionIndex = null;
+    let questionPromise = null;
     let activeIdx = -1;
+    let searchSeq = 0;
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function normalizeQuery(raw) {
+      return raw
+        .replace(/[０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
+        .replace(/[Ａ-Ｚａ-ｚ]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
+        .replace(/[（【［]/g, '(')
+        .replace(/[）】］]/g, ')')
+        .replace(/[—–－―]/g, '-')
+        .replace(/[　]+/g, ' ')
+        .trim();
+    }
+
+    async function loadQuestionIndex() {
+      if (questionIndex) return questionIndex;
+      if (!questionPromise) {
+        questionPromise = fetch(`${base}/exams/question-index.json`)
+          .then((r) => (r.ok ? r.json() : []))
+          .then((data) => {
+            questionIndex = Array.isArray(data) ? data : [];
+            return questionIndex;
+          })
+          .catch(() => []);
+      }
+      return questionPromise;
+    }
 
     async function loadPagefind() {
       if (pagefind) return pagefind;
@@ -184,19 +328,217 @@ const hotQueries = ['孟子', '岳阳楼记', 'SOLO', '720分', '夜雨寄北', 
         await pagefind.init();
         return pagefind;
       } catch {
-        status.textContent = '提示：中文全文索引将在正式 build 构建后启用。';
         return null;
       }
+    }
+
+    function parseQuestionQuery(raw) {
+      let rest = normalizeQuery(raw).toLowerCase();
+      let year = null;
+      let major = null;
+      let part = '';
+
+      // 1) Extract year: 2021-2026 (or 21-26 when followed by 年 / 第 / q / number)
+      const fullYear = rest.match(/(?:^|[^\d])(202[1-6])\s*年?/);
+      if (fullYear) {
+        year = Number(fullYear[1]);
+        rest = rest.replace(fullYear[0], ' ');
+      } else {
+        const shortYear = rest.match(/(?:^|\s)(2[1-6])(?:\s*年|(?=\s*(?:第|q\d|\d{1,2}\s*[-.(]|\d{1,2}\s*题)))/);
+        if (shortYear) {
+          year = 2000 + Number(shortYear[1]);
+          rest = rest.replace(shortYear[0], ' ');
+        }
+      }
+
+      // 2) Extract question number (+ optional sub-part)
+      const patterns = [
+        /第\s*(\d{1,2})\s*题?\s*(?:[-.(]\s*(\d+)\s*\)?|第\s*(\d+)\s*小?问)?/,
+        /(?:^|[\s,])q\s*(\d{1,2})\s*(?:[-.(]\s*(\d+)\s*\)?)?/,
+        /(?:^|[\s,])(\d{1,2})\s*[-.(]\s*(\d+)\s*\)?/,
+        /(?:^|[\s,])(\d{1,2})\s*题\s*(?:[-.(]\s*(\d+)\s*\)?)?/,
+      ];
+
+      for (const re of patterns) {
+        const m = rest.match(re);
+        if (m) {
+          const num = Number(m[1]);
+          if (num >= 1 && num <= 20) {
+            major = num;
+            part = m[2] || m[3] || '';
+            rest = rest.replace(m[0], ' ');
+            break;
+          }
+        }
+      }
+
+      // If year is explicitly specified, allow bare numbers like "2025 15" or "2025 15 2"
+      if (year !== null && major === null) {
+        const bare = rest.match(/(?:^|\s)(\d{1,2})(?:\s+(\d))?(?=\s|$)/);
+        if (bare) {
+          const num = Number(bare[1]);
+          if (num >= 1 && num <= 20) {
+            major = num;
+            part = bare[2] || '';
+            rest = rest.replace(bare[0], ' ');
+          }
+        }
+      }
+
+      const tokens = rest
+        .replace(/[()\-.,，。、；：？！“”‘’《》]+/g, ' ')
+        .split(/\s+/)
+        .map((t) => t.trim())
+        .filter((t) => t && t !== '年' && t !== '第' && t !== '题' && t !== '真题' && t !== '山西' && t !== '中考');
+
+      return { year, major, part, tokens };
+    }
+
+    function buildQuestionSnippet(item, tokens) {
+      let text = item.sn || '';
+      if (tokens.length) {
+        const titleLower = (item.t || '').toLowerCase();
+        const snLower = text.toLowerCase();
+        const alreadyVisible = tokens.some((tok) => titleLower.includes(tok) || snLower.includes(tok));
+        if (!alreadyVisible && item.kw) {
+          const kwLower = item.kw.toLowerCase();
+          const hitTok = tokens.find((tok) => kwLower.includes(tok));
+          if (hitTok) {
+            const idx = kwLower.indexOf(hitTok);
+            const start = Math.max(0, idx - 24);
+            const end = Math.min(item.kw.length, idx + hitTok.length + 58);
+            text = (start > 0 ? '…' : '') + item.kw.slice(start, end).trim() + (end < item.kw.length ? '…' : '');
+          }
+        }
+      }
+      return highlightText(text, tokens);
+    }
+
+    function highlightText(text, tokens) {
+      const safe = escapeHtml(text);
+      if (!tokens.length) return safe;
+      const valid = [...new Set(tokens.filter((t) => t.length >= 1))]
+        .sort((a, b) => b.length - a.length)
+        .map((t) => escapeRegExp(escapeHtml(t)));
+      if (!valid.length) return safe;
+      const re = new RegExp(`(${valid.join('|')})`, 'gi');
+      return safe.replace(re, '<mark>$1</mark>');
+    }
+
+    function matchQuestions(raw, index) {
+      if (!index || !index.length) return [];
+      const { year, major, part, tokens } = parseQuestionQuery(raw);
+
+      // Bare year without question number or keywords -> let Pagefind show the paper page
+      if (year !== null && major === null && tokens.length === 0) {
+        return [];
+      }
+      // Pure keyword query requires at least 2 chars total (unless year or major is given)
+      if (year === null && major === null) {
+        const joinedLen = tokens.join('').length;
+        if (joinedLen < 2) return [];
+      }
+
+      const fullPhrase = tokens.join('');
+      const scored = [];
+
+      for (const item of index) {
+        if (year !== null && item.y !== year) continue;
+
+        let score = 0;
+        if (major !== null) {
+          if (item.m !== major) continue;
+          if (part) {
+            if (item.p !== part) continue;
+            score += 220;
+          } else {
+            score += 160;
+          }
+        }
+        if (year !== null) score += 40;
+
+        if (tokens.length) {
+          const titleL = item.t.toLowerCase();
+          const typeL = item.tp.toLowerCase();
+          const secL = (item.sec || '').toLowerCase();
+          const snL = item.sn.toLowerCase();
+          const kwL = item.kw.toLowerCase();
+          let allMatched = true;
+
+          for (const tok of tokens) {
+            if (titleL.includes(tok)) score += 65;
+            else if (typeL.includes(tok)) score += 48;
+            else if (snL.includes(tok)) score += 32;
+            else if (secL.includes(tok)) score += 22;
+            else if (kwL.includes(tok)) score += 18;
+            else {
+              allMatched = false;
+              break;
+            }
+          }
+          if (!allMatched) continue;
+
+          if (fullPhrase.length >= 2) {
+            if (titleL.includes(fullPhrase)) score += 35;
+            else if (kwL.includes(fullPhrase)) score += 15;
+          }
+        }
+
+        scored.push({ item, score, tokens });
+      }
+
+      scored.sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        if (b.item.y !== a.item.y) return b.item.y - a.item.y;
+        if (a.item.m !== b.item.m) return a.item.m - b.item.m;
+        return a.item.p.localeCompare(b.item.p, 'zh-CN');
+      });
+
+      const limit = year !== null && major !== null ? 6 : 8;
+      return scored.slice(0, limit);
+    }
+
+    function renderQuestions(matches) {
+      if (!matches.length) {
+        qGroup.hidden = true;
+        qList.innerHTML = '';
+        qMeta.textContent = '';
+        return;
+      }
+      qGroup.hidden = false;
+      qMeta.textContent = `${matches.length} 道直达`;
+      qList.innerHTML = matches
+        .map(({ item, tokens }) => {
+          const scoreCls = item.sv ? 'sq-score' : 'sq-score sq-score--pending';
+          return `<li>
+            <a href="${escapeHtml(item.u)}">
+              <div class="sq-head">
+                <span class="sq-id">${item.y} · ${escapeHtml(item.lbl)}</span>
+                <span class="sq-tag">${escapeHtml(item.tp)}</span>
+                <span class="${scoreCls}">${escapeHtml(item.sc)}</span>
+                <span class="sq-jump">直达原题 →</span>
+              </div>
+              <strong>${highlightText(item.t, tokens)}</strong>
+              <p>${buildQuestionSnippet(item, tokens)}</p>
+            </a>
+          </li>`;
+        })
+        .join('');
     }
 
     function openDialog() {
       dlg?.showModal();
       input?.focus();
+      loadQuestionIndex();
       loadPagefind();
     }
 
+    function getAllLinks() {
+      return Array.from(scrollBox.querySelectorAll('a'));
+    }
+
     function syncActive() {
-      const links = Array.from(list.querySelectorAll('a'));
+      const links = getAllLinks();
       links.forEach((a, i) => a.classList.toggle('is-active', i === activeIdx));
       if (activeIdx >= 0 && links[activeIdx]) {
         links[activeIdx].scrollIntoView({ block: 'nearest' });
@@ -204,32 +546,81 @@ const hotQueries = ['孟子', '岳阳楼记', 'SOLO', '720分', '夜雨寄北', 
     }
 
     async function runSearch(q) {
+      const seq = ++searchSeq;
       activeIdx = -1;
+
       if (!q) {
-        list.innerHTML = '';
-        status.textContent = '支持全站报告、真题、示范卷、六册教材与逐课设计全文检索。';
+        qGroup.hidden = true;
+        qList.innerHTML = '';
+        pfGroup.hidden = true;
+        pfList.innerHTML = '';
+        status.textContent = defaultStatus;
         return;
       }
+
+      // 1) Instant question-level direct matches
+      const qIdx = await loadQuestionIndex();
+      if (seq !== searchSeq) return;
+      const qMatches = matchQuestions(q, qIdx);
+      renderQuestions(qMatches);
+
+      // 2) Site-wide Pagefind full-text results
       const pf = await loadPagefind();
-      if (!pf) return;
+      if (seq !== searchSeq) return;
+
+      if (!pf) {
+        pfGroup.hidden = true;
+        pfList.innerHTML = '';
+        status.textContent = qMatches.length
+          ? `已匹配 ${qMatches.length} 道真题直达入口（全文索引在正式构建后启用）。`
+          : '提示：中文全文索引将在正式 build 构建后启用。';
+        return;
+      }
+
       const res = await pf.search(q);
-      const top = await Promise.all(res.results.slice(0, 12).map((r) => r.data()));
-      status.textContent = top.length
-        ? `共找到 ${res.results.length} 条相关内容（展示前 ${top.length} 条）`
-        : `未找到包含“${q}”的内容`;
-      list.innerHTML = top
-        .map((item) => {
-          const url = item.url.startsWith(base)
-            ? item.url
-            : `${base}${item.url.startsWith('/') ? '' : '/'}${item.url}`;
-          return `<li><a href="${url}"><strong>${item.meta?.title || url}</strong><p>${item.excerpt || ''}</p></a></li>`;
-        })
-        .join('');
+      if (seq !== searchSeq) return;
+      const top = await Promise.all(res.results.slice(0, 10).map((r) => r.data()));
+      if (seq !== searchSeq) return;
+
+      if (top.length) {
+        pfGroup.hidden = false;
+        pfMeta.textContent = `展示前 ${top.length} / ${res.results.length} 篇`;
+        pfList.innerHTML = top
+          .map((item) => {
+            const url = item.url.startsWith(base)
+              ? item.url
+              : `${base}${item.url.startsWith('/') ? '' : '/'}${item.url}`;
+            return `<li><a href="${escapeHtml(url)}"><strong>${escapeHtml(item.meta?.title || url)}</strong><p>${item.excerpt || ''}</p></a></li>`;
+          })
+          .join('');
+      } else {
+        pfGroup.hidden = true;
+        pfList.innerHTML = '';
+        pfMeta.textContent = '';
+      }
+
+      if (qMatches.length && top.length) {
+        status.textContent = `直达 ${qMatches.length} 道真题，另找到 ${res.results.length} 篇站内文档`;
+      } else if (qMatches.length) {
+        status.textContent = `直达 ${qMatches.length} 道真题（点击或按 Enter 直接定位到题号）`;
+      } else if (top.length) {
+        status.textContent = `共找到 ${res.results.length} 篇相关内容（展示前 ${top.length} 篇）`;
+      } else {
+        status.textContent = `未找到包含“${q}”的内容`;
+      }
     }
 
     openBtn?.addEventListener('click', openDialog);
     closeBtn?.addEventListener('click', () => dlg?.close());
-    dlg?.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg?.addEventListener('click', (e) => {
+      if (e.target === dlg) dlg.close();
+    });
+
+    // Close dialog when clicking any result link (important for same-page #q-... jumps)
+    scrollBox?.addEventListener('click', (e) => {
+      const link = e.target instanceof Element ? e.target.closest('a') : null;
+      if (link) dlg?.close();
+    });
 
     document.querySelectorAll('[data-hot-query]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -250,7 +641,7 @@ const hotQueries = ['孟子', '岳阳楼记', 'SOLO', '720分', '夜雨寄北', 
     });
 
     input?.addEventListener('keydown', (e) => {
-      const links = Array.from(list.querySelectorAll('a'));
+      const links = getAllLinks();
       if (!links.length) return;
       if (e.key === 'ArrowDown') {
         e.preventDefault();
@@ -260,9 +651,14 @@ const hotQueries = ['孟子', '岳阳楼记', 'SOLO', '720分', '夜雨寄北', 
         e.preventDefault();
         activeIdx = (activeIdx - 1 + links.length) % links.length;
         syncActive();
-      } else if (e.key === 'Enter' && activeIdx >= 0 && links[activeIdx]) {
-        e.preventDefault();
-        window.location.href = links[activeIdx].getAttribute('href') || '';
+      } else if (e.key === 'Enter') {
+        const target = links[activeIdx >= 0 ? activeIdx : 0];
+        if (target) {
+          e.preventDefault();
+          const href = target.getAttribute('href') || '';
+          dlg?.close();
+          if (href) window.location.href = href;
+        }
       }
     });
 
@@ -270,7 +666,7 @@ const hotQueries = ['孟子', '岳阳楼记', 'SOLO', '720分', '夜雨寄北', 
     input?.addEventListener('input', () => {
       clearTimeout(timer);
       const q = input.value.trim();
-      timer = setTimeout(() => runSearch(q), 150);
+      timer = setTimeout(() => runSearch(q), 120);
     });
   })();
 </script>

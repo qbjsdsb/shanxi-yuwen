@@ -7,7 +7,7 @@ import references from '../../../data/exam-references.json';
 import type { ExamPaper } from '../../../data/exam-research';
 import {
   examPapers, examTypeById, paperHref, questionHref, questionLabel,
-  sectionItems, sourceFile, typeHref,
+  questionSolution, sectionItems, sourceFile, typeHref,
 } from '../../../data/exam-research';
 
 export function getStaticPaths() {
@@ -19,9 +19,11 @@ interface Props {
 }
 
 const { paper } = Astro.props;
-const title = paper.year + ' 年山西中考语文逐题索引';
+const title = paper.year + ' 年山西中考语文逐题精析';
 const source = sourceFile(paper.year);
 const totalScore = paper.sections.reduce((total, section) => total + section.score, 0);
+const verifiedCount = paper.items.filter((item) => item.score !== undefined).length;
+const pendingCount = paper.items.length - verifiedCount;
 const publicReferences = references.find((entry) => entry.year === paper.year)?.links ?? [];
 const sections = paper.sections.map((section) => ({ ...section, items: sectionItems(paper, section) }));
 const textbookLinks = volumes.flatMap((volume) => volume.units
@@ -36,8 +38,8 @@ const textbookLinks = volumes.flatMap((volume) => volume.units
   backLabel="历年真题逐题索引"
 >
   <ul slot="header" class="reference-links">
-    {source && <li><a href={source.viewUrl}>打开卷面资料</a></li>}
-    {paper.year === 2026 && <li><a href={SITE.base + '/exams/2026-real-analysis/'}>参考答案与完整精析</a></li>}
+    {source && <li><a href={source.viewUrl} target="_blank" rel="noopener noreferrer">打开原卷 PDF ↗</a></li>}
+    {paper.year === 2026 && <li><a href={SITE.base + '/exams/2026-real-analysis/'}>长文版逐题精析</a></li>}
     {examPapers.filter((other) => other.year !== paper.year).map((other) => (
       <li><a href={paperHref(other.year)}>{other.year} 年卷</a></li>
     ))}
@@ -45,7 +47,14 @@ const textbookLinks = volumes.flatMap((volume) => volume.units
   <section class="reference-section" aria-labelledby="paper-map">
     <div class="reference-heading-line">
       <h2 id="paper-map">卷面导览</h2>
-      <span class="reference-note">{totalScore} 分</span>
+      <div class="paper-map-tools">
+        <span class="reference-note tabular">
+          全卷 {totalScore} 分 · {paper.items.length} 条作答任务（单题分值已核 {verifiedCount} 项{pendingCount > 0 ? `，待核 ${pendingCount} 项` : ''}）
+        </span>
+        <button type="button" class="btn btn--sm no-print" id="toggle-paper-answers" aria-pressed="true">
+          隐藏参考答案
+        </button>
+      </div>
     </div>
     <div class="paper-scorebar" aria-hidden="true">
       {sections.map((section, index) => (
@@ -57,11 +66,15 @@ const textbookLinks = volumes.flatMap((volume) => volume.units
         <li>
           <div class="paper-section-label">
             <a href={'#section-' + section.from}><i class={'paper-tone-' + index} aria-hidden="true"></i>{section.name}</a>
-            <span>{section.score} 分</span>
+            <span class="tabular">{section.score} 分</span>
           </div>
           <ul class="paper-questions">
             {section.items.map((item) => (
-              <li><a href={questionHref(paper.year, item.id)} aria-label={questionLabel(item.id)}>{item.id.replace('-', '·')}</a></li>
+              <li>
+                <a href={questionHref(paper.year, item.id)} aria-label={`${paper.year} 年${questionLabel(item.id)}：${item.title}`}>
+                  {item.id.replace('-', '·')}
+                </a>
+              </li>
             ))}
           </ul>
         </li>
@@ -70,26 +83,60 @@ const textbookLinks = volumes.flatMap((volume) => volume.units
   </section>
   {sections.map((section) => (
     <section class="reference-section" id={'section-' + section.from}>
-      <h2>{section.name} <small class="reference-section-score">{section.score} 分</small></h2>
+      <h2>{section.name} <small class="reference-section-score tabular">{section.score} 分</small></h2>
       {section.items.map((item) => {
         const type = examTypeById.get(item.type);
+        const sol = questionSolution(paper.year, item.id);
         const related = textbookLinks.filter(({ unit }) => unit.question === item.id);
         return (
-          <section class="reference-item" id={'q-' + item.id}>
-            <h3><span class="paper-question-number">{questionLabel(item.id)}</span>{item.title}</h3>
-            <p class="reference-note">
-              <a href={typeHref(item.type)}>{type?.title}</a>
-              {item.score !== undefined && <span>　{item.score} 分</span>}
+          <section class="reference-item" id={'q-' + item.id} data-question-card>
+            <div class="question-head">
+              <h3>
+                <span class="paper-question-number">{questionLabel(item.id)}</span>
+                {item.title}
+              </h3>
+              {item.score !== undefined ? (
+                <span class="score-tag score-tag--verified tabular">{item.score} 分</span>
+              ) : (
+                <span class="score-tag score-tag--pending" title={item.scoreNote || '单题分值待核扫描原卷'}>
+                  分值待核
+                </span>
+              )}
+            </div>
+            <p class="reference-note question-meta">
+              <span>{paper.year} 年卷 · {section.name} · {questionLabel(item.id)}</span>
+              {type && <a href={typeHref(item.type)}>{type.title}</a>}
+              {item.scoreNote && <span class="score-note-inline">{item.scoreNote}</span>}
             </p>
-            <p>{item.focus}</p>
-            {paper.year === 2026 && <ExamStudyExample question={item.id} />}
-            {paper.year === 2026 && item.id === '6' && (
-              <p class="reference-note">义项有分歧。<a href={SITE.base + '/exams/2026-real-analysis/#q6-notes'}>查看两种解析</a></p>
+            <p class="question-focus">{item.focus}</p>
+            {sol && (
+              <dl class="reference-dl solution-dl" data-answer-block>
+                <div>
+                  <dt>参考作答</dt>
+                  <dd>{sol.answer}</dd>
+                </div>
+                <div>
+                  <dt>得分依据</dt>
+                  <dd>{sol.evidence}</dd>
+                </div>
+                {sol.note && (
+                  <div class="solution-divergence">
+                    <dt>分歧与说明</dt>
+                    <dd>
+                      {sol.note}
+                      {paper.year === 2026 && item.id === '6' && (
+                        <> <a href={SITE.base + '/exams/2026-real-analysis/#q6-notes'}>查看完整辨析 →</a></>
+                      )}
+                    </dd>
+                  </div>
+                )}
+              </dl>
             )}
+            {paper.year === 2026 && <ExamStudyExample question={item.id} />}
             {related.length > 0 && (
               <ul class="reference-links" aria-label="关联教材">
                 {related.map(({ volume, unit }) => (
-                  <li><a href={SITE.base + '/textbooks/volumes/' + volume.id + '/#unit-' + unit.number}>{volume.title} · {unit.title}</a></li>
+                  <li><a href={SITE.base + '/textbooks/volumes/' + volume.id + '/#unit-' + unit.number}>教材关联：{volume.title} · {unit.title}</a></li>
                 ))}
               </ul>
             )}
@@ -107,10 +154,28 @@ const textbookLinks = volumes.flatMap((volume) => volume.units
   ))}
   {publicReferences.length > 0 && (
     <footer class="reference-section">
-      <h2>参考资料</h2>
+      <h2>核验与参考资料</h2>
       <ul class="reference-links">
-        {publicReferences.map((reference) => <li><a href={reference.url}>{reference.label}</a></li>)}
+        {source && <li><a href={source.viewUrl} target="_blank" rel="noopener noreferrer">{source.name} ↗</a></li>}
+        {publicReferences.map((reference) => (
+          <li><a href={reference.url} target="_blank" rel="noopener noreferrer">{reference.label} ↗</a></li>
+        ))}
       </ul>
     </footer>
   )}
 </ResearchReferenceLayout>
+
+<script is:inline>
+  (() => {
+    const btn = document.getElementById('toggle-paper-answers');
+    const blocks = Array.from(document.querySelectorAll('[data-answer-block]'));
+    if (!btn || blocks.length === 0) return;
+    let shown = true;
+    btn.addEventListener('click', () => {
+      shown = !shown;
+      blocks.forEach((el) => { el.hidden = !shown; });
+      btn.setAttribute('aria-pressed', String(shown));
+      btn.textContent = shown ? '隐藏参考答案' : '显示参考答案';
+    });
+  })();
+</script>

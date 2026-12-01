@@ -1,7 +1,9 @@
 ---
 import ResearchReferenceLayout from '../../../layouts/ResearchReferenceLayout.astro';
 import { SITE } from '../../../data/site';
-import { examPapers, examTypes, questionHref, questionLabel } from '../../../data/exam-research';
+import {
+  examPapers, examTypes, questionHref, questionLabel, questionSolution,
+} from '../../../data/exam-research';
 import volumes from '../../../data/textbook-studies.json';
 
 export function getStaticPaths() {
@@ -15,7 +17,11 @@ interface Props {
 const { type } = Astro.props;
 const cases = [...examPapers].reverse().flatMap((paper) => paper.items
   .filter((item) => item.type === type.id)
-  .map((item) => ({ year: paper.year, ...item })));
+  .map((item) => ({
+    year: paper.year,
+    solution: questionSolution(paper.year, item.id),
+    ...item,
+  })));
 const units = volumes.flatMap((volume) => volume.units
   .filter((unit) => unit.type === type.id)
   .map((unit) => ({ volume, unit })));
@@ -27,16 +33,38 @@ const units = volumes.flatMap((volume) => volume.units
   backLabel="全部题型"
 >
   <section class="reference-section" aria-labelledby="case-heading">
-    <h2 id="case-heading">历年真题对照</h2>
+    <div class="reference-heading-line">
+      <h2 id="case-heading">历年真题对照</h2>
+      <span class="reference-note tabular">2021—2026 共 {cases.length} 题 · 点击题号直达原卷精析</span>
+    </div>
     <div class="reference-table" tabindex="0" role="region" aria-labelledby="case-heading">
       <table>
-        <thead><tr><th scope="col">卷次与题号</th><th scope="col">考查材料</th><th scope="col">本题作答要求</th></tr></thead>
+        <thead>
+          <tr>
+            <th scope="col">卷次与题号</th>
+            <th scope="col" data-type="number">分值</th>
+            <th scope="col">考查材料</th>
+            <th scope="col">作答要求与得分依据</th>
+          </tr>
+        </thead>
         <tbody>
           {cases.map((item) => (
             <tr>
-              <th scope="row"><a href={questionHref(item.year, item.id)}>{item.year} · {questionLabel(item.id)}</a></th>
-              <td>{item.title}</td>
-              <td>{item.focus}</td>
+              <th scope="row">
+                <a href={questionHref(item.year, item.id)}>{item.year} · {questionLabel(item.id)}</a>
+              </th>
+              <td class="reference-score tabular" data-value={item.score ?? -1}>
+                {item.score !== undefined ? `${item.score} 分` : '待核'}
+              </td>
+              <td><strong>{item.title}</strong></td>
+              <td>
+                <div>{item.focus}</div>
+                {item.solution && (
+                  <div class="type-basis-note">
+                    <strong>得分依据：</strong>{item.solution.evidence}
+                  </div>
+                )}
+              </td>
             </tr>
           ))}
         </tbody>

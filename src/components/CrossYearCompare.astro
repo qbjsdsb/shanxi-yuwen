@@ -1,0 +1,345 @@
+---
+import {
+  examMajorQuestionCount,
+  examPapers,
+  examQuestionCount,
+  questionHref,
+  questionLabel,
+  questionSolution,
+  typeHref,
+} from '../data/exam-research';
+
+interface CompareRow {
+  year: number;
+  id: string;
+  score: string;
+  title: string;
+  mode: string;
+  evidence: string;
+}
+
+interface CompareTab {
+  id: string;
+  label: string;
+  typeLink: string;
+  typeTitle: string;
+  summary: string;
+  modeHeader: string;
+  rows: CompareRow[];
+}
+
+function findItem(year: number, id: string) {
+  return examPapers.find((p) => p.year === year)?.items.find((i) => i.id === id);
+}
+
+function scoreLabel(year: number, id: string): string {
+  const it = findItem(year, id);
+  if (!it) return '—';
+  if (it.score !== undefined) return `${it.score} 分`;
+  return it.scoreNote ? `待核（${it.scoreNote.replace(/，单题待核原卷$/, '')}）` : '待核';
+}
+
+function row(year: number, id: string, mode: string, evidenceOverride?: string): CompareRow {
+  const it = findItem(year, id);
+  const sol = questionSolution(year, id);
+  return {
+    year,
+    id,
+    score: scoreLabel(year, id),
+    title: it?.title ?? '',
+    mode,
+    evidence: evidenceOverride ?? sol?.evidence ?? it?.focus ?? '',
+  };
+}
+
+const tabs: CompareTab[] = [
+  {
+    id: 'commentary',
+    label: '文学短评',
+    typeLink: typeHref('commentary'),
+    typeTitle: '文学短评赏析',
+    summary: '分值稳定在 10 分（2023/2025 单题待核原卷，所属文学阅读均合 15 分），字数门槛自 2022 起由 100 字提至 150 字，选题方式在“多选一点评”与“指定句”间切换。',
+    modeHeader: '选题与字数要求',
+    rows: [
+      row(2026, '12-2', '两句点评二选一 · 不少于 150 字', '口头禅路径须对读三个不同场景；难忘/遗忘路径须并置“我”与白大爷的行动证据并落回人生境界。'),
+      row(2025, '12-2', '两句点评二选一 · 不少于 150 字', '选取文中两处具体物象或亲情细节分别分析，再说明它们如何支撑所选点评。'),
+      row(2024, '12-2', '指定诗句（不可自选）· 不少于 150 字', '紧扣给定诗句，拆解副连长与通讯员的“少年”与“有志”，把个人选择连成群像证据。'),
+      row(2023, '15-2', '三句点评任选一句 · 不少于 150 字', '选取两处有差别的厨房物件或饮食记忆，说明味觉、物件与思母情感的关联。'),
+      row(2022, '15-2', '三句点评任选一句作开头 · 不少于 150 字', '结合罗天福落泪、花样擀饼、唱戏等动作与语言细节，解释普通人身上动人之处。'),
+      row(2021, '15-2', '人物/主题/语言三角度自选 · 不少于 100 字', '在前后不同场景定位同一线索（如歌声），串联人物变化与“家乡”主旨。'),
+    ],
+  },
+  {
+    id: 'visual',
+    label: '图文说明',
+    typeLink: typeHref('visual'),
+    typeTitle: '图文介绍与解说',
+    summary: '2021–2023 位于第 14 题独立微写作（多图任选讲解）；2024 起并入第 15（2）题非连阅读，固定为依据图例/实物图做有序客观说明（不少于 80 字）。',
+    modeHeader: '呈现形态与字数',
+    rows: [
+      row(2026, '15-2', '平面示意图 · 不少于 80 字', '落实三项设计原则，按明确空间顺序说明出入口、原树及各设施分区，让人据文能画草图。'),
+      row(2025, '15-2', '实物结构图（图 3）· 不少于 80 字', '按“总体—构成—用途”顺序准确嵌入 58.3 米、3.35 米等原始数据与部位名称。'),
+      row(2024, '15-2', '文物图 + 档案卡 · 不少于 80 字', '联读图文，按整体到局部写出商代青铜龙形觥的高 19cm、长 44cm、造型构件与用途。'),
+      row(2023, '14', '三图任选一幅配音解说 · 不少于 80 字', '交代画面主角（熊猫）动作、南北夏至食物及背后的节俗寓意。'),
+      row(2022, '14', '两图任选一幅推荐配图 · 约 80 字', '先描画面要素与文字标语，再说明其如何贴合社区音乐数字资源库首页定位。'),
+      row(2021, '14', '两幅公益广告画任选讲解 · 约 80 字', '依次交代构图主体、传统元素与标语，落回社会主义核心价值观寓意。'),
+    ],
+  },
+  {
+    id: 'books',
+    label: '整本书阅读',
+    typeLink: typeHref('books'),
+    typeTitle: '名著阅读',
+    summary: '由 2021 年 3 分表格补空、2022 年 5 分三选一，升级至 2024–2026 年 6 分（位于“文学之约”第 11 题），愈发强调“读书方法 + 具体情节切片 + 个人体悟”。',
+    modeHeader: '备选范围与形式',
+    rows: [
+      row(2026, '11', '红岩/西游/钢铁三选一 · 不少于 80 字', '紧扣所选书目对应提示语，写出具体人物事件切片（如竹签/挖壁、三借芭蕉扇）与阅读感悟。'),
+      row(2025, '11', '西游/红星/简·爱三选一 · 附方法锦囊', '将所选书目、关注点、阅读方法与具体情节（如三打白骨精对照真假美猴王）相互印证。'),
+      row(2024, '11-2', '红岩/祥子/海底三选一 · 推荐语（另含 11-1 开头比较 2 分）', '面向准初一读者，点出作品代表情节与阅读吸引力。'),
+      row(2023, '5', '朝花/祥子/艾青三选一 · 不少于 50 字', '以具体人物事件说明从作品中获得的“力量”及对自身的实际帮助。'),
+      row(2022, '5', '钢铁/西游/简·爱三选一 · 不少于 50 字', '点明人物与原著情节，说明“理想”怎样引领人物在困境中持续前行。'),
+      row(2021, '4', '红星/红岩摘录二选一 · 读书笔记表格', '辨认出处，依据片段中人物话语或行动写出信念启示。'),
+    ],
+  },
+  {
+    id: 'argument',
+    label: '议论文与思辨',
+    typeLink: typeHref('argument-evidence'),
+    typeTitle: '议论文论据与结构',
+    summary: '2021–2023 依托寓言、书信或哲理短文写 100 字议论段；2024 起独立为“现实之思”规范议论文板块（Q13–14 合计 10 分），聚焦论证导图、论据匹配与小组讨论。',
+    modeHeader: '命题结构变化',
+    rows: [
+      row(2026, '14', '规范议论文小组讨论（配 Q13 导图 4 分）', '举例印证分论点、辨明首段引文作用并归纳“论据使用目的要明确”等论证原则。'),
+      row(2025, '14', '规范议论文合理性探究（配 Q13 导图）', '结合具体段落事例（闻一多、苏轼等），交代论据怎样支撑对应分论点。'),
+      row(2024, '14', '规范议论文拟题说明（配 Q13 补论据 4 分）', '比较论点式与论题式标题，说明标题如何帮助读者准确把握中心论点。'),
+      row(2023, '7', '哲理散文生发议论段 · 不少于 100 字', '明确观点并选事实阐述如何找到破解难题的“芝麻”，写出因果推理。'),
+      row(2022, '7', '书信故事生发议论段 · 不少于 100 字', '从莫言书信提炼主张，用具体经历论证面对艰难时刻如何坚守。'),
+      row(2021, '7', '寓言故事生发议论段 · 不少于 100 字', '由煤篮盛水寓意提出读书观点，结合生活积累展开说理。'),
+    ],
+  },
+  {
+    id: 'speech',
+    label: '综合建言与发言',
+    typeLink: typeHref('speech'),
+    typeTitle: '情境发言与建言',
+    summary: '固定压轴于非连续性文本末题（2021–2023 为 Q16 末问，2024–2026 为 Q15(3) 8 分），核心要求是“特定身份 + 整合多则材料 + 回应具体对象/写作提示”。',
+    modeHeader: '交际身份与门槛',
+    rows: [
+      row(2026, '15-3', '社区居民建言 · 不少于 100 字', '逐项落实公园命名理由、建设好处与精细化管理措施，回扣全部图文材料。'),
+      row(2025, '15-3', '活动主持人总结发言 · 不少于 100 字', '串联三则材料中的青年行动实例，结合材料一对青春的界定发出行动呼吁。'),
+      row(2024, '15-3', '山西中学生回帖邀约 · 不少于 100 字', '整合四则博物馆材料，回应外省同学“组团去哪里”，写出可落地的游览看点。'),
+      row(2023, '16-2', '主持人总结发言 · 不少于 150 字', '整合三个小组成果，说明现代科技如何赋能传统文化并落实青年责任。'),
+      row(2022, '16-3', '成果汇报会收束发言 · 不少于 100 字', '以载人航天技术突破与航天员事迹为据，表达敬意并回扣青年使命。'),
+      row(2021, '16-3', '班会“红星”小组组长发言', '针对组员具体困惑，结合心理复原力材料给出可行调节做法。'),
+    ],
+  },
+  {
+    id: 'classical',
+    label: '古诗文与第 2 题',
+    typeLink: typeHref('poetry'),
+    typeTitle: '古诗词赏析',
+    summary: '默写六年稳居 10 分，2026 首次加入 2 空全开放哲理连续句；第 2 题由 2021–2025 书法题（2 分）于 2026 转向《诗经·蒹葭》古诗赏析（3 分）。',
+    modeHeader: '卷位与考查演变',
+    rows: [
+      row(2026, '2', '3.0 第 2 题 · 首取消书法改考《蒹葭》赏析', '由芦苇、霜露、秋水画面推及追寻而不得的怅惘，需同时写出画面与情感缘由。'),
+      row(2025, '2', '3.0 第 2 题 · 《木兰诗》书法补写情感词', '依据书法所录木兰归家动作，判断贴合语境的心情词。'),
+      row(2024, '2', '3.0 第 2 题 · 周恩来题词定向提取四字词', '从原图题词准确识别“鉴湖女侠”填入秋瑾诗句点评，非开放发挥。'),
+      row(2023, '10', '2.0 第 10 题 · 《过零丁洋》心志赏析', '先摘录符合条件的一联，再阐释“丹心”“汗青”与舍生守志的关联。'),
+      row(2022, '10', '2.0 第 10 题 · 《酬乐天》摘句批注', '准确摘录哲理联，再写出由“沉舟/病树”对照生发的新陈代谢之理。'),
+      row(2021, '11', '2.0 第 11 题 · 《渔家傲》与《北冥有鱼》大鹏对比', '分清词中情志追求与散文中大鹏形体行程特点，逐格对应填写。'),
+    ],
+  },
+];
+---
+
+<section class="band" id="cross-year">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="kicker">按题型跨年对照</p>
+        <h2 class="section-title">核心高频题型六年演变对照（2021—2026）</h2>
+      </div>
+      <a class="more-link" href={typeHref('commentary')}>全部 25 类题型讲评 →</a>
+    </div>
+
+    <p class="cy-scope-note tabular">
+      <strong>统计口径：</strong>2021—2026 六套卷共 <strong>{examMajorQuestionCount} 道大题</strong>（2021–2023 各 17 题，2024–2026 各 16 题），按独立作答要求拆分为 <strong>{examQuestionCount} 条作答任务</strong>。下表呈现各年份卷面作答要求的变化，实际得分难度仍须结合当年阅卷数据综合判断。
+    </p>
+
+    <div class="cy-shell" data-cy-root>
+      <div class="ic-tabs" role="tablist" aria-label="按核心题型切换跨年对照表">
+        {tabs.map((tab, idx) => (
+          <button
+            type="button"
+            class="ic-tab"
+            role="tab"
+            id={`cy-tab-${tab.id}`}
+            data-cy-tab={tab.id}
+            aria-controls={`cy-panel-${tab.id}`}
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            tabindex={idx === 0 ? '0' : '-1'}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {tabs.map((tab, idx) => (
+        <div
+          class="cy-panel"
+          role="tabpanel"
+          id={`cy-panel-${tab.id}`}
+          data-cy-panel={tab.id}
+          aria-labelledby={`cy-tab-${tab.id}`}
+          hidden={idx !== 0}
+        >
+          <div class="cy-panel-head">
+            <p>{tab.summary}</p>
+            <a class="text-link" href={tab.typeLink}>查看「{tab.typeTitle}」教法 →</a>
+          </div>
+
+          <div class="table-wrap" tabindex="0" role="region" aria-label={`${tab.label}2021至2026年跨年真题对照表`}>
+            <table class="data-table">
+              <caption class="visually-hidden">{tab.label} 2021–2026 跨年真题对照表</caption>
+              <thead>
+                <tr>
+                  <th scope="col" data-type="number">卷次与题号</th>
+                  <th scope="col">分值</th>
+                  <th scope="col">选文 / 题面</th>
+                  <th scope="col">{tab.modeHeader}</th>
+                  <th scope="col">所需文本证据与作答要点</th>
+                </tr>
+              </thead>
+              <tbody>
+                {tab.rows.map((r) => (
+                  <tr>
+                    <td data-value={r.year} class="cy-q-cell">
+                      <a href={questionHref(r.year, r.id)}>
+                        <strong class="tabular">{r.year}</strong> · {questionLabel(r.id)}
+                      </a>
+                    </td>
+                    <td class="tabular cy-score-cell">{r.score}</td>
+                    <td><strong>{r.title}</strong></td>
+                    <td>{r.mode}</td>
+                    <td class="cy-ev-cell">{r.evidence}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .cy-scope-note {
+    margin: -0.75rem 0 1.4rem;
+    padding: 0.72rem 0.95rem;
+    border-inline-start: 2px solid var(--rule-strong);
+    background: var(--bg-subtle);
+    font-size: 0.85rem;
+    line-height: 1.66;
+    color: var(--ink-secondary);
+  }
+
+  .cy-scope-note strong {
+    color: var(--ink);
+  }
+
+  .cy-panel[hidden] {
+    display: none;
+  }
+
+  .cy-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.45rem 1.5rem;
+    margin: 1rem 0 0.75rem;
+  }
+
+  .cy-panel-head p {
+    margin: 0;
+    max-inline-size: 66ch;
+    font-size: 0.88rem;
+    color: var(--ink-secondary);
+  }
+
+  .cy-panel-head a {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .cy-panel-head a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .cy-q-cell {
+    white-space: nowrap;
+  }
+
+  .cy-q-cell a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .cy-q-cell a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .cy-score-cell {
+    white-space: nowrap;
+    font-size: 0.83rem;
+    color: var(--ink-secondary);
+  }
+
+  .cy-ev-cell {
+    color: var(--ink-secondary);
+    min-inline-size: 16rem;
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    document.querySelectorAll('[data-cy-root]').forEach((root) => {
+      const tabs = Array.from(root.querySelectorAll('[data-cy-tab]'));
+      const panels = Array.from(root.querySelectorAll('[data-cy-panel]'));
+      function selectTab(tab) {
+        const id = tab.getAttribute('data-cy-tab') || '';
+        tabs.forEach((t) => {
+          const on = t === tab;
+          t.setAttribute('aria-selected', String(on));
+          t.setAttribute('tabindex', on ? '0' : '-1');
+        });
+        panels.forEach((p) => {
+          p.hidden = p.getAttribute('data-cy-panel') !== id;
+        });
+        tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+      tabs.forEach((tab, idx) => {
+        tab.addEventListener('click', () => selectTab(tab));
+        tab.addEventListener('keydown', (e) => {
+          let nextIdx = -1;
+          if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+          else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+          else if (e.key === 'Home') nextIdx = 0;
+          else if (e.key === 'End') nextIdx = tabs.length - 1;
+          if (nextIdx >= 0) {
+            e.preventDefault();
+            tabs[nextIdx].focus();
+            selectTab(tabs[nextIdx]);
+          }
+        });
+      });
+    });
+  })();
+</script>
