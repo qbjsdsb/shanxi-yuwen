@@ -12,11 +12,10 @@ export const SITE = {
 };
 
 export const NAV_ITEMS = [
-  { label: '中考调研', href: '/shanxi-yuwen/research/' },
-  { label: '新版教材', href: '/shanxi-yuwen/textbooks/' },
-  { label: '考情雷达', href: '/shanxi-yuwen/radar/' },
-  { label: '逐课教研', href: '/shanxi-yuwen/lessons/' },
-  { label: '试卷真题', href: '/shanxi-yuwen/exams/' },
-  { label: '资料云库', href: '/shanxi-yuwen/downloads/' },
-  { label: '教研汇报', href: '/shanxi-yuwen/briefings/' },
+  { label: '教材研究', href: SITE.base + '/textbooks/' },
+  { label: '山西真题', href: SITE.base + '/exams/' },
+  { label: '中考考情', href: SITE.base + '/research/' },
+  { label: '逐课教研', href: SITE.base + '/lessons/' },
+  { label: '教研汇报', href: SITE.base + '/briefings/' },
+  { label: '资料下载', href: SITE.base + '/downloads/' },
 ];

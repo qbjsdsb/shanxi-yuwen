@@ -1,45 +1,90 @@
 ---
-import { getCollection, render } from 'astro:content';
-import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { render, type CollectionEntry } from 'astro:content';
+import ResearchReferenceLayout from '../../layouts/ResearchReferenceLayout.astro';
+import LegacyRedirect from '../../components/LegacyRedirect.astro';
+import { lessonAnchor, lessonGroups } from '../../data/lesson-groups';
 import { SITE } from '../../data/site';
 import resources from '../../data/resources.json';
 
 export async function getStaticPaths() {
-  const entries = await getCollection('lessons');
-  return entries.map((entry) => ({
+  return (await lessonGroups()).flatMap((group) => group.map((entry) => ({
     params: { id: entry.id },
-    props: { entry },
-  }));
+    props: { entry, group },
+  })));
 }
 
-const { entry } = Astro.props;
-const { Content, headings } = await render(entry);
+interface Props {
+  entry: CollectionEntry<'lessons'>;
+  group: CollectionEntry<'lessons'>[];
+}
 
-const driveDoc = resources.files.find((f) => {
-  if (entry.id.includes('research')) return f.name.includes('01_夜雨寄北_教研全案');
-  if (entry.id.includes('script')) return f.name.includes('08_夜雨寄北_终极定稿逐字稿');
-  if (entry.id.includes('transcript')) return f.name.includes('03_马玉炜_夜雨寄北');
-  return false;
-});
+const { entry, group } = Astro.props;
+const primary = group[0];
+const merged = entry.id === primary.id;
+const documents = merged ? await Promise.all(group.map(async (lesson) => {
+  const { Content } = await render(lesson);
+  return { lesson, Content, anchor: lessonAnchor(lesson) };
+})) : [];
 
-const metaItems = [
-  { label: '学段 / 单元', value: `${entry.data.grade}${entry.data.unit ? ` · ${entry.data.unit}` : ''}` },
-  { label: '篇目与作者', value: `《${entry.data.textName}》${entry.data.author ? ` ${entry.data.author}` : ''}` },
-  { label: '体裁 / 课型', value: `${entry.data.genre} · ${entry.data.lessonType}` },
-  ...(entry.data.duration ? [{ label: '时长适配', value: entry.data.duration }] : []),
-  ...(entry.data.examLink ? [{ label: '考情衔接', value: entry.data.examLink }] : []),
-  { label: '更新日期', value: entry.data.updatedAt },
-];
+const title = '《' + primary.data.textName + '》逐课教研';
+const canonical = SITE.base + '/lessons/' + primary.id + '/';
+const downloads: Record<string, string> = {
+  'g7a-yeyujibei-research': '01_夜雨寄北_教研全案',
+  'g7a-yeyujibei-script': '08_夜雨寄北_终极定稿逐字稿',
+  'g7a-yeyujibei-transcript': '03_马玉炜_夜雨寄北',
+};
 ---
-<ArticleLayout
-  title={entry.data.title}
-  subtitle={entry.data.summary}
-  kicker={`${entry.data.grade} · ${entry.data.lessonType}`}
-  backHref={`${SITE.base}/lessons/`}
-  backLabel="逐课备课库"
-  headings={headings}
-  driveUrl={driveDoc?.viewUrl || resources.folders.lessons.url}
-  metaItems={metaItems}
->
-  <Content />
-</ArticleLayout>
+{merged ? (
+  <ResearchReferenceLayout
+    title={title}
+    description={group.map((lesson) => lesson.data.lessonType).join(' · ')}
+    backHref={SITE.base + '/lessons/'}
+    backLabel="逐课教研"
+  >
+    <p slot="header">{primary.data.grade} · {primary.data.unit ?? primary.data.genre} · {primary.data.author}</p>
+    <nav slot="header" aria-label="课例资料">
+      <ul class="reference-links">
+        {documents.map(({ lesson, anchor }) => (
+          <li><a href={'#' + anchor}>{lesson.data.lessonType}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    {documents.map(({ lesson, Content, anchor }, idx) => {
+      const file = downloads[lesson.id] && resources.files.find((item) => item.name.includes(downloads[lesson.id]));
+      return (
+        <section class="reference-section" id={anchor}>
+          <details class="editorial-disclosure" open={idx === 0}>
+            <summary>
+              <strong>{lesson.data.lessonType}</strong>
+              {lesson.data.duration && <small>{lesson.data.duration}</small>}
+            </summary>
+            <div class="disclosure-body">
+              {file && <a class="text-link" href={file.viewUrl}>打开原稿 ↗</a>}
+              <div class="prose lesson-prose"><Content /></div>
+            </div>
+          </details>
+        </section>
+      );
+    })}
+  </ResearchReferenceLayout>
+) : <LegacyRedirect href={canonical + '#' + lessonAnchor(entry)} preserveHash />}
+<script>
+  function showLessonDocument() {
+    const id = location.hash.slice(1);
+    if (!id) return;
+    const target = document.getElementById(id);
+    const details = target?.querySelector('details') ?? target?.closest('details');
+    if (details instanceof HTMLDetailsElement) {
+      details.open = true;
+      target?.scrollIntoView();
+    }
+  }
+  showLessonDocument();
+  window.addEventListener('hashchange', showLessonDocument);
+</script>
+
+<style>
+  summary small { margin-inline-start: 0.8rem; color: var(--ink-secondary); }
+  .lesson-prose { max-inline-size: 52rem; padding-block-start: 0.75rem; }
+</style>

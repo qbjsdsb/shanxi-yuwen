@@ -1,0 +1,28 @@
+---
+interface Props {
+  href: string;
+  anchors?: Record<string, string>;
+  preserveHash?: boolean;
+}
+
+const { href, anchors = {}, preserveHash = false } = Astro.props;
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="canonical" href={new URL(href.split('#')[0], Astro.site)} />
+    <title>页面已合并 · 三晋语研</title>
+    <script is:inline define:vars={{ href, anchors, preserveHash }}>
+      const hash = location.hash;
+      const target = Object.hasOwn(anchors, hash)
+        ? anchors[hash]
+        : preserveHash && hash ? href.split('#')[0] + hash : href;
+      location.replace(target);
+    </script>
+    <noscript><meta http-equiv="refresh" content={'0;url=' + href} /></noscript>
+  </head>
+  <body><p><a href={href}>打开合并后的页面</a></p></body>
+</html>

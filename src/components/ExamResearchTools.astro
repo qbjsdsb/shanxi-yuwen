@@ -1,0 +1,571 @@
+---
+import SoloWorkbench from './SoloWorkbench.astro';
+import { SITE } from '../data/site';
+import books from '../data/books-12.json';
+
+const pacingPresets = {
+  standard: {
+    label: '标准稳健型（105–112+）',
+    summary: '五段黄金节奏：25 + 30 + 30 + 55 + 10 分钟，预留充足复核时间。',
+    segments: [
+      { id: 'classical', name: '一、古典之美', score: '27分', mins: 25, clock: '00:00–00:25', color: 'var(--accent)', words: '默写+古诗+文言', tip: '默写 3m + 古诗微赏析 4m + 课内外文言 18m；先拿最确定的分值稳住心态。' },
+      { id: 'literature', name: '二、文学之约', score: '27分', mins: 30, clock: '00:25–00:55', color: 'var(--indigo)', words: '名著≥80 + 短评≥150', tip: '基础语用 5m + 名著 6 分（7m） + 文学大阅读 15 分（18m，10 分短评写足 190–220 字）。' },
+      { id: 'reality', name: '三、现实之思', score: '26分', mins: 30, clock: '00:55–01:25', color: 'var(--jade)', words: '说明≥80 + 建言≥100', tip: '议论文 10 分（12m） + 非连 3 题 16 分（18m，图文说明核对顺序和数据，建言回应具体对象）。' },
+      { id: 'essay', name: '四、心灵之旅', score: '40分', mins: 55, clock: '01:25–02:20', color: 'var(--ink)', words: '大作文≥600（建议720）', tip: '审题定轨列提纲 8m + 卷面工整行楷成文 45m（650–750 字） + 标题与字数核对 2m。' },
+      { id: 'review', name: '全卷复核', score: '护航', mins: 10, clock: '02:20–02:30', color: 'var(--ochre)', words: '零错字终审', tip: '核对默写用字、微写作字数与作文标题。' },
+    ],
+  },
+  sprint: {
+    label: '思辨攻坚型（冲 112+）',
+    summary: '压缩基础用时，把更多精雕时间投入 10 分短评、8 分建言与思辨作文立意。',
+    segments: [
+      { id: 'classical', name: '一、古典之美', score: '27分', mins: 22, clock: '00:00–00:22', color: 'var(--accent)', words: '高频速准', tip: '扎实底盘速通默写与迁移字典，文言对比精练踩点。' },
+      { id: 'literature', name: '二、文学之约', score: '27分', mins: 35, clock: '00:22–00:57', color: 'var(--indigo)', words: 'SOLO 冲 9–10 分', tip: '留足 15 分钟精磨 Q12(2) 文学短评：2–3 处原文短切片 + 双重对照 + 哲理收束。' },
+      { id: 'reality', name: '三、现实之思', score: '26分', mins: 33, clock: '00:57–01:30', color: 'var(--jade)', words: '逻辑严密满采分', tip: '精校议论文论证补白与 Q15(3) 跨材料建言的层次感与可落地性。' },
+      { id: 'essay', name: '四、心灵之旅', score: '40分', mins: 52, clock: '01:30–02:22', color: 'var(--ink)', words: '700–780 字升格', tip: '60 秒定轨，8 分钟搭好“个人→社会→家国”递进提纲，44 分钟一气呵成。' },
+      { id: 'review', name: '全卷复核', score: '护航', mins: 8, clock: '02:22–02:30', color: 'var(--ochre)', words: '细节清零', tip: '复核易错偏旁、标点与大作文首尾呼应，稳保 3 分书写溢价。' },
+    ],
+  },
+  safe: {
+    label: '作文慢写护航型',
+    summary: '适合写字较慢或容易作文收尾仓促的同学：前卷果断止损，确保 60 分钟写完大作文。',
+    segments: [
+      { id: 'classical', name: '一、古典之美', score: '27分', mins: 22, clock: '00:00–00:22', color: 'var(--accent)', words: '不恋战', tip: '遇到卡壳虚词先标星跳过，确保第 22 分钟准时进入文学板块。' },
+      { id: 'literature', name: '二、文学之约', score: '27分', mins: 30, clock: '00:22–00:52', color: 'var(--indigo)', words: '达线优先', tip: '名著先写满 95 字三步链；文学短评严格按“观点+两处切片+收束”写足 170 字。' },
+      { id: 'reality', name: '三、现实之思', score: '26分', mins: 28, clock: '00:52–01:20', color: 'var(--jade)', words: '结构清晰', tip: 'Q15(2) 用两句分号 105 字速写；Q15(3) 分点列出 3 条回应不超时。' },
+      { id: 'essay', name: '四、心灵之旅', score: '40分', mins: 62, clock: '01:20–02:22', color: 'var(--ink)', words: '60 分钟稳成篇', tip: '确保 1 小时完整成文窗口，从容写足 650+ 字并保持卷面整洁不涂改。' },
+      { id: 'review', name: '全卷复核', score: '护航', mins: 8, clock: '02:22–02:30', color: 'var(--ochre)', words: '补漏复查', tip: '回头解决前面标星的 1–2 个疑难空，检查默写错字与标题。' },
+    ],
+  },
+};
+
+---
+<section class="band" id="tools">
+  <div class="container">
+    <div class="section-head"><h2 class="section-title">备考工具</h2></div>
+  <details class="editorial-disclosure" id="books-radar">
+    <summary>整本书阅读考查</summary>
+    <div class="disclosure-body">
+      <div class="section-head">
+        <a class="more-link" href={SITE.base + '/exams/types/books/'}>查名著阅读真题 →</a>
+        <div class="books-controls">
+          <div class="tier-group" role="group" aria-label="按题例记录筛选名著">
+            <button type="button" class="tier-btn is-active" data-tier="all">全部</button>
+            <button type="button" class="tier-btn" data-tier="T0">未标注</button>
+            <button type="button" class="tier-btn" data-tier="T1">3 次</button>
+            <button type="button" class="tier-btn" data-tier="T2">1—2 次</button>
+          </div>
+          <label for="books-search" class="visually-hidden">搜索名著书名或情节</label>
+          <input id="books-search" type="search" class="books-search" placeholder="筛书名、读法或情节…" />
+        </div>
+      </div>
+
+      <p class="meta-hint">沿用本站 2021—2026 年整理记录，破折号表示暂无可靠标注。</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="初中语文12部必读名著2021至2026年山西中考考查频次与2027备考梯队表">
+        <table class="data-table" id="books-table" data-external-filter="true">
+          <caption class="visually-hidden">初中语文12部必读名著2021至2026年山西中考考查频次与2027备考梯队表</caption>
+          <thead>
+            <tr>
+              <th scope="col">书名</th>
+              <th scope="col">教材册次</th>
+              <th scope="col" data-type="number">六年记录</th>
+              <th scope="col">课标读书方法</th>
+              <th scope="col">阅读线索</th>
+            </tr>
+          </thead>
+          <tbody>
+            {books.map((b) => {
+              const tierCode = b.tier.slice(0, 2);
+              return (
+                <tr
+                  data-tier={tierCode}
+                  data-search={`${b.title} ${b.grade} ${b.tier} ${b.method} ${b.key}`.toLowerCase()}
+                >
+                  <td><strong class="book-title">{b.title}</strong></td>
+                  <td>{b.title === '《水浒传》' ? '旧版九上' : b.title === '《简·爱》' ? '修订版九上、2018 年版九下' : b.grade}</td>
+                  <td data-value={b.count} class="tabular">
+                    <div class="freq-cell">
+                      <strong>{b.count ? b.count + ' 次' : '—'}</strong>
+                      <span class="freq-track" aria-hidden="true">
+                        <span
+                          class:list={['freq-fill', b.count === 0 ? 'freq-fill--zero' : b.count >= 3 ? 'freq-fill--hot' : '']}
+                          style={`inline-size: ${Math.max((b.count / 3) * 100, 12)}%`}
+                        />
+                      </span>
+                    </div>
+                  </td>
+                  <td>{b.method}</td>
+                  <td style="color:var(--ink-secondary);">{b.key}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+
+  <details class="editorial-disclosure" id="solo-workbench">
+    <summary>文学短评四档对照</summary>
+    <div class="disclosure-body"><SoloWorkbench /></div>
+  </details>
+
+  <details class="editorial-disclosure" id="stylometry">
+    <summary>150 分钟答题配速</summary>
+    <div class="disclosure-body">
+      <div class="pacing-block" id="pacing-widget" data-presets={JSON.stringify(pacingPresets)}>
+        <div class="pacing-title-row">
+          <div>
+            <h3>150 分钟答题配速示例</h3>
+            <p class="pacing-summary" id="pacing-summary">{pacingPresets.standard.summary}</p>
+          </div>
+          <div class="ic-tabs" role="tablist" aria-label="选择考场配速策略">
+            <button type="button" class="ic-tab" role="tab" data-preset="standard" aria-selected="true" tabindex="0">标准稳健</button>
+            <button type="button" class="ic-tab" role="tab" data-preset="sprint" aria-selected="false" tabindex="-1">思辨冲 112+</button>
+            <button type="button" class="ic-tab" role="tab" data-preset="safe" aria-selected="false" tabindex="-1">慢写护航</button>
+          </div>
+        </div>
+
+        <div class="pacing-bar" id="pacing-bar" role="group" aria-label="150分钟分板块时间条，点击任意段查看细则">
+          {pacingPresets.standard.segments.map((p, idx) => (
+            <button
+              type="button"
+              class:list={['pacing-seg', idx === 3 && 'is-active']}
+              data-seg-idx={idx}
+              style={`flex: ${p.mins} 0 0; background: ${p.color};`}
+              aria-pressed={idx === 3 ? 'true' : 'false'}
+            >
+              <span class="seg-name">{p.name.replace(/^[一二三四]、/, '')}</span>
+              <span class="tabular seg-min">{p.mins}m</span>
+            </button>
+          ))}
+        </div>
+
+        <div class="pacing-detail" id="pacing-detail" aria-live="polite">
+          <div class="pd-head">
+            <strong id="pd-name">{pacingPresets.standard.segments[3].name}</strong>
+            <span class="badge badge--accent tabular" id="pd-clock">{pacingPresets.standard.segments[3].clock}</span>
+            <span class="badge tabular" id="pd-meta">{pacingPresets.standard.segments[3].score} · {pacingPresets.standard.segments[3].mins} 分钟 · {pacingPresets.standard.segments[3].words}</span>
+          </div>
+          <p id="pd-tip">{pacingPresets.standard.segments[3].tip}</p>
+        </div>
+
+        <ol class="pacing-list" id="pacing-list">
+          {pacingPresets.standard.segments.map((p, idx) => (
+            <li class:list={[idx === 3 && 'is-active']} data-seg-card={idx}>
+              <div class="pacing-li-head">
+                <span class="pacing-dot" style={`background:${p.color};`} aria-hidden="true" />
+                <strong>{p.name}</strong>
+                <span class="tabular pacing-min">{p.mins} 分钟</span>
+              </div>
+              <div class="pacing-li-clock tabular">{p.clock} · {p.score}</div>
+              <p>{p.tip}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </details>
+  </div>
+</section>
+
+<style>
+  #tools, .editorial-disclosure { scroll-margin-top: 5.5rem; }
+  .editorial-disclosure + .editorial-disclosure { margin-block-start: 0.65rem; }
+  .meta-hint {
+    font-size: 0.82rem;
+    color: var(--ink-tertiary);
+  }
+
+  /* 名著控制区 */
+  .books-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem 1.25rem;
+  }
+
+  .tier-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+  }
+
+  .tier-btn {
+    min-block-size: 1.95rem;
+    padding: 0.2rem 0.1rem;
+    border: 0;
+    border-block-end: 2px solid transparent;
+    background: transparent;
+    color: var(--ink-tertiary);
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.16s, color 0.16s;
+  }
+
+  .tier-btn:hover { color: var(--ink); }
+
+  .tier-btn.is-active {
+    color: var(--accent);
+    border-block-end-color: var(--accent);
+  }
+
+  .books-search {
+    min-block-size: 2rem;
+    inline-size: min(100%, 13.5rem);
+    padding: 0.24rem 0.55rem;
+    border: 0;
+    border-block-end: 1px solid var(--rule-strong);
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+  }
+
+  .books-search:focus {
+    border-block-end-color: var(--accent);
+    outline: none;
+  }
+
+  .book-title {
+    font-family: var(--font-serif);
+    font-size: 0.94rem;
+  }
+
+  .freq-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+  }
+
+  .freq-track {
+    inline-size: 3.2rem;
+    block-size: 0.36rem;
+    border-radius: 2px;
+    background: var(--bg-muted);
+    overflow: hidden;
+  }
+
+  .freq-fill {
+    display: block;
+    block-size: 100%;
+    border-radius: 2px;
+    background: var(--indigo);
+  }
+
+  .freq-fill--zero { background: var(--accent); opacity: 0.32; }
+  .freq-fill--hot { background: var(--accent); }
+
+  /* 150分钟交互配速带：开放书版排布 */
+  .pacing-block {
+    padding-block-start: 1.25rem;
+    border-block-start: 1.5px solid var(--ink);
+  }
+
+  .pacing-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 0.75rem 1.5rem;
+    margin-block-end: 1.15rem;
+  }
+
+  .pacing-title-row h3 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.18rem;
+  }
+
+  .pacing-summary {
+    margin: 0.25rem 0 0;
+    font-size: 0.83rem;
+    color: var(--ink-tertiary);
+  }
+
+  .pacing-bar {
+    display: flex;
+    gap: 3px;
+    block-size: 3.1rem;
+    margin-block-end: 1rem;
+  }
+
+  .pacing-seg {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.08rem;
+    min-inline-size: 2.2rem;
+    padding: 0.2rem 0.35rem;
+    border: 2px solid transparent;
+    border-radius: 2px;
+    color: #FFFFFF;
+    font-family: var(--font-sans);
+    cursor: pointer;
+    opacity: 0.8;
+    transition: opacity 0.16s, border-color 0.16s, flex-grow 0.3s var(--ease-out);
+  }
+
+  .pacing-seg:hover,
+  .pacing-seg.is-active {
+    opacity: 1;
+    border-color: var(--ink);
+  }
+
+  .seg-name {
+    font-size: 0.72rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-inline-size: 100%;
+  }
+
+  .seg-min {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+
+  .pacing-detail {
+    padding: 0.85rem 0;
+    border-block: 1px solid var(--rule-strong);
+    margin-block-end: 1.2rem;
+  }
+
+  .pd-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 0.9rem;
+    margin-block-end: 0.4rem;
+  }
+
+  .pd-head strong {
+    font-family: var(--font-serif);
+    font-size: 1.04rem;
+  }
+
+  .pacing-detail p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--ink-secondary);
+  }
+
+  .pacing-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 0.9rem 1.25rem;
+  }
+
+  .pacing-list li {
+    padding: 0.8rem 0.15rem 0.85rem;
+    border-block-start: 1px solid var(--rule);
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+
+  .pacing-list li:hover {
+    border-block-start-color: var(--ink);
+  }
+
+  .pacing-list li.is-active {
+    border-block-start: 2px solid var(--accent);
+    background: var(--bg);
+    padding-inline: 0.65rem;
+  }
+
+  .pacing-li-head {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-block-end: 0.2rem;
+  }
+
+  .pacing-dot {
+    inline-size: 0.55rem;
+    block-size: 0.55rem;
+    border-radius: 1.5px;
+    flex-shrink: 0;
+  }
+
+  .pacing-min {
+    margin-inline-start: auto;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .pacing-li-clock {
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
+    color: var(--ink-tertiary);
+    margin-block-end: 0.35rem;
+  }
+
+  .pacing-list p {
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.58;
+    color: var(--ink-secondary);
+  }
+
+  @media (max-width: 56rem) {
+    .seg-name { display: none; }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    function showLinkedTool() {
+      const tool = document.getElementById(location.hash.slice(1));
+      if (tool instanceof HTMLDetailsElement && tool.closest('#tools')) {
+        tool.open = true;
+        tool.scrollIntoView();
+      }
+    }
+    showLinkedTool();
+    window.addEventListener('hashchange', showLinkedTool);
+
+    // 1. 12 部名著筛选与检索
+    const tierBtns = Array.from(document.querySelectorAll('.tier-btn'));
+    const bookRows = Array.from(document.querySelectorAll('#books-table tbody tr'));
+    const bookSearch = document.getElementById('books-search');
+    let activeTier = 'all';
+
+    function filterBooks() {
+      const q = (bookSearch?.value || '').trim().toLowerCase();
+      bookRows.forEach((tr) => {
+        const okTier = activeTier === 'all' || tr.dataset.tier === activeTier;
+        const okQ = !q || (tr.dataset.search || '').includes(q);
+        tr.hidden = !(okTier && okQ);
+      });
+    }
+
+    tierBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        tierBtns.forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        activeTier = btn.dataset.tier || 'all';
+        filterBooks();
+      });
+    });
+    bookSearch?.addEventListener('input', filterBooks);
+
+    // 2. 150 分钟交互配速标尺
+    const widget = document.getElementById('pacing-widget');
+    if (!widget) return;
+    let presets = {};
+    try { presets = JSON.parse(widget.dataset.presets || '{}'); } catch {}
+
+    let curPresetKey = 'standard';
+    let curSegIdx = 3;
+
+    const summaryEl = document.getElementById('pacing-summary');
+    const barEl = document.getElementById('pacing-bar');
+    const listEl = document.getElementById('pacing-list');
+    const pdName = document.getElementById('pd-name');
+    const pdClock = document.getElementById('pd-clock');
+    const pdMeta = document.getElementById('pd-meta');
+    const pdTip = document.getElementById('pd-tip');
+
+    function selectSeg(idx) {
+      const preset = presets[curPresetKey];
+      if (!preset) return;
+      curSegIdx = idx;
+      const seg = preset.segments[idx];
+      if (!seg) return;
+
+      if (pdName) pdName.textContent = seg.name;
+      if (pdClock) pdClock.textContent = seg.clock;
+      if (pdMeta) pdMeta.textContent = `${seg.score} · ${seg.mins} 分钟 · ${seg.words}`;
+      if (pdTip) pdTip.textContent = seg.tip;
+
+      barEl?.querySelectorAll('[data-seg-idx]').forEach((b, i) => {
+        const on = i === idx;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+      listEl?.querySelectorAll('[data-seg-card]').forEach((li, i) => {
+        li.classList.toggle('is-active', i === idx);
+      });
+    }
+
+    function applyPreset(key) {
+      const preset = presets[key];
+      if (!preset) return;
+      curPresetKey = key;
+      if (summaryEl) summaryEl.textContent = preset.summary;
+
+      const segBtns = Array.from(barEl?.querySelectorAll('[data-seg-idx]') || []);
+      const segCards = Array.from(listEl?.querySelectorAll('[data-seg-card]') || []);
+
+      preset.segments.forEach((seg, i) => {
+        const btn = segBtns[i];
+        if (btn) {
+          btn.style.flex = `${seg.mins} 0 0`;
+          const minEl = btn.querySelector('.seg-min');
+          if (minEl) minEl.textContent = `${seg.mins}m`;
+        }
+        const card = segCards[i];
+        if (card) {
+          const minEl = card.querySelector('.pacing-min');
+          const clkEl = card.querySelector('.pacing-li-clock');
+          const tipEl = card.querySelector('p');
+          if (minEl) minEl.textContent = `${seg.mins} 分钟`;
+          if (clkEl) clkEl.textContent = `${seg.clock} · ${seg.score}`;
+          if (tipEl) tipEl.textContent = seg.tip;
+        }
+      });
+
+      selectSeg(curSegIdx);
+    }
+
+    const presetTabs = Array.from(widget.querySelectorAll('[data-preset]'));
+    function selectPresetTab(btn) {
+      const key = btn.getAttribute('data-preset') || 'standard';
+      presetTabs.forEach((b) => {
+        const on = b === btn;
+        b.setAttribute('aria-selected', String(on));
+        b.setAttribute('tabindex', on ? '0' : '-1');
+      });
+      btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      applyPreset(key);
+    }
+    presetTabs.forEach((btn, idx) => {
+      btn.addEventListener('click', () => selectPresetTab(btn));
+      btn.addEventListener('keydown', (e) => {
+        let targetIdx = -1;
+        if (e.key === 'ArrowRight') targetIdx = (idx + 1) % presetTabs.length;
+        else if (e.key === 'ArrowLeft') targetIdx = (idx - 1 + presetTabs.length) % presetTabs.length;
+        else if (e.key === 'Home') targetIdx = 0;
+        else if (e.key === 'End') targetIdx = presetTabs.length - 1;
+        if (targetIdx >= 0) {
+          e.preventDefault();
+          presetTabs[targetIdx].focus();
+          selectPresetTab(presetTabs[targetIdx]);
+        }
+      });
+    });
+
+    barEl?.querySelectorAll('[data-seg-idx]').forEach((btn) => {
+      const idx = Number(btn.getAttribute('data-seg-idx') || 0);
+      btn.addEventListener('click', () => selectSeg(idx));
+      btn.addEventListener('mouseenter', () => selectSeg(idx));
+    });
+
+    listEl?.querySelectorAll('[data-seg-card]').forEach((li) => {
+      const idx = Number(li.getAttribute('data-seg-card') || 0);
+      li.addEventListener('click', () => selectSeg(idx));
+    });
+  })();
+</script>

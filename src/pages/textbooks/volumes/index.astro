@@ -1,36 +1,5 @@
 ---
-import ResearchReferenceLayout from '../../../layouts/ResearchReferenceLayout.astro';
+import LegacyRedirect from '../../../components/LegacyRedirect.astro';
 import { SITE } from '../../../data/site';
-import volumes from '../../../data/textbook-studies.json';
 ---
-<ResearchReferenceLayout
-  title="统编初中语文六册单元研究"
-  description="每册梳理六个单元的材料、阅读或表达动作、可观察的学习成果，以及可对读的山西真题。"
-  backHref={SITE.base + '/textbooks/'}
-  backLabel="新版教材"
->
-  <nav class="reference-section" aria-label="教材册次">
-    <ul class="volume-browser">
-      {volumes.map((volume) => (
-        <li>
-          <a href={SITE.base + '/textbooks/volumes/' + volume.id + '/'}>
-            <h2>{volume.title} <span aria-hidden="true">↗</span></h2>
-            <p>{volume.focus}</p>
-          </a>
-        </li>
-      ))}
-    </ul>
-    <p><a href={SITE.base + '/textbooks/new-curriculum-2024-2026/'}>六册版本与编排总览</a></p>
-  </nav>
-</ResearchReferenceLayout>
-
-<style>
-  .volume-browser { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem 1.5rem; margin: 0; padding: 0; list-style: none; }
-  .volume-browser a { display: block; height: 100%; padding-block: 0.95rem; border-block-start: 2px solid var(--rule-strong); text-decoration: none; }
-  .volume-browser a:hover { border-block-start-color: var(--accent); }
-  .volume-browser h2 { display: flex; align-items: baseline; justify-content: space-between; gap: 0.4rem; margin: 0; font: 700 1.24rem/1.4 var(--font-serif); }
-  .volume-browser h2 span { color: var(--accent); }
-  .volume-browser p { margin: 0.45rem 0 0; color: var(--ink-secondary); font-size: 0.88rem; }
-  @media (max-width: 52rem) { .volume-browser { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 33rem) { .volume-browser { grid-template-columns: minmax(0, 1fr); } }
-</style>
+<LegacyRedirect href={SITE.base + '/textbooks/'} />

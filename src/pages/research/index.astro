@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ExamResearchTools from '../../components/ExamResearchTools.astro';
 import EditorialCharts from '../../components/EditorialCharts.astro';
 import PresentationDeck from '../../components/PresentationDeck.astro';
 import { examBriefing } from '../../data/briefings';
@@ -9,14 +10,14 @@ import stats from '../../data/yearly-stats.json';
 import errata from '../../data/errata.json';
 import resources from '../../data/resources.json';
 
-const reports = (await getCollection('research')).sort((a, b) => a.data.order - b.data.order);
+const reports = (await getCollection('research')).filter((entry) => entry.id !== 'six-year-archive');
 const pdfReport = resources.files.find((f) => f.name.includes('出版汇报版）.pdf'));
 const pptxDeck = resources.files.find((f) => f.name.includes('10页旗舰版）.pptx'));
 
 
 ---
 <BaseLayout
-  title="山西中考语文深度调研"
+  title="山西中考语文考情"
   description="2017—2026 山西省中考语文十年演进、六年 99 题量化编码、五组全交互矢量实证图、作文谱系、三轮备考路线图与 10 项原卷勘误。"
 >
   <!-- 扉页 -->
@@ -24,16 +25,15 @@ const pptxDeck = resources.files.find((f) => f.name.includes('10页旗舰版）.
     <div class="container">
       <div class="hero-split">
         <div>
-          <h1 class="page-title">山西省中考语文深度调研</h1>
+          <h1 class="page-title">山西中考语文考情</h1>
 
           <div class="hero-links">
-            <a class="btn btn--primary" href={SITE.base + '/exams/types/'}>按题型查考情</a>
-            <a class="text-link" href={SITE.base + '/exams/papers/'}>2008—2026 真题索引</a>
+            <a class="btn btn--primary" href={SITE.base + '/exams/#types'}>按题型查考情</a>
+            <a class="text-link" href={SITE.base + '/exams/#papers'}>2008—2026 真题索引</a>
             <button type="button" class="btn" data-open-pres="research-deck">
               开始汇报
             </button>
-            <a class="text-link" href={`${SITE.base}/research/shanxi-zhongkao-2021-2026/`}>研究报告</a>
-            <a class="text-link" href={`${SITE.base}/radar/`}>考情雷达</a>
+            <a class="text-link" href={SITE.base + '/research/classics/'}>课标古诗文</a>
             {pdfReport && (
               <a class="text-link" href={pdfReport.viewUrl} target="_blank" rel="noopener noreferrer">PDF ↗</a>
             )}
@@ -50,6 +50,7 @@ const pptxDeck = resources.files.find((f) => f.name.includes('10页旗舰版）.
             <li><a href="#essays">历年作文</a></li>
             <li><a href="#roadmap">三轮复习</a></li>
             <li><a href="#ledger">卷面数据与勘误</a></li>
+            <li><a href="#tools">备考工具</a></li>
             <li><a href="#monographs">研究报告</a></li>
           </ul>
         </aside>
@@ -162,7 +163,6 @@ const pptxDeck = resources.files.find((f) => f.name.includes('10页旗舰版）.
           <p class="kicker">六年总表与勘误</p>
           <h2 class="section-title">卷面数据与勘误</h2>
         </div>
-        <a class="more-link" href={`${SITE.base}/research/six-year-archive/`}>完整速查手册 →</a>
       </div>
 
       <div class="table-wrap" tabindex="0" role="region" aria-label="2021至2026年山西省中考语文全卷参数总表">
@@ -226,13 +226,14 @@ const pptxDeck = resources.files.find((f) => f.name.includes('10页旗舰版）.
     </div>
   </section>
 
-  <!-- 05. 全文报告 -->
+  <ExamResearchTools />
+
+  <!-- 专题研究报告 -->
   <section class="band band--subtle" id="monographs">
     <div class="container">
       <div class="section-head">
         <div>
-          <p class="kicker">深度典籍</p>
-          <h2 class="section-title">全文报告与速查手册</h2>
+          <h2 class="section-title">专题研究报告</h2>
         </div>
       </div>
 

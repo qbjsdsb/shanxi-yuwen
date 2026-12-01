@@ -2,6 +2,7 @@
 import ResearchReferenceLayout from '../../../layouts/ResearchReferenceLayout.astro';
 import { SITE } from '../../../data/site';
 import volumes from '../../../data/textbook-studies.json';
+import { dossiers, references } from '../../../data/textbook-dossiers';
 import { examTypeById, questionHref, questionLabel, typeHref } from '../../../data/exam-research';
 
 export function getStaticPaths() {
@@ -13,46 +14,171 @@ interface Props {
 }
 
 const { volume } = Astro.props;
+const study = dossiers[volume.id];
+const sourceNotes = new Map(study.research);
+const sourceIds = [...new Set([
+  volume.id === '9b' ? 'catalog9b' : 'catalog',
+  'curriculum',
+  ...sourceNotes.keys(),
+  ...study.units.flatMap((unit) => unit.references ?? []),
+])];
+
+const changes: Record<string, string> = {
+  '7a': '增《往事依依》《我的白鸽》《小圣施威降大圣》等选文。第五单元由课文阅读扩展为观察、相处记录与交流。',
+  '7b': '调换六篇选文。第一单元纳入《列夫·托尔斯泰》，第三单元选《山地回忆》，第六单元设置科学探索活动·探究。',
+  '8a': '新闻单元选入空间站报道，人物单元选入南仁东专题；《回忆鲁迅先生》与《藤野先生》并读。《红岩》进入本册整本书阅读。',
+  '8b': '科技单元纳入《月亮是从哪里来的》；写作增加考虑目的和对象、负责任地表达。第六单元关联《以和为贵》专题。',
+  '9a': '选入《谈骨气》《想和做》等议论文；增加学写小小说、学会深入思考，《简·爱》《唐诗三百首》进入本册。',
+  '9b': '下文对应 2018 年 12 月第 1 版。修订版计划于 2027 年春季开学前配发，选文和书目以正式教材为准。',
+};
+
+const names = ['一', '二', '三', '四', '五', '六'];
 ---
 <ResearchReferenceLayout
-  title={volume.title + '单元研究'}
+  title={volume.title + '教材详研'}
   description={volume.focus}
-  backHref={SITE.base + '/textbooks/volumes/'}
-  backLabel="六册单元研究"
+  backHref={SITE.base + '/textbooks/'}
+  backLabel="教材研究"
 >
-  <nav slot="header" aria-label="册内单元">
+  <p slot="header" class="edition">{study.edition}</p>
+  <nav slot="header" aria-label="册内目录">
     <ul class="reference-links">
       {volume.units.map((unit) => (
-        <li><a href={'#unit-' + unit.number}>{unit.number}. {unit.title}</a></li>
+        <li><a href={'#unit-' + unit.number}>{names[unit.number - 1]} · {unit.title}</a></li>
       ))}
+      <li><a href="#books">整本书</a></li>
+      <li><a href="#sources">来源</a></li>
     </ul>
   </nav>
-  <section class="reference-section">
-    <h2>备课线索</h2>
-    <p>{volume.sequence}</p>
-    <ul class="reference-links">
-      <li><a href={SITE.base + '/textbooks/new-curriculum-2024-2026/'}>本站六册版本研报</a></li>
-      {volume.source && <li><a href={volume.source}>人教社编者解读</a></li>}
-    </ul>
-    <p class="reference-note">印行本页码及课后题待核。</p>
+
+  <section class="reference-section study-overview" id="overview">
+    <h2>全册脉络</h2>
+    <p>{study.sequence}</p>
+    <dl class="reference-dl">
+      <div><dt>阅读</dt><dd>{study.reading}</dd></div>
+      <div><dt>写作</dt><dd>{study.writing}</dd></div>
+      <div><dt>{volume.id === '9b' ? '版本' : '修订要点'}</dt><dd>{changes[volume.id]}</dd></div>
+    </dl>
   </section>
-  {volume.units.map((unit) => (
-    <section class="reference-section" id={'unit-' + unit.number}>
-      <h2>{unit.number}. {unit.title}</h2>
-      <dl class="reference-dl">
-        <div><dt>对读材料</dt><dd>{unit.texts}</dd></div>
-        <div><dt>课堂任务</dt><dd>{unit.method}</dd></div>
-        <div><dt>学习成果</dt><dd>{unit.product}</dd></div>
-        <div>
-          <dt>山西真题</dt>
-          <dd>
-            <a href={questionHref(unit.year, unit.question)}>{unit.year} 年 {questionLabel(unit.question)}</a>
-            {' · '}
-            <a href={typeHref(unit.type)}>{examTypeById.get(unit.type)?.title}</a>
-          </dd>
-        </div>
-      </dl>
-    </section>
-  ))}
-  {volume.id === '7a' && <p><a href={SITE.base + '/lessons/g7a-yeyujibei-research/'}>《夜雨寄北》逐课教研全案</a></p>}
+
+  {volume.units.map((unit) => {
+    const detail = study.units[unit.number - 1];
+    return (
+      <section class="reference-section study-unit" id={'unit-' + unit.number}>
+        <h2>{names[unit.number - 1]} · {unit.title}</h2>
+        <p class="focus-question">{detail.question}</p>
+        <details open={unit.number === 1} class="unit-details">
+          <summary><span>课文细读与教学安排</span><span class="writing-topic">{detail.writing[0]}</span></summary>
+          <div class="study-body">
+            <h3>课文细读</h3>
+            <dl class="text-readings">
+              {detail.texts.map(([title, analysis]) => (
+                <div><dt>{title}</dt><dd>{analysis}</dd></div>
+              ))}
+            </dl>
+            <div class="lesson-grid">
+              <div>
+                <h3>课堂步骤</h3>
+                <ol>{detail.steps.map((step) => <li>{step}</li>)}</ol>
+              </div>
+              <div>
+                <h3>备课练习 · {detail.writing[0]}</h3>
+                <p>{detail.writing[1]}</p>
+                <dl class="checks">
+                  <div><dt>常见误判</dt><dd>{detail.assessment[0]}</dd></div>
+                  <div><dt>达成证据</dt><dd>{detail.assessment[1]}</dd></div>
+                </dl>
+              </div>
+            </div>
+            {detail.references?.length && (
+              <p class="source-links">
+                参考
+                {detail.references.map((key) => (
+                  <a href={'#source-' + key}>{references[key].title.split('《')[0].replace(/ · $/, '') || '教研案例'}</a>
+                ))}
+              </p>
+            )}
+          </div>
+        </details>
+        <p class="unit-links">
+          <strong>山西真题</strong>
+          <a href={questionHref(unit.year, unit.question)}>{unit.year} 年 {questionLabel(unit.question)}</a>
+          <a href={typeHref(unit.type)}>{examTypeById.get(unit.type)?.title}</a>
+          {volume.id === '7a' && unit.number === 6 && (
+            <a href={SITE.base + '/lessons/g7a-yeyujibei-research/'}>课外古诗 ·《夜雨寄北》逐课教研</a>
+          )}
+        </p>
+      </section>
+    );
+  })}
+
+  <section class="reference-section study-overview" id="books">
+    <h2>整本书阅读</h2>
+    <dl class="text-readings">
+      {study.books.map(([title, plan]) => <div><dt>{title}</dt><dd>{plan}</dd></div>)}
+    </dl>
+  </section>
+
+  <section class="reference-section study-overview" id="sources">
+    <h2>研究来源</h2>
+    <ul class="dossier-sources">
+      {sourceIds.map((key) => (
+        <li id={'source-' + key}>
+          <a href={references[key].url}>{references[key].title}</a>
+          {sourceNotes.has(key) && <p>{sourceNotes.get(key)}</p>}
+        </li>
+      ))}
+    </ul>
+  </section>
 </ResearchReferenceLayout>
+
+<script>
+  function openLinkedUnit() {
+    const hash = window.location.hash;
+    if (!/^#unit-[1-6]$/.test(hash)) return;
+    const unit = document.getElementById(hash.slice(1));
+    const details = unit?.querySelector('details');
+    if (details) {
+      details.open = true;
+      unit?.scrollIntoView();
+    }
+  }
+  openLinkedUnit();
+  window.addEventListener('hashchange', openLinkedUnit);
+</script>
+
+<style>
+  .edition { margin-block: 0.5rem; font-size: 0.85rem; }
+  .study-overview { max-inline-size: 52rem; }
+  .study-unit { border-block-start: 1px solid var(--rule-strong); padding-block-start: 1.15rem; }
+  .study-unit:target { background: none; border-block-start-color: var(--accent); }
+  .focus-question { margin: 0 0 0.85rem; font-size: 1.03rem; color: var(--ink-secondary); }
+  .unit-details { border: 1px solid var(--rule); border-radius: var(--radius-sm); background: var(--surface); }
+  .unit-details summary { padding: 0.8rem 1rem; font-weight: 700; cursor: pointer; }
+  .writing-topic { margin-inline-start: 0.8rem; font-size: 0.8rem; font-weight: 500; color: var(--ink-secondary); }
+  .study-body { padding: 1rem clamp(0.9rem, 3vw, 1.45rem); border-block-start: 1px solid var(--rule); }
+  .study-body h3 { margin: 0 0 0.55rem; font: 700 1.05rem/1.45 var(--font-serif); }
+  .text-readings { margin: 0; }
+  .text-readings > div { display: grid; grid-template-columns: minmax(8rem, 1fr) minmax(0, 2.8fr); gap: 0.65rem; border-block-start: 1px solid var(--rule); padding-block: 0.62rem; }
+  .text-readings dt, .checks dt { font-weight: 650; }
+  .text-readings dd, .checks dd { margin: 0; }
+  .lesson-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.5rem; padding-block-start: 1.15rem; margin-block-start: 0.45rem; border-block-start: 1px solid var(--rule-strong); }
+  .lesson-grid ol { padding-inline-start: 1.25rem; margin: 0; }
+  .lesson-grid li + li { margin-block-start: 0.4rem; }
+  .lesson-grid p { margin-block: 0 0.55rem; }
+  .checks { margin: 0; font-size: 0.88rem; }
+  .checks > div + div { margin-block-start: 0.4rem; }
+  .source-links, .unit-links { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; font-size: 0.84rem; color: var(--ink-secondary); }
+  .source-links { margin-block-end: 0; }
+  .unit-links { margin-block: 0.7rem 0; }
+  .dossier-sources { padding-inline-start: 1.15rem; }
+  .dossier-sources li { padding-block: 0.25rem; scroll-margin-top: 5.5rem; }
+  .dossier-sources li:target { background: var(--accent-soft); }
+  .dossier-sources p { margin-block: 0.15rem 0.4rem; color: var(--ink-secondary); font-size: 0.88rem; }
+  @media (max-width: 44rem) {
+    .lesson-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 31rem) {
+    .text-readings > div { grid-template-columns: 1fr; gap: 0.16rem; }
+  }
+</style>

@@ -1,0 +1,86 @@
+---
+import { examPapers, examQuestionCount, paperHref } from '../data/exam-research';
+import history from '../data/exam-history.json';
+import resources from '../data/resources.json';
+import { SITE } from '../data/site';
+import '../styles/research-reference.css';
+
+const recent = [...examPapers].reverse();
+const files = resources.files.filter((file) => file.category === 'rawExams');
+
+function fileLabel(file: (typeof files)[number]) {
+  if (file.name.includes('空白')) return '原卷';
+  if (file.name.includes('含答案')) return '原卷及答案';
+  if (file.name.includes('参考答案') && !file.name.includes('解析')) return '参考答案';
+  return '解析';
+}
+---
+<section class="band" id="papers">
+  <div class="container">
+    <div class="section-head">
+      <h2 class="section-title" id="recent-papers">按年份查真题</h2>
+      <span class="reference-note">2021—2026 · {examQuestionCount} 条作答任务</span>
+    </div>
+    <div class="reference-table" id="raw-archive" tabindex="0" role="region" aria-labelledby="recent-papers">
+      <table>
+        <thead><tr><th scope="col">年份</th><th scope="col">板块与分值</th><th scope="col">原卷与解析</th></tr></thead>
+        <tbody>
+          {recent.map((paper) => {
+            const yearFiles = files.filter((file) => file.name.startsWith(String(paper.year)));
+            return (
+              <tr>
+                <th scope="row"><a href={paperHref(paper.year)}>{paper.year} 年卷</a></th>
+                <td>{paper.sections.map((section) => section.name + ' ' + section.score + ' 分').join(' · ')}</td>
+                <td>
+                  <div class="paper-files">
+                    {yearFiles.map((file) => (
+                      <a href={file.downloadUrl} aria-label={paper.year + ' 年 ' + fileLabel(file) + ' ' + file.ext}>
+                        {fileLabel(file)} <small>{file.ext}</small>
+                      </a>
+                    ))}
+                    {paper.year === 2026 && <a href={SITE.base + '/exams/2026-real-analysis/'}>在线精析</a>}
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <details class="editorial-disclosure" id="early-papers">
+      <summary>2008—2020 卷面沿革</summary>
+      <div class="disclosure-body">
+        <p class="reference-note">据历年试题整理本。</p>
+        <div class="reference-table" tabindex="0" role="region" aria-label="2008 至 2020 年真题卷面沿革">
+          <table>
+            <thead><tr><th scope="col">年份</th><th scope="col">结构与分值</th><th scope="col">卷面观察</th></tr></thead>
+            <tbody>
+              {history.map((paper) => (
+                <tr><th scope="row">{paper.year}</th><td>{paper.structure}</td><td>{paper.note}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<script>
+  function showPaperHistory() {
+    if (location.hash === '#early-papers') {
+      const history = document.querySelector<HTMLDetailsElement>('#early-papers');
+      if (history) history.open = true;
+    }
+  }
+  showPaperHistory();
+  window.addEventListener('hashchange', showPaperHistory);
+</script>
+
+<style>
+  .paper-files { display: flex; flex-wrap: wrap; gap: 0.23rem 0.65rem; }
+  .paper-files a { white-space: nowrap; font-size: 0.87rem; }
+  .paper-files small { color: var(--ink-secondary); }
+  .editorial-disclosure { margin-block-start: 1.1rem; }
+  #papers, #early-papers, #raw-archive { scroll-margin-top: 5.5rem; }
+</style>

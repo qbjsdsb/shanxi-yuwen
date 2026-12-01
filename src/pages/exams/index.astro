@@ -1,69 +1,40 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PaperDirectory from '../../components/PaperDirectory.astro';
+import ExamTypeDirectory from '../../components/ExamTypeDirectory.astro';
 import { SITE } from '../../data/site';
 import resources from '../../data/resources.json';
 
 const exams = (await getCollection('exams')).sort((a, b) => a.data.order - b.data.order);
 const mockPdf = resources.files.find((f) => f.category === 'mockExams' && f.ext === 'PDF');
 const mockDocx = resources.files.find((f) => f.category === 'mockExams' && f.ext === 'DOCX');
-const raw2026Pdf = resources.files.find((f) => f.name.includes('2026年山西省中考语文真题（空白原卷）'));
 
-const rawFiles = resources.files.filter((f) => f.category === 'rawExams');
-const years = ['2026', '2025', '2024', '2023', '2022', '2021'];
-const groupedRaw = years.map((yr) => ({
-  year: yr,
-  files: rawFiles.filter((f) => f.name.startsWith(yr)),
-}));
 ---
 <BaseLayout
-  title="试卷与真题库"
+  title="山西中考语文真题"
   description="2027 年山西省中考语文全真命题示范卷、2026 年真题逐题精析及 2021–2026 六年历年原卷归档。"
 >
   <section class="band">
     <div class="container">
-      <div class="hero-split">
-        <div>
-          <p class="kicker">试卷与真题</p>
-          <h1 class="page-title">原创示范卷与历年真题</h1>
-          <p class="lead">
-            历年真题、按题型讲评、原创示范卷。
-          </p>
-          <div class="hero-links">
-            <a class="btn btn--primary" href={SITE.base + '/exams/papers/'}>按年份看真题</a>
-            <a class="text-link" href={SITE.base + '/exams/types/'}>按题型查</a>
-            <a class="btn" href={`${SITE.base}/exams/2027-model-paper/`}>打开 2027 示范卷</a>
-            <a class="text-link" href={`${SITE.base}/exams/2026-real-analysis/`}>2026 真题逐题精析 →</a>
-            <a class="text-link" href="#raw-archive">六年原卷按年检索 ↓</a>
-          </div>
-        </div>
-
-        <aside class="hero-aside" aria-label="试卷库目录">
-          <p class="hero-aside-title">在线阅读与原卷</p>
-          <ul class="hero-aside-list">
-            {exams.map((exam) => (
-              <li>
-                <a href={`${SITE.base}/exams/${exam.id}/`}>{exam.data.title}</a>
-                <span class="tabular">{exam.data.examYear}</span>
-              </li>
-            ))}
-            <li>
-              <a href="#raw-archive">2021–2026 历年真题原卷</a>
-              <span class="tabular">{rawFiles.length} 份</span>
-            </li>
-          </ul>
-        </aside>
-      </div>
+      <h1 class="page-title">山西中考语文真题</h1>
+      <nav class="hero-links" aria-label="真题导航">
+        <a class="btn btn--primary" href="#papers">按年份</a>
+        <a class="btn" href="#types">按题型</a>
+        <a class="text-link" href="#model-paper">原创示范卷</a>
+        <a class="text-link" href="#raw-archive">原卷下载</a>
+      </nav>
     </div>
   </section>
 
-  <!-- 在线精读试卷双栏 -->
-  <section class="band band--subtle">
+  <PaperDirectory />
+  <ExamTypeDirectory />
+
+  <section class="band" id="model-paper">
     <div class="container">
       <div class="section-head">
         <div>
-          <p class="kicker">在线试卷</p>
-          <h2 class="section-title">原创示范卷与真题逐题精析</h2>
+          <h2 class="section-title">原创示范卷</h2>
         </div>
         <a class="more-link" href={resources.folders.mockExams.url} target="_blank" rel="noopener noreferrer">
           谷歌云目录 ↗
@@ -71,12 +42,11 @@ const groupedRaw = years.map((yr) => ({
       </div>
 
       <div class="exam-grid">
-        {exams.map((exam) => {
-          const is2027 = exam.id.includes('2027');
+        {exams.filter((exam) => exam.id === '2027-model-paper').map((exam) => {
           return (
-            <article class:list={['exam-item', is2027 && 'exam-item--accent']}>
+            <article class="exam-item exam-item--accent">
               <div class="exam-meta-line">
-                <span class:list={['badge', is2027 ? 'badge--accent' : 'badge--indigo']}>{exam.data.examYear} · {exam.data.examType}</span>
+                <span class="badge badge--accent">{exam.data.examYear} · {exam.data.examType}</span>
                 <span class="tabular">{exam.data.totalScore} 分 / {exam.data.duration}</span>
               </div>
               <h3>
@@ -86,16 +56,13 @@ const groupedRaw = years.map((yr) => ({
 
               <div class="exam-links">
                 <a class="more-link" href={`${SITE.base}/exams/${exam.id}/`}>
-                  {is2027 ? '在线自测（答案默认折叠）→' : '阅读逐题答案与 SOLO 解析 →'}
+                  在线自测 →
                 </a>
-                {is2027 && mockPdf && (
+                {mockPdf && (
                   <a class="sub-link" href={mockPdf.viewUrl} target="_blank" rel="noopener noreferrer">PDF ↗</a>
                 )}
-                {is2027 && mockDocx && (
+                {mockDocx && (
                   <a class="sub-link" href={mockDocx.viewUrl} target="_blank" rel="noopener noreferrer">Word ↗</a>
-                )}
-                {!is2027 && raw2026Pdf && (
-                  <a class="sub-link" href={raw2026Pdf.viewUrl} target="_blank" rel="noopener noreferrer">2026 空白原卷 PDF ↗</a>
                 )}
               </div>
             </article>
@@ -105,51 +72,11 @@ const groupedRaw = years.map((yr) => ({
     </div>
   </section>
 
-  <!-- 2021–2026 历年原卷按年筛选归档 -->
-  <section class="band" id="raw-archive">
-    <div class="container">
-      <div class="section-head">
-        <div>
-          <p class="kicker">原卷归档</p>
-          <h2 class="section-title">2021—2026 历年原卷（谷歌云）</h2>
-        </div>
-        <div class="yr-filter" role="group" aria-label="按年份筛选历年原卷">
-          <button type="button" class="yr-btn is-active" data-raw-yr="all">全部年份</button>
-          {years.map((yr) => (
-            <button type="button" class="yr-btn tabular" data-raw-yr={yr}>{yr}</button>
-          ))}
-        </div>
-      </div>
-
-      <div class="raw-years">
-        {groupedRaw.map((grp) => (
-          <div class="raw-year-row" data-yr-row={grp.year}>
-            <strong class="raw-yr tabular">{grp.year}</strong>
-            <ul class="raw-file-list">
-              {grp.files.map((f) => (
-                <li>
-                  <span class="raw-name">{f.name}</span>
-                  <span class="raw-ops">
-                    <span class="tabular raw-sz">{f.ext} · {f.sizeText}</span>
-                    <a href={f.viewUrl} target="_blank" rel="noopener noreferrer">预览 ↗</a>
-                    <a href={f.downloadUrl} target="_blank" rel="noopener noreferrer">下载 ↓</a>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
 </BaseLayout>
 
 <style>
-  .exam-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2rem 2.75rem;
-  }
+  #model-paper { scroll-margin-top: 5.5rem; }
+  .exam-grid { max-inline-size: 50rem; }
 
   .exam-item {
     display: flex;
@@ -209,120 +136,4 @@ const groupedRaw = years.map((yr) => ({
     text-underline-offset: 3px;
   }
 
-  .yr-filter {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem 1rem;
-  }
-
-  .yr-btn {
-    min-block-size: 1.9rem;
-    padding: 0.18rem 0.1rem;
-    border: 0;
-    border-block-end: 2px solid transparent;
-    background: transparent;
-    color: var(--ink-tertiary);
-    font-family: var(--font-sans);
-    font-size: 0.82rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: border-color 0.15s, color 0.15s;
-  }
-
-  .yr-btn:hover { color: var(--ink); }
-
-  .yr-btn.is-active {
-    color: var(--accent);
-    border-block-end-color: var(--accent);
-  }
-
-  .raw-years {
-    border-block-start: 1.5px solid var(--ink);
-  }
-
-  .raw-year-row {
-    display: grid;
-    grid-template-columns: 5.5rem minmax(0, 1fr);
-    gap: 1rem 2rem;
-    padding-block: 1.15rem;
-    border-block-end: 1px solid var(--rule);
-    align-items: baseline;
-  }
-
-  .raw-year-row[hidden] { display: none; }
-
-  .raw-yr {
-    font-family: var(--font-serif);
-    font-size: 1.25rem;
-    color: var(--accent);
-  }
-
-  .raw-file-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .raw-file-list li {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 0.4rem 1.25rem;
-    padding-block: 0.45rem;
-  }
-
-  .raw-file-list li + li {
-    border-block-start: 1px solid var(--rule);
-  }
-
-  .raw-name { font-size: 0.9rem; }
-
-  .raw-ops {
-    display: flex;
-    align-items: baseline;
-    gap: 0.9rem;
-    font-size: 0.82rem;
-    white-space: nowrap;
-  }
-
-  .raw-sz {
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
-    color: var(--ink-tertiary);
-  }
-
-  .raw-ops a {
-    color: var(--accent);
-    text-decoration: none;
-    font-weight: 600;
-  }
-
-  .raw-ops a:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  @media (max-width: 56rem) {
-    .exam-grid,
-    .raw-year-row {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
 </style>
-
-<script is:inline>
-  (() => {
-    const btns = Array.from(document.querySelectorAll('[data-raw-yr]'));
-    const rows = Array.from(document.querySelectorAll('[data-yr-row]'));
-    btns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const yr = btn.getAttribute('data-raw-yr') || 'all';
-        btns.forEach((b) => b.classList.toggle('is-active', b === btn));
-        rows.forEach((r) => {
-          r.hidden = yr !== 'all' && r.getAttribute('data-yr-row') !== yr;
-        });
-      });
-    });
-  })();
-</script>

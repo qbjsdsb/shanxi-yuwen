@@ -1,36 +1,9 @@
 ---
-import { getCollection, render } from 'astro:content';
-import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import LegacyRedirect from '../../components/LegacyRedirect.astro';
 import { SITE } from '../../data/site';
-import resources from '../../data/resources.json';
 
-export async function getStaticPaths() {
-  const entries = await getCollection('textbooks');
-  return entries.map((entry) => ({
-    params: { id: entry.id },
-    props: { entry },
-  }));
+export function getStaticPaths() {
+  return ['new-curriculum-2024-2026', 'six-volumes-quickref'].map((id) => ({ params: { id } }));
 }
-
-const { entry } = Astro.props;
-const { Content, headings } = await render(entry);
-const driveFile = resources.files.find((f) =>
-  entry.id.includes('quickref') ? f.name.includes('六册核心速查') : f.name.includes('教材深度调查报告')
-);
 ---
-<ArticleLayout
-  title={entry.data.title}
-  subtitle={entry.data.subtitle}
-  kicker={entry.data.scope}
-  backHref={`${SITE.base}/textbooks/`}
-  backLabel="教材调研展厅"
-  headings={headings}
-  driveUrl={driveFile?.viewUrl}
-  metaItems={[
-    { label: '涵盖范围', value: entry.data.scope },
-    { label: '教材版本', value: entry.data.edition },
-    { label: '更新日期', value: entry.data.updatedAt },
-  ]}
->
-  <Content />
-</ArticleLayout>
+<LegacyRedirect href={SITE.base + '/textbooks/#explorer'} />

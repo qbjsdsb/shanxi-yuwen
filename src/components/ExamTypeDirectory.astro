@@ -1,0 +1,47 @@
+---
+import { examPapers, examTypes, typeHref } from '../data/exam-research';
+
+const groups = [...new Set(examTypes.map((type) => type.group))];
+const counts = new Map<string, number>();
+for (const paper of examPapers) {
+  for (const item of paper.items) counts.set(item.type, (counts.get(item.type) ?? 0) + 1);
+}
+---
+<section class="band band--subtle" id="types">
+  <div class="container">
+    <div class="section-head">
+      <h2 class="section-title">按题型查真题</h2>
+      <span class="reference-note">{examTypes.length} 个题型</span>
+    </div>
+    <div class="type-groups">
+      {groups.map((group, index) => (
+        <section id={'group-' + index} class="type-group">
+          <h3>{group}</h3>
+          <ul>
+            {examTypes.filter((type) => type.group === group).map((type) => (
+              <li>
+                <a href={typeHref(type.id)}>
+                  <strong>{type.title}</strong>
+                  <small>{counts.get(type.id) ?? 0} 题 <span aria-hidden="true">↗</span></small>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  #types, .type-group { scroll-margin-top: 5.5rem; }
+  .type-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.55rem; }
+  .type-group h3 { margin: 0 0 0.5rem; font: 700 1.15rem/1.4 var(--font-serif); }
+  .type-group ul { margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--rule-strong); }
+  .type-group a { display: flex; justify-content: space-between; gap: 0.55rem; align-items: baseline; padding: 0.55rem 0.1rem; border-block-end: 1px solid var(--rule); text-decoration: none; }
+  .type-group a:hover { background: var(--surface-hover); }
+  .type-group a:hover strong, .type-group small span { color: var(--accent); }
+  .type-group small { white-space: nowrap; color: var(--ink-secondary); font-size: 0.78rem; }
+  @media (max-width: 59rem) { .type-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 36rem) { .type-groups { grid-template-columns: 1fr; } }
+</style>

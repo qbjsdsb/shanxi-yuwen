@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import LegacyRedirect from '../../components/LegacyRedirect.astro';
 import { SITE } from '../../data/site';
 import resources from '../../data/resources.json';
 
@@ -13,6 +14,7 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
+const archived = entry.id === 'six-year-archive';
 const { Content, headings } = await render(entry);
 const driveDoc = resources.files.find((f) =>
   entry.id.includes('2021-2026')
@@ -20,7 +22,7 @@ const driveDoc = resources.files.find((f) =>
     : f.name.includes('六年真题全景档案')
 );
 ---
-<ArticleLayout
+{archived ? <LegacyRedirect href={SITE.base + '/research/#ledger'} /> : <ArticleLayout
   title={entry.data.title}
   subtitle={entry.data.subtitle}
   kicker={entry.data.category}
@@ -35,4 +37,4 @@ const driveDoc = resources.files.find((f) =>
   ]}
 >
   <Content />
-</ArticleLayout>
+</ArticleLayout>}
