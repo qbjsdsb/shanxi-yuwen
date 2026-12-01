@@ -222,12 +222,12 @@ function renderEvolution({ compact = false, inDeck = false, captionOverride = ''
       <div class="ic-head">
         <div class="ic-title-wrap">
           <span class="ic-num">图 1 · 认知层级与去选择题化</span>
-          <h3 class="ic-title">${esc(captionOverride || '中高阶思维攀升至 84.2%，客观选择出清至仅 1 分')}</h3>
+          <h3 class="ic-title">${esc(captionOverride || '认知层级与选择题分值')}</h3>
           <p class="ic-sub">柱顶数值为中高阶（分析+评价创造）合计占比；低阶识记六年降至 15.8%</p>
         </div>
         ${renderTabs([
           { id: 'bloom', label: '布鲁姆认知结构' },
-          { id: 'objective', label: '客观选择出清' },
+          { id: 'objective', label: '选择题分值' },
         ])}
       </div>
       <div class="ic-stage">
@@ -241,7 +241,7 @@ function renderEvolution({ compact = false, inDeck = false, captionOverride = ''
         <span class="ic-leg-item"><span class="ic-leg-dot" style="background:var(--indigo); opacity:0.86;"></span>中阶：情境应用与显微分析</span>
         <span class="ic-leg-item"><span class="ic-leg-dot" style="background:var(--bg-muted); border:1px solid var(--rule-strong);"></span>低阶：识记与基础理解</span>
       </div>
-      ${renderFoot({ source: '数据来源：2021—2026 山西中考语文扫描原卷 99 题编码', compact, inDeck, tableId: `${uid}-tbl` })}
+      ${renderFoot({ source: '来源：2021—2026 山西中考语文卷，本站按认知层级编码', compact, inDeck, tableId: `${uid}-tbl` })}
       <div id="${uid}-tbl">${tableHtml}</div>
     </figure>
   `;

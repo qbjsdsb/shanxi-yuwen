@@ -24,20 +24,25 @@ const counts = new Map(examTypes.map((type) => [
   {groups.map((group, index) => (
     <section class="reference-section" id={'group-' + index}>
       <h2>{group}</h2>
-      <div class="reference-table" tabindex="0" role="region" aria-label={group + '题型'}>
-        <table>
-          <thead><tr><th scope="col">题型</th><th scope="col">作答任务</th><th scope="col">近六年例题</th></tr></thead>
-          <tbody>
-            {examTypes.filter((type) => type.group === group).map((type) => (
-              <tr>
-                <th scope="row"><a href={typeHref(type.id)}>{type.title}</a></th>
-                <td>{type.recognize}</td>
-                <td class="reference-score">{counts.get(type.id)} 条</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <ul class="exam-type-list">
+        {examTypes.filter((type) => type.group === group).map((type) => (
+          <li>
+            <a href={typeHref(type.id)}>
+              <div><strong>{type.title}</strong><p>{type.recognize}</p></div>
+              <small>{counts.get(type.id)} 道题 <span aria-hidden="true">↗</span></small>
+            </a>
+          </li>
+        ))}
+      </ul>
     </section>
   ))}
 </ResearchReferenceLayout>
+
+<style>
+  .exam-type-list { margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--rule-strong); }
+  .exam-type-list a { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; padding: 0.75rem 0.4rem; border-block-end: 1px solid var(--rule); text-decoration: none; }
+  .exam-type-list a:hover { background: var(--surface-hover); }
+  .exam-type-list a:hover strong, .exam-type-list small span { color: var(--accent); }
+  .exam-type-list p { margin: 0.1rem 0 0; color: var(--ink-secondary); font-size: 0.86rem; }
+  .exam-type-list small { white-space: nowrap; color: var(--ink-tertiary); font-size: 0.78rem; }
+</style>

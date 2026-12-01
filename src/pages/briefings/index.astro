@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PresentationDeck from '../../components/PresentationDeck.astro';
+import { examBriefing, textbookBriefing } from '../../data/briefings';
+import { SITE } from '../../data/site';
+
+const briefings = [
+  { id: 'exam-briefing', title: '山西中考语文', range: '2021—2026', href: '/research/', slides: examBriefing },
+  { id: 'textbook-briefing', title: '统编语文六册', range: '七上至九下', href: '/textbooks/', slides: textbookBriefing },
+];
+---
+<BaseLayout title="教研汇报" description="山西中考语文与统编初中语文六册汇报。">
+  <div class="container briefing-library">
+    <h1 class="page-title">教研汇报</h1>
+    {briefings.map((item) => (
+      <section class="briefing-entry" id={item.id} aria-labelledby={item.id + '-title'}>
+        <div>
+          <p>{item.range}</p>
+          <h2 id={item.id + '-title'}>{item.title}</h2>
+        </div>
+        <div class="briefing-actions">
+          <button class="btn btn--primary" type="button" data-open-pres={item.id + '-deck'}>开始汇报</button>
+          <a href={SITE.base + item.href}>研究资料 <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+    ))}
+  </div>
+  {briefings.map((item) => <PresentationDeck id={item.id + '-deck'} deckTitle={item.title} slides={item.slides} />)}
+</BaseLayout>
+
+<style>
+  .briefing-library { max-inline-size: 58rem; padding-block: clamp(2.8rem, 7vw, 5.25rem); }
+  .briefing-library h1 { margin-block-end: clamp(1.5rem, 3.8vw, 2.75rem); }
+  .briefing-entry { display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; flex-wrap: wrap; border-block-start: 1px solid var(--rule-strong); padding: 1.4rem 0; }
+  .briefing-entry:last-child { border-block-end: 1px solid var(--rule); }
+  .briefing-entry:target { box-shadow: -3px 0 var(--accent); padding-inline-start: 0.8rem; }
+  .briefing-entry p { margin: 0; color: var(--ink-tertiary); font-size: 0.82rem; }
+  .briefing-entry h2 { margin: 0.1rem 0 0; font: 700 clamp(1.45rem, 3vw, 2rem)/1.35 var(--font-serif); }
+  .briefing-actions { display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap; }
+  .briefing-actions a { text-underline-offset: 0.2em; font-size: 0.86rem; }
+</style>

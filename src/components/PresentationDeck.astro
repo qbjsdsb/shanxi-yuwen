@@ -58,7 +58,6 @@ const { id, deckTitle, slides } = Astro.props;
     <!-- 顶部极简汇报控制栏 -->
     <header class="pres-topbar">
       <div class="pres-brand">
-        <span class="pres-seal" aria-hidden="true">语</span>
         <strong class="pres-deck-title">{deckTitle}</strong>
         <span class="pres-sep" aria-hidden="true">/</span>
         <span class="pres-sec-label" data-pres-section>{slides[0]?.section}</span>
@@ -68,14 +67,14 @@ const { id, deckTitle, slides } = Astro.props;
         <span class="pres-counter tabular" data-pres-counter aria-live="polite">
           01 / {String(slides.length).padStart(2, '0')}
         </span>
-        <button type="button" class="pres-tool-btn" data-pres-dark title="切换宣纸亮室 / 松烟暗室投影">
-          暗室投影
+        <button type="button" class="pres-tool-btn" data-pres-dark title="切换浅色或深色投影">
+          深色
         </button>
         <button type="button" class="pres-tool-btn" data-pres-fs title="切换全屏 (F)">
-          全屏 (F)
+          全屏
         </button>
         <button type="button" class="pres-tool-btn pres-tool-btn--close" data-pres-close title="退出汇报 (Esc)">
-          退出 ✕
+          退出
         </button>
       </div>
     </header>
@@ -248,14 +247,15 @@ const { id, deckTitle, slides } = Astro.props;
       </div>
 
       <div class="pres-bottom-inner">
-        <span class="pres-hint">← / → 翻页 · F 全屏 · 悬停或点击图元细读 · Esc 退出</span>
+        <span class="pres-hint">← / → 翻页</span>
 
-        <div class="pres-dots" role="tablist" aria-label="跳转至指定页">
+        <div class="pres-dots" role="group" aria-label="跳转至指定页">
           {slides.map((s, idx) => (
             <button
               type="button"
               class:list={['pres-dot', idx === 0 && 'is-active']}
               data-pres-goto={idx}
+              aria-current={idx === 0 ? 'step' : undefined}
               aria-label={`第 ${idx + 1} 页：${s.title}`}
               title={`${idx + 1}. ${s.title}`}
             />
@@ -381,20 +381,6 @@ const { id, deckTitle, slides } = Astro.props;
     min-inline-size: 0;
   }
 
-  .pres-seal {
-    display: inline-grid;
-    place-items: center;
-    inline-size: 1.65rem;
-    block-size: 1.65rem;
-    background: var(--p-accent);
-    color: #FFFFFF;
-    font-family: var(--font-serif);
-    font-size: 0.9rem;
-    font-weight: 700;
-    border-radius: 0.28rem;
-    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.28);
-    flex-shrink: 0;
-  }
 
   .pres-deck-title {
     font-family: var(--font-serif);
@@ -463,14 +449,14 @@ const { id, deckTitle, slides } = Astro.props;
     position: relative;
     overflow: auto;
     padding: clamp(1.35rem, 3.6dvh, 2.8rem) clamp(1.35rem, 4.5vw, 4.5rem);
-    display: grid;
-    place-items: center;
+    display: flex;
+    align-items: safe center;
+    justify-content: center;
   }
 
   .pres-slide {
     display: none;
     inline-size: min(100%, 82rem);
-    max-block-size: 100%;
   }
 
   .pres-slide.is-active { display: block; }
@@ -482,8 +468,8 @@ const { id, deckTitle, slides } = Astro.props;
   }
 
   @keyframes presFade {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
 
   .slide-kicker {
@@ -497,7 +483,7 @@ const { id, deckTitle, slides } = Astro.props;
   .slide-title {
     margin: 0;
     font-family: var(--font-serif);
-    font-size: clamp(1.55rem, 2.3vw, 2.4rem);
+    font-size: clamp(1.6rem, 3.1vw, 3.1rem);
     line-height: 1.26;
     color: var(--p-ink);
     word-break: auto-phrase;
@@ -650,7 +636,7 @@ const { id, deckTitle, slides } = Astro.props;
   .slide-bullets {
     margin: 0.9rem 0 0;
     padding-inline-start: 1.15rem;
-    font-size: clamp(0.9rem, 1vw, 1.02rem);
+    font-size: clamp(0.93rem, 1.3vw, 1.26rem);
     line-height: 1.72;
     color: var(--p-ink-2);
   }
@@ -701,7 +687,7 @@ const { id, deckTitle, slides } = Astro.props;
 
   .pres-col p {
     margin: 0;
-    font-size: clamp(0.88rem, 0.98vw, 0.98rem);
+    font-size: clamp(1rem, 1.42vw, 1.4rem);
     line-height: 1.66;
     color: var(--p-ink-2);
   }
@@ -730,7 +716,7 @@ const { id, deckTitle, slides } = Astro.props;
     inline-size: 100%;
     border-collapse: separate;
     border-spacing: 0;
-    font-size: clamp(0.85rem, 0.96vw, 0.96rem);
+    font-size: clamp(0.95rem, 1.38vw, 1.32rem);
     line-height: 1.56;
   }
 
@@ -905,6 +891,18 @@ const { id, deckTitle, slides } = Astro.props;
     color: #FFFFFF;
   }
 
+  @media (max-width: 32rem) {
+    .pres-topbar { gap: 0.4rem; padding-inline: 0.8rem; }
+    .pres-brand { flex: 1 1 auto; }
+    .pres-deck-title { overflow: hidden; text-overflow: ellipsis; }
+    .pres-tools { flex-shrink: 0; gap: 0.28rem; }
+    .pres-counter { margin-inline-end: 0.2rem; font-size: 0.74rem; }
+    .pres-tool-btn { padding-inline: 0.32rem; }
+    .pres-bottombar .pres-bottom-inner { gap: 0.45rem; padding-inline: 0.8rem; }
+    .pres-nav-btn { white-space: nowrap; padding-inline: 0.45rem; }
+    .pres-table { min-inline-size: 28rem; }
+  }
+
   @media (max-width: 60rem) {
     .pres-metrics-grid,
     .slide-chart-grid,
@@ -957,7 +955,11 @@ const { id, deckTitle, slides } = Astro.props;
           s.classList.toggle('is-active', active);
           s.setAttribute('aria-hidden', String(!active));
         });
-        dots.forEach((d, i) => d.classList.toggle('is-active', i === current));
+        dots.forEach((d, i) => {
+          d.classList.toggle('is-active', i === current);
+          if (i === current) d.setAttribute('aria-current', 'step');
+          else d.removeAttribute('aria-current');
+        });
         if (counterEl) {
           counterEl.textContent = `${String(current + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
         }
@@ -1006,7 +1008,7 @@ const { id, deckTitle, slides } = Astro.props;
       darkBtn?.addEventListener('click', () => {
         const nextTheme = shell?.getAttribute('data-pres-theme') === 'dark' ? 'light' : 'dark';
         shell?.setAttribute('data-pres-theme', nextTheme);
-        if (darkBtn) darkBtn.textContent = nextTheme === 'dark' ? '亮室投影' : '暗室投影';
+        if (darkBtn) darkBtn.textContent = nextTheme === 'dark' ? '浅色' : '深色';
       });
 
       dlg.addEventListener('keydown', (e) => {

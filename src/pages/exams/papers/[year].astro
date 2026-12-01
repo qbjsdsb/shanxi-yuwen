@@ -21,6 +21,7 @@ interface Props {
 const { paper } = Astro.props;
 const title = paper.year + ' 年山西中考语文逐题索引';
 const source = sourceFile(paper.year);
+const totalScore = paper.sections.reduce((total, section) => total + section.score, 0);
 const publicReferences = references.find((entry) => entry.year === paper.year)?.links ?? [];
 const sections = paper.sections.map((section) => ({ ...section, items: sectionItems(paper, section) }));
 const textbookLinks = volumes.flatMap((volume) => volume.units
@@ -42,40 +43,45 @@ const textbookLinks = volumes.flatMap((volume) => volume.units
     ))}
   </ul>
   <section class="reference-section" aria-labelledby="paper-map">
-    <h2 id="paper-map">卷面导览</h2>
-    <div class="reference-table" tabindex="0" role="region" aria-labelledby="paper-map">
-      <table>
-        <thead><tr><th scope="col">板块</th><th scope="col">分值</th><th scope="col">跳到题号</th></tr></thead>
-        <tbody>
-          {sections.map((section) => (
-            <tr>
-              <th scope="row">{section.name}</th>
-              <td class="reference-score">{section.score} 分</td>
-              <td>
-                <ul class="reference-links">
-                  {section.items.map((item) => <li><a href={questionHref(paper.year, item.id)}>{questionLabel(item.id)}</a></li>)}
-                </ul>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <div class="reference-heading-line">
+      <h2 id="paper-map">卷面导览</h2>
+      <span class="reference-note">{totalScore} 分</span>
     </div>
+    <div class="paper-scorebar" aria-hidden="true">
+      {sections.map((section, index) => (
+        <span class={'paper-tone-' + index} style={'--score:' + section.score}></span>
+      ))}
+    </div>
+    <ol class="paper-sections">
+      {sections.map((section, index) => (
+        <li>
+          <div class="paper-section-label">
+            <a href={'#section-' + section.from}><i class={'paper-tone-' + index} aria-hidden="true"></i>{section.name}</a>
+            <span>{section.score} 分</span>
+          </div>
+          <ul class="paper-questions">
+            {section.items.map((item) => (
+              <li><a href={questionHref(paper.year, item.id)} aria-label={questionLabel(item.id)}>{item.id.replace('-', '·')}</a></li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ol>
   </section>
   {sections.map((section) => (
-    <section class="reference-section">
-      <h2>{section.name} · {section.score} 分</h2>
+    <section class="reference-section" id={'section-' + section.from}>
+      <h2>{section.name} <small class="reference-section-score">{section.score} 分</small></h2>
       {section.items.map((item) => {
         const type = examTypeById.get(item.type);
         const related = textbookLinks.filter(({ unit }) => unit.question === item.id);
         return (
           <section class="reference-item" id={'q-' + item.id}>
-            <h3>{questionLabel(item.id)}　{item.title}</h3>
+            <h3><span class="paper-question-number">{questionLabel(item.id)}</span>{item.title}</h3>
             <p class="reference-note">
               <a href={typeHref(item.type)}>{type?.title}</a>
               {item.score !== undefined && <span>　{item.score} 分</span>}
             </p>
-            <p><strong>作答关键</strong>　{item.focus}</p>
+            <p>{item.focus}</p>
             {paper.year === 2026 && <ExamStudyExample question={item.id} />}
             {paper.year === 2026 && item.id === '6' && (
               <p class="reference-note">义项有分歧。<a href={SITE.base + '/exams/2026-real-analysis/#q6-notes'}>查看两种解析</a></p>
@@ -89,7 +95,7 @@ const textbookLinks = volumes.flatMap((volume) => volume.units
             )}
             {type && (
               <details>
-                <summary>课堂练法与典型偏差</summary>
+                <summary>课堂练法与易错点</summary>
                 <p>{type.practice}</p>
                 <p class="reference-note">{type.diagnose}</p>
               </details>

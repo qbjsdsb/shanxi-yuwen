@@ -9,9 +9,9 @@ import { SITE } from '../data/site';
         <p class="footer-title">
           <strong>{SITE.name}</strong>
           <span aria-hidden="true">·</span>
-          <span>山西初中语文公开教研典籍库</span>
+          <span>山西初中语文</span>
         </p>
-        <p class="footer-sub">2021—2026 山西中考真题数据 · 2024—2026 统编新教材校勘 · 修订于 <span class="tabular">{SITE.updatedAt}</span></p>
+        <p class="footer-sub">更新于 <span class="tabular">{SITE.updatedAt}</span></p>
       </div>
     </div>
     <nav class="footer-links" aria-label="页脚导航">
@@ -20,7 +20,8 @@ import { SITE } from '../data/site';
       <a href={`${SITE.base}/radar/`}>考情雷达</a>
       <a href={`${SITE.base}/lessons/`}>逐课教研</a>
       <a href={`${SITE.base}/exams/`}>试卷真题</a>
-      <a href={`${SITE.base}/downloads/`}>谷歌云</a>
+      <a href={`${SITE.base}/downloads/`}>资料云库</a>
+      <a href={SITE.base + '/briefings/'}>教研汇报</a>
       <a href={SITE.githubRepo} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
     </nav>
   </div>

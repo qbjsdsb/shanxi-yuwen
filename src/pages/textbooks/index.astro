@@ -2,7 +2,8 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import EditorialCharts from '../../components/EditorialCharts.astro';
-import PresentationDeck, { type PresSlide } from '../../components/PresentationDeck.astro';
+import PresentationDeck from '../../components/PresentationDeck.astro';
+import { textbookBriefing } from '../../data/briefings';
 import { SITE } from '../../data/site';
 import tb from '../../data/textbooks-6.json';
 import resources from '../../data/resources.json';
@@ -10,98 +11,7 @@ import resources from '../../data/resources.json';
 const docs = (await getCollection('textbooks')).sort((a, b) => a.data.order - b.data.order);
 const tbFolder = resources.folders.textbooks;
 
-const slides: PresSlide[] = [
-  {
-    layout: 'cover',
-    section: '新版部编初中语文教材调研汇报',
-    title: '2024—2026 新课标修订版部编初中语文六册全景调研',
-    subtitle: '2017 年统编教材启用以来首次系统性全面修订 · 面向 2027 届首届全套新教材考生的深度拆解与教考衔接方案',
-    meta: [
-      { label: '涵盖范围', value: '七上至九下共六册' },
-      { label: '推进节奏', value: '2024 秋→2027 春“三年三步走”' },
-      { label: '核心焦点', value: '七项升级 · 12 部名著 · 古诗文校勘' },
-    ],
-  },
-  {
-    layout: 'chart',
-    section: '一、六册能力阶梯与修订图谱',
-    title: '由“通用阅读法”到“文体分编”再到“思辨与审美”',
-    highlightValue: '七上 → 九下',
-    highlightLabel: '2024 秋至 2027 春全套闭环，九上变动幅度最大',
-    bullets: [
-      '七年级筑基：不分文体、文白混编，打牢六大通用阅读基本功。',
-      '八年级分水岭：转入分文体 + 文白分编，配齐新闻、传记与说明文。',
-      '九年级攻坚：史传文言前移九上，明清小说后移九下，彻底理顺初三复习节奏。',
-    ],
-    chartKind: 'textbooks',
-  },
-  {
-    layout: 'metrics',
-    section: '二、全套修订核心量化变化',
-    title: '精简机械负担，强化读写综合实践与真实思辨',
-    metrics: [
-      { value: '7 项', label: '系统级重构', sub: '含阅读综合实践、活动探究升级、九年级单元互换等' },
-      { value: '12 部', label: '整本书精简', sub: '由 36 部（12必+24选）收束为每册“1导读+1自主”共 12 部' },
-      { value: '五去五增', label: '写作专题重组', sub: '删弱化文体，新增《学会深入思考》《考虑目的和对象》等' },
-      { value: '2027 届', label: '首届完整迎考', sub: '从七上到九下全程使用新版教材的首届山西中考生' },
-    ],
-    takeaway: '核心判断：新教材全面向“真实情境任务、逻辑思辨、跨媒介素养”靠拢，与山西省中考语文近年命题改革同频共振。',
-  },
-  {
-    layout: 'table',
-    section: '三、七大系统升级总览',
-    title: '从“单篇精讲”转向“任务群与读写一体化”',
-    headers: ['序号', '升级维度', '核心修订内容'],
-    rows: tb.upgrades.map((u) => [u.num, u.title, u.detail]),
-  },
-  {
-    layout: 'table',
-    section: '四、七上至九下逐册变动与山西中考对应',
-    title: '六册新版教材修订要点与山西卷直接落点',
-    headers: ['册次', '启用时间', '结构与重点变动', '山西中考对应题型'],
-    rows: tb.volumes.map((v) => [v.code, v.launch, v.changes, v.shanxiLink]),
-  },
-  {
-    layout: 'proofing',
-    section: '五、2027 首考必改 · 新版古诗文校勘字',
-    title: '默写错漏一字整空 0 分：必须按新版统一校勘',
-    subtitle: '2024—2026 修订版教材依据权威古籍底本对多处高频名句作了字形校勘，务必在初三一轮复习前统一纠偏。',
-    proofing: tb.proofingChars.map((p) => ({
-      text: p.text,
-      grade: p.note.includes('九') ? '九年级重点' : '初中必背',
-      oldStr: p.old,
-      newStr: p.new,
-      note: p.note,
-    })),
-    takeaway: '教学提醒：尤其是 2026 秋九上《岳阳楼记》（六年 4 考 5 空第一高频篇）已改为“霪雨霏霏”“日星隐耀”，全校须统一口径。',
-  },
-  {
-    layout: 'columns',
-    section: '六、教研落地建议',
-    title: '把新版教材优势直接转化为课堂提质增量',
-    columns: [
-      {
-        tag: '抓手 01 · 写作课',
-        title: '用好新增思辨写作专题',
-        body: '九上新增《学会深入思考》与山西卷 Q13–14 议论文及 40 分思辨材料作文直接贯通。',
-        bullets: ['在阅读课同步拆解“悬置判断、多维反推、辩证补充”', '将教材写作支架直接作为中考审题提纲模板'],
-      },
-      {
-        tag: '抓手 02 · 整本书',
-        title: '紧盯新版 12 部与读书方法',
-        body: '山西卷 Q11（6 分）已提前同步新版书单，明确要求“方法 + 具体情节 + 感悟”。',
-        bullets: ['九上新入《唐诗三百首》可兼顾 Q2 古诗微赏析', '重点补齐《水浒传》《昆虫记》《儒林外史》《经典常谈》'],
-      },
-      {
-        tag: '抓手 03 · 跨学科与文言',
-        title: '前置九上史传与数字主题',
-        body: '充分利用九上史传文言前移红利，提前完成《邹忌》《出师表》精读与迁移训练。',
-        bullets: ['联动九上《我们的数字时代》准备非连 Q15 科技文化建言', '用八上说明文单元标准固化 Q15(2) 6 分客观说明'],
-      },
-    ],
-    takeaway: '10 万字六册深研主报告与一页速查表均已收录本展厅，可按册次随时切换检索。',
-  },
-];
+
 ---
 <BaseLayout
   title="新版部编初中语文六册教材展厅"
@@ -112,16 +22,12 @@ const slides: PresSlide[] = [
     <div class="container">
       <div class="hero-split">
         <div>
-          <p class="kicker">展厅二 · 2024—2026 修订教材</p>
           <h1 class="page-title">新版部编初中语文六册</h1>
-          <p class="lead">
-            七上至九下的单元备课、选文对照、写作与整本书阅读。
-          </p>
 
           <div class="hero-links">
             <a class="btn btn--primary" href={SITE.base + '/textbooks/volumes/'}>按册研究与备课</a>
             <button type="button" class="btn" data-open-pres="textbook-deck">
-              进入汇报模式（7 页）
+              开始汇报
             </button>
             <a class="text-link" href={`${SITE.base}/textbooks/new-curriculum-2024-2026/`}>六册调研报告 →</a>
             <a class="text-link" href={`${SITE.base}/textbooks/six-volumes-quickref/`}>六册速查表 →</a>
@@ -130,34 +36,16 @@ const slides: PresSlide[] = [
         </div>
 
         <aside class="hero-aside" aria-label="教材展厅导览">
-          <p class="hero-aside-title">章节直达</p>
+          <p class="hero-aside-title">目录</p>
           <ul class="hero-aside-list">
-            <li><a href="#explorer">01 · 六册交互图谱与对照</a><span>点击图柱联动</span></li>
-            <li><a href="#proofing">02 · 2027 古诗文校勘自测</a><span>支持遮罩背诵</span></li>
-            <li><a href="#upgrades">03 · 七项系统升级总览</a><span>结构变化</span></li>
-            <li><a href="#tb-docs">04 · 全文报告与速查表</a><span>2 份长文</span></li>
+            <li><a href="#explorer">分册对照</a></li>
+            <li><a href="#proofing">古诗文校勘</a></li>
+            <li><a href="#upgrades">教材修订要点</a></li>
+            <li><a href="#tb-docs">调研报告与速查</a></li>
           </ul>
         </aside>
       </div>
 
-      <!-- 三年能力进阶阶梯 -->
-      <div class="ladder-grid" style="margin-block-start:2.4rem;">
-        <article class="ladder-card">
-          <span class="badge badge--jade">第一阶段 · 七年级</span>
-          <h3>衔接筑基期</h3>
-          <p>不分文体、文白混编。主攻朗读、默读、精读、略读、浏览、批注六法与记叙抒情写作底座。</p>
-        </article>
-        <article class="ladder-card">
-          <span class="badge badge--indigo">第二阶段 · 八年级</span>
-          <h3>文体爬坡期</h3>
-          <p>转入分文体 + 文白分编。主攻新闻、传记、说明文、演讲与双经典文言单元，直通中考阅读底盘。</p>
-        </article>
-        <article class="ladder-card ladder-card--accent">
-          <span class="badge badge--accent">第三阶段 · 九年级</span>
-          <h3>思辨与攻坚期</h3>
-          <p>史传文言前移九上、明清小说后移九下；配齐双议论单元与《学会深入思考》《我们的数字时代》。</p>
-        </article>
-      </div>
     </div>
   </section>
 
@@ -167,9 +55,8 @@ const slides: PresSlide[] = [
       <div class="section-head">
         <div>
           <p class="kicker">六册交互图谱与对照</p>
-          <h2 class="section-title">七上至九下六册修订全景与逐册详解</h2>
+          <h2 class="section-title">六册修订对照</h2>
         </div>
-        <span style="font-size:0.82rem; color:var(--ink-tertiary);">点击图中任意册次柱或下方页签即时联动切换</span>
       </div>
 
       <EditorialCharts kind="textbooks" />
@@ -249,7 +136,7 @@ const slides: PresSlide[] = [
       <div class="section-head">
         <div>
           <p class="kicker">古诗文校勘</p>
-          <h2 class="section-title">新版古诗文权威校勘字（2027 首考必改）</h2>
+          <h2 class="section-title">新版古诗文校勘</h2>
         </div>
         <div class="proof-tools">
           <span class="proof-progress tabular" id="proofing-progress" hidden>已核对 0 / {tb.proofingChars.length} 处</span>
@@ -283,7 +170,7 @@ const slides: PresSlide[] = [
       <div class="section-head">
         <div>
           <p class="kicker">七项升级</p>
-          <h2 class="section-title">本轮修订七大系统级升级总览</h2>
+          <h2 class="section-title">本轮修订教材修订要点</h2>
         </div>
       </div>
 
@@ -327,38 +214,10 @@ const slides: PresSlide[] = [
     </div>
   </section>
 
-  <PresentationDeck id="textbook-deck" deckTitle="新版统编教材六册汇报" slides={slides} />
+  <PresentationDeck id="textbook-deck" deckTitle="新版统编教材六册汇报" slides={textbookBriefing} />
 </BaseLayout>
 
 <style>
-  .ladder-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.75rem 2.25rem;
-  }
-
-  .ladder-card {
-    padding-block-start: 0.95rem;
-    border-block-start: 1.5px solid var(--ink);
-  }
-
-  .ladder-card--accent {
-    border-block-start-color: var(--accent);
-  }
-
-  .ladder-card h3 {
-    margin: 0.45rem 0 0.4rem;
-    font-family: var(--font-serif);
-    font-size: 1.15rem;
-  }
-
-  .ladder-card p {
-    margin: 0;
-    font-size: 0.88rem;
-    color: var(--ink-secondary);
-    line-height: 1.66;
-  }
-
   .vol-shell {
     margin-block-start: 2rem;
   }
@@ -627,7 +486,6 @@ const slides: PresSlide[] = [
   .doc-row p { margin: 0; font-size: 0.9rem; color: var(--ink-secondary); max-inline-size: 62ch; }
 
   @media (max-width: 58rem) {
-    .ladder-grid,
     .vol-detail-grid,
     .proof-grid,
     .upgrade-row,

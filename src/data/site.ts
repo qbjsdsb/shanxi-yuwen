@@ -18,4 +18,5 @@ export const NAV_ITEMS = [
   { label: '逐课教研', href: '/shanxi-yuwen/lessons/' },
   { label: '试卷真题', href: '/shanxi-yuwen/exams/' },
   { label: '资料云库', href: '/shanxi-yuwen/downloads/' },
+  { label: '教研汇报', href: '/shanxi-yuwen/briefings/' },
 ];

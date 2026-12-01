@@ -2,7 +2,8 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import EditorialCharts from '../../components/EditorialCharts.astro';
-import PresentationDeck, { type PresSlide } from '../../components/PresentationDeck.astro';
+import PresentationDeck from '../../components/PresentationDeck.astro';
+import { examBriefing } from '../../data/briefings';
 import { SITE } from '../../data/site';
 import stats from '../../data/yearly-stats.json';
 import errata from '../../data/errata.json';
@@ -12,131 +13,7 @@ const reports = (await getCollection('research')).sort((a, b) => a.data.order - 
 const pdfReport = resources.files.find((f) => f.name.includes('出版汇报版）.pdf'));
 const pptxDeck = resources.files.find((f) => f.name.includes('10页旗舰版）.pptx'));
 
-const slides: PresSlide[] = [
-  {
-    layout: 'cover',
-    section: '山西中考语文调研汇报',
-    title: '山西省中考语文十年演进与 2027 前瞻',
-    subtitle: '2021—2026 六套扫描原卷 99 题实证编码 · 面向 720 分新考制',
-    meta: [
-      { label: '核心样本', value: '六年原卷 · 99 题 · 60 空默写' },
-      { label: '政策面向', value: '2027 届 720 分新考制' },
-      { label: '数据校验', value: '10 项原卷勘误 · 60 篇审计' },
-    ],
-  },
-  {
-    layout: 'metrics',
-    section: '一、核心实证指标',
-    title: '四组数字界定 2027 届语文备考底盘',
-    metrics: [
-      { value: '16.67%', label: '语文新权重', sub: '总分缩至 720 分占 1/6，同分第一顺位' },
-      { value: '99.17%', label: '纯主观建构', sub: '传统四选一清零，仅余 1 分择序' },
-      { value: '84.2%', label: '中高阶认知', sub: '低阶识记六年降至 15.8%' },
-      { value: '70 分', label: '硬字数写作', sub: '5 题占 58.3%，最低成文 1010 字' },
-    ],
-    takeaway: '机械刷选择与死记硬背的提分空间已压至 15.8%，教学重心必须转向读写建构与思维分层。',
-  },
-  {
-    layout: 'chart',
-    section: '二、卷面演进',
-    title: '客观选择退至 1 分，中高阶认知升至 84.2%',
-    highlightValue: '75.0% → 84.2%',
-    highlightLabel: '六年布鲁姆中高阶认知净升 9.2 个百分点',
-    bullets: [
-      '2021 年尚有 8 分客观题，2025—2026 压至仅 1 分字典义项择序。',
-      '2026 年取消第 2 题书法，改考 3 分《诗经·蒹葭》古诗赏析。',
-      '阅读理解全面情境化，侧重分析、对比与跨文本评价。',
-    ],
-    chartKind: 'evolution',
-  },
-  {
-    layout: 'chart',
-    section: '三、结构重构与 70 分大读写',
-    title: '2024 压缩腾出 5 分直拨大作文，五道写作占 58.3%',
-    highlightValue: '70 分 / 1,010 字',
-    highlightLabel: '五道硬字数写作底线（实写约 1,350–1,600 字）',
-    bullets: [
-      '卷面由 2.0 三板块 17 题升级为 3.0 四板块 16 题。',
-      '语用名著扩容至 12 分，大作文由 35 分涨至 40 分（含书写 3 分）。',
-      '小微写作与大作文形成连贯的真实交际读写任务群。',
-    ],
-    chartKind: 'structure',
-  },
-  {
-    layout: 'chart',
-    section: '四、政策权重与提分杠杆',
-    title: '总分缩至 720 分，120 分语文升至总分 1/6',
-    highlightValue: '14.12% → 16.67%',
-    highlightLabel: '2025 至 2027 届语文总分占比跃升',
-    bullets: [
-      '2027 届起 8 项计分，历史改开卷合卷道法，语文读写撬动 270 分。',
-      '太原等多地录取同分第一顺位先比语文。',
-      '下方滑块可现场试算语文分差在新旧考制中的含金量杠杆。',
-    ],
-    chartKind: 'policy',
-  },
-  {
-    layout: 'chart',
-    section: '五、60 空默写学段结构与高频榜',
-    title: '七年级下册占 26.7% 居首，七八年级合计 63.3%',
-    highlightValue: '63.3%',
-    highlightLabel: '七、八年级古诗文在六年默写中的占比',
-    bullets: [
-      '七下 16 空居六册第一，初一初二背诵底盘直接决定中考第 1 题。',
-      '《岳阳楼记》4 考 5 空居首，须按 2026 秋新版订正“霪雨 / 隐耀”。',
-      '2026 年首创 2 空全开放哲理连续两句，须按主题储备名句。',
-    ],
-    chartKind: 'dictation',
-  },
-  {
-    layout: 'chart',
-    section: '六、全国七省市三维坐标',
-    title: '山西中考语文定位：“下限友好、上限极硬”',
-    highlightValue: '全国独孤象限',
-    highlightLabel: '99.17% 纯主观建构 × 58.3% 广义读写权重',
-    bullets: [
-      '课外文言极短（44–79 字）且附迁移提示，150 分钟时长宽裕。',
-      '真正拉分在 10 分 SOLO 文学短评、8 分跨材料建言与 40 分作文。',
-      '点击任意省市气泡可现场对比满分、时长与命题特点。',
-    ],
-    chartKind: 'national',
-  },
-  {
-    layout: 'table',
-    section: '七、六年大作文双轨演进',
-    title: '2024 扩至 40 分，2026 转向新高考三层思辨材料',
-    headers: ['年份', '分值', '题一（叙事 / 托底）', '题二（思辨 / 材料 / 文体）', '演进观察'],
-    rows: stats.essays.map((e) => [String(e.year), e.score, e.track1, e.track2, e.shift]),
-    takeaway: '备考策略：一手打磨 3 篇扎实生活细节叙事，一手训练“个人→社会→家国”递进思辨骨架。',
-  },
-  {
-    layout: 'columns',
-    section: '八、2027 届三轮备考路线图',
-    title: '从调研结论直接落到九年级三个复习阶段',
-    columns: stats.roadmap2027.map((r) => ({
-      tag: r.timing,
-      title: r.phase,
-      body: `核心重心：${r.focus}`,
-      bullets: r.items,
-    })),
-    takeaway: '配套 60 篇古诗文审计雷达、2026 真题精析与 2027 全真示范卷均可在本站直接调用。',
-  },
-  {
-    layout: 'table',
-    section: '九、六年真题核验总览（2021—2026）',
-    title: '三代卷面架构与选文演进（已做 10 项原卷勘误）',
-    headers: ['年份', '架构', '客观分', '中高阶', '硬字数盘', '第 2 题演进', '大作文'],
-    rows: stats.yearly.map((y) => [
-      String(y.year),
-      y.arch,
-      `${y.objectiveScore}分`,
-      `${y.midHighPct}%`,
-      `${y.writingScore}分/${y.minWords}字`,
-      y.q2,
-      y.essay,
-    ]),
-  },
-];
+
 ---
 <BaseLayout
   title="山西中考语文深度调研"
@@ -147,20 +24,16 @@ const slides: PresSlide[] = [
     <div class="container">
       <div class="hero-split">
         <div>
-          <p class="kicker">展厅一 · 中考实证</p>
           <h1 class="page-title">山西省中考语文深度调研</h1>
-          <p class="lead">
-            卷面结构、题型演变、真题出处。
-          </p>
 
           <div class="hero-links">
             <a class="btn btn--primary" href={SITE.base + '/exams/types/'}>按题型查考情</a>
             <a class="text-link" href={SITE.base + '/exams/papers/'}>2008—2026 真题索引</a>
             <button type="button" class="btn" data-open-pres="research-deck">
-              进入汇报模式（10 页）
+              开始汇报
             </button>
-            <a class="text-link" href={`${SITE.base}/research/shanxi-zhongkao-2021-2026/`}>阅读主报告全文 →</a>
-            <a class="text-link" href={`${SITE.base}/radar/`}>古诗文对照与考情工具 →</a>
+            <a class="text-link" href={`${SITE.base}/research/shanxi-zhongkao-2021-2026/`}>研究报告</a>
+            <a class="text-link" href={`${SITE.base}/radar/`}>考情雷达</a>
             {pdfReport && (
               <a class="text-link" href={pdfReport.viewUrl} target="_blank" rel="noopener noreferrer">PDF ↗</a>
             )}
@@ -171,13 +44,13 @@ const slides: PresSlide[] = [
         </div>
 
         <aside class="hero-aside" aria-label="本页目录">
-          <p class="hero-aside-title">章节直达</p>
+          <p class="hero-aside-title">目录</p>
           <ul class="hero-aside-list">
-            <li><a href="#charts">01 · 五组交互矢量实证图</a><span>支持精览与导出</span></li>
-            <li><a href="#essays">02 · 六年大作文双轨演进</a><span>可排序筛选</span></li>
-            <li><a href="#roadmap">03 · 2027 三轮备考路线图</a><span>九年级落地</span></li>
-            <li><a href="#ledger">04 · 六年原卷总表与勘误</a><span>99 题 · 10 勘误</span></li>
-            <li><a href="#monographs">05 · 全文报告与速查手册</a><span>2 份长文</span></li>
+            <li><a href="#charts">数据图表</a></li>
+            <li><a href="#essays">历年作文</a></li>
+            <li><a href="#roadmap">三轮复习</a></li>
+            <li><a href="#ledger">卷面数据与勘误</a></li>
+            <li><a href="#monographs">研究报告</a></li>
           </ul>
         </aside>
       </div>
@@ -190,17 +63,17 @@ const slides: PresSlide[] = [
       <div class="section-head">
         <div>
           <p class="kicker">实证图谱</p>
-          <h2 class="section-title">五组核心量化图谱</h2>
+          <h2 class="section-title">中考数据图表</h2>
         </div>
-        <span style="font-size:0.82rem; color:var(--ink-tertiary);">数据源：2021—2026 扫描原卷 · 悬停或点击图元查看明细</span>
+        <span style="font-size:0.82rem; color:var(--ink-tertiary);">2021—2026 · 山西卷</span>
       </div>
 
       <nav class="chart-jump-bar" aria-label="五组实证图表快捷定位">
-        <a href="#chart-1">图 1 · 去选择与高阶思维</a>
-        <a href="#chart-2">图 2 · 结构重构与 70 分大读写</a>
-        <a href="#chart-3">图 3 · 720 分政策与权重试算</a>
-        <a href="#chart-4">图 4 · 60 空默写与 Top 12</a>
-        <a href="#chart-5">图 5 · 全国七省市三维坐标</a>
+        <a href="#chart-1">认知层级与选择题</a>
+        <a href="#chart-2">卷面结构与写作</a>
+        <a href="#chart-3">总分政策</a>
+        <a href="#chart-4">古诗文默写</a>
+        <a href="#chart-5">各地卷面对照</a>
       </nav>
 
       <div class="charts-stack">
@@ -213,13 +86,13 @@ const slides: PresSlide[] = [
     </div>
   </section>
 
-  <!-- 02. 2021—2026 六年大作文双轨演进 -->
+  <!-- 02. 历年作文题目 -->
   <section class="band" id="essays">
     <div class="container">
       <div class="section-head">
         <div>
           <p class="kicker">作文谱系</p>
-          <h2 class="section-title">2021—2026 六年大作文双轨演进</h2>
+          <h2 class="section-title">历年作文题目</h2>
         </div>
         <a class="more-link" href={`${SITE.base}/exams/2026-real-analysis/`}>2026 作文审题解析 →</a>
       </div>
@@ -231,8 +104,8 @@ const slides: PresSlide[] = [
             <tr>
               <th scope="col" data-type="number">年份</th>
               <th scope="col" data-type="number">分值</th>
-              <th scope="col">题一（叙事 / 托底）</th>
-              <th scope="col">题二（思辨 / 材料 / 文体）</th>
+              <th scope="col">题目一</th>
+              <th scope="col">题目二</th>
               <th scope="col">命题变化</th>
             </tr>
           </thead>
@@ -287,7 +160,7 @@ const slides: PresSlide[] = [
       <div class="section-head">
         <div>
           <p class="kicker">六年总表与勘误</p>
-          <h2 class="section-title">2021—2026 真题参数与 10 项原卷勘误</h2>
+          <h2 class="section-title">卷面数据与勘误</h2>
         </div>
         <a class="more-link" href={`${SITE.base}/research/six-year-archive/`}>完整速查手册 →</a>
       </div>
@@ -377,7 +250,7 @@ const slides: PresSlide[] = [
     </div>
   </section>
 
-  <PresentationDeck id="research-deck" deckTitle="山西中考语文调研汇报" slides={slides} />
+  <PresentationDeck id="research-deck" deckTitle="山西中考语文调研汇报" slides={examBriefing} />
 </BaseLayout>
 
 <style>

@@ -26,7 +26,6 @@ const hasAppendices = entry.id.includes('2027');
   backHref={`${SITE.base}/exams/`}
   backLabel="试卷与真题"
   headings={headings}
-  tags={entry.data.tags}
   driveUrl={driveFile?.viewUrl || resources.folders.mockExams.url}
   metaItems={[
     { label: '适用届次', value: entry.data.examYear },
