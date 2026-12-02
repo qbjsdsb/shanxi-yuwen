@@ -9,12 +9,16 @@
       {
         "number": 1,
         "title": "四季美景",
-        "texts": "《春》《济南的冬天》《雨的四季》",
-        "method": "选择一处写景句，标出重音和停连，再用语气说明景物特征。",
-        "product": "两份朗读标注和一句解释，检查重读点能否在原句找到依据。",
-        "type": "poetry",
-        "year": 2026,
-        "question": "2"
+        "texts": "《春》《济南的冬天》《雨的四季》《古代诗歌四首》",
+        "method": "从《观沧海》的海山实景提取默写线索，对照 2025 年试题核对“竦峙”等易错字。",
+        "product": "按场景默写并逐字校对；回到诗句和《春》的语境正音辨形。",
+        "type": "dictation",
+        "year": 2025,
+        "question": "1",
+        "relation": "原篇入题",
+        "extraTypes": [
+          "language"
+        ]
       },
       {
         "number": 2,
@@ -23,8 +27,12 @@
         "method": "以人物一次停顿或选择做示范，换篇后让学生独立找到家庭成员的不同考虑。",
         "product": "一张人物行动—情感推断表，附两个细节。",
         "type": "narrative-evidence",
-        "year": 2026,
-        "question": "12-1"
+        "year": 2023,
+        "question": "15-1",
+        "relation": "同类能力",
+        "extraTypes": [
+          "essay"
+        ]
       },
       {
         "number": 3,
@@ -34,7 +42,8 @@
         "product": "一组带段落号的概括，另写一句话说明选材理由。",
         "type": "books",
         "year": 2026,
-        "question": "11"
+        "question": "11",
+        "relation": "同类能力"
       },
       {
         "number": 4,
@@ -43,18 +52,20 @@
         "method": "用两种颜色圈观点和事实，比较评述人物和用往事刻画人物的差别。",
         "product": "用一件事支撑一个人物判断，能解释素材与判断如何相连。",
         "type": "argument-evidence",
-        "year": 2026,
-        "question": "14"
+        "year": 2024,
+        "question": "13",
+        "relation": "同类能力"
       },
       {
         "number": 5,
         "title": "人与动物",
         "texts": "《猫》《我的白鸽》《大雁归来》《狼》",
-        "method": "摘录两篇的动作和观察语句，辨认叙述者态度，再记录一次真实观察。",
-        "product": "一则区分所见与个人推测的观察笔记。",
+        "method": "对读《我的白鸽》《大雁归来》的动作与观察记录，区分看见的现象和据此形成的推断。",
+        "product": "把观察条件、实际现象与推断分栏，说明哪条记录能支持自己的解释。",
         "type": "information",
-        "year": 2026,
-        "question": "15-1"
+        "year": 2023,
+        "question": "6",
+        "relation": "同类能力"
       },
       {
         "number": 6,
@@ -64,7 +75,8 @@
         "product": "一张情节转折图和一段指定角色的复述。",
         "type": "narrative-evidence",
         "year": 2022,
-        "question": "15-1"
+        "question": "15-1",
+        "relation": "同类能力"
       }
     ]
   },
@@ -79,11 +91,12 @@
         "number": 1,
         "title": "杰出人物",
         "texts": "《邓稼先》《说和做》《孙权劝学》",
-        "method": "从一处言行提炼人物特点，再用另一处性质不同的行动检验判断。",
-        "product": "有观点、有两处异质证据的人物速写。",
-        "type": "narrative-evidence",
-        "year": 2026,
-        "question": "12-1"
+        "method": "从《邓稼先》选一处言行，先说它支持怎样的人物判断，再为人物展板写一句有依据的短评。",
+        "product": "一则人物短评，能指认所依据的言行并符合展板语境。",
+        "type": "context-expression",
+        "year": 2023,
+        "question": "3",
+        "relation": "同类能力"
       },
       {
         "number": 2,
@@ -92,8 +105,13 @@
         "method": "细读一处节奏变化或景物细节，批注它表现的情绪以及情绪所指。",
         "product": "能对应原句位置的两条语气批注。",
         "type": "modern-poetry",
-        "year": 2026,
-        "question": "9"
+        "year": 2025,
+        "question": "9",
+        "relation": "同类能力",
+        "extraTypes": [
+          "calligraphy",
+          "language"
+        ]
       },
       {
         "number": 3,
@@ -103,7 +121,11 @@
         "product": "用一处前期细节和一处后期细节写成一段短评。",
         "type": "commentary",
         "year": 2025,
-        "question": "12-2"
+        "question": "12-2",
+        "relation": "同类能力",
+        "extraTypes": [
+          "essay"
+        ]
       },
       {
         "number": 4,
@@ -113,7 +135,8 @@
         "product": "一张人物行动表，附一则以行动为依据的评价。",
         "type": "classical-reading",
         "year": 2025,
-        "question": "7"
+        "question": "7",
+        "relation": "原篇入题"
       },
       {
         "number": 5,
@@ -123,7 +146,8 @@
         "product": "写一对比较句，能引证两篇并且有共同的比较角度。",
         "type": "classical-comparison",
         "year": 2021,
-        "question": "11"
+        "question": "11",
+        "relation": "同类能力"
       },
       {
         "number": 6,
@@ -133,7 +157,8 @@
         "product": "一张带出处的科技资料卡和一分钟汇报。",
         "type": "information",
         "year": 2022,
-        "question": "16-2"
+        "question": "16-2",
+        "relation": "同类能力"
       }
     ]
   },
@@ -152,7 +177,8 @@
         "product": "30 字新闻导语附一条细节扩写。",
         "type": "information",
         "year": 2022,
-        "question": "4"
+        "question": "4",
+        "relation": "同类能力"
       },
       {
         "number": 2,
@@ -162,7 +188,8 @@
         "product": "一则小传写明资料来源并标记可验证细节。",
         "type": "narrative-evidence",
         "year": 2024,
-        "question": "12-1"
+        "question": "12-1",
+        "relation": "同类能力"
       },
       {
         "number": 3,
@@ -172,7 +199,12 @@
         "product": "并排画两幅场景线图，各用一句说明表达效果。",
         "type": "classical-comparison",
         "year": 2024,
-        "question": "5"
+        "question": "5",
+        "relation": "同类能力",
+        "extraTypes": [
+          "calligraphy",
+          "classical-words"
+        ]
       },
       {
         "number": 4,
@@ -182,27 +214,33 @@
         "product": "两处细节支撑一个判断，能指出语境变化对意义的影响。",
         "type": "commentary",
         "year": 2025,
-        "question": "12-2"
+        "question": "12-2",
+        "relation": "同类能力",
+        "extraTypes": [
+          "essay"
+        ]
       },
       {
         "number": 5,
         "title": "事物说明",
         "texts": "《中国石拱桥》《苏州园林》《梦回繁华》",
-        "method": "先标特征，再标说明顺序，检查数字和空间信息是否都服务同一对象。",
+        "method": "用《中国石拱桥》辨认先总体后局部的说明顺序，再据火箭图依次交代总体、构成和用途。",
         "product": "读者凭说明重画局部布局，反查文字漏洞。",
         "type": "visual",
-        "year": 2026,
-        "question": "15-2"
+        "year": 2025,
+        "question": "15-2",
+        "relation": "同类能力"
       },
       {
         "number": 6,
         "title": "先秦说理与史传",
         "texts": "《〈孟子〉三章》《愚公移山》《周亚夫军细柳》",
-        "method": "把观点、人物行动和论证理由分开，比较先秦说理与史传叙事如何表达判断。",
-        "product": "为一处材料写出它所支撑的判断，并解释关系。",
-        "type": "classical-reading",
+        "method": "先在《〈孟子〉三章》中用句式和搭配辨析实词，再借第 6 题示范迁移：用本册第三单元《三峡》的用法验证课外词义，随后用词典和句法核对另一义项。",
+        "product": "逐词标明课内例句或词典义项，代回句中验证是否贴合。",
+        "type": "classical-words",
         "year": 2026,
-        "question": "7"
+        "question": "6",
+        "relation": "课内迁移"
       }
     ]
   },
@@ -221,7 +259,11 @@
         "product": "写一段面向外地同学的民俗介绍，既有细节又交代意义。",
         "type": "proposal",
         "year": 2024,
-        "question": "15-3"
+        "question": "15-3",
+        "relation": "同类能力",
+        "extraTypes": [
+          "context-expression"
+        ]
       },
       {
         "number": 2,
@@ -231,7 +273,8 @@
         "product": "用一条事实支持推断，并写出还缺哪种证据。",
         "type": "information",
         "year": 2025,
-        "question": "15-1"
+        "question": "15-1",
+        "relation": "同类能力"
       },
       {
         "number": 3,
@@ -241,7 +284,11 @@
         "product": "一张意象—画面—情绪表，附一个能回到原句的理由。",
         "type": "poetry",
         "year": 2026,
-        "question": "2"
+        "question": "2",
+        "relation": "原篇入题",
+        "extraTypes": [
+          "dictation"
+        ]
       },
       {
         "number": 4,
@@ -251,7 +298,8 @@
         "product": "向两种不同听众各做一次一分钟发言，标明改动原因。",
         "type": "speech",
         "year": 2025,
-        "question": "15-3"
+        "question": "15-3",
+        "relation": "同类能力"
       },
       {
         "number": 5,
@@ -261,7 +309,8 @@
         "product": "一张路线图附一段能复原观察顺序的文字。",
         "type": "visual",
         "year": 2026,
-        "question": "15-2"
+        "question": "15-2",
+        "relation": "同类能力"
       },
       {
         "number": 6,
@@ -271,7 +320,11 @@
         "product": "一段保留关键逻辑的译文，再用原文解释一种观点。",
         "type": "translation",
         "year": 2026,
-        "question": "4"
+        "question": "4",
+        "relation": "原篇入题",
+        "extraTypes": [
+          "classical-words"
+        ]
       }
     ]
   },
@@ -290,7 +343,11 @@
         "product": "一张情感变化图及一节仿写，解释保留了什么句式。",
         "type": "modern-poetry",
         "year": 2026,
-        "question": "10"
+        "question": "10",
+        "relation": "同类能力",
+        "extraTypes": [
+          "language"
+        ]
       },
       {
         "number": 2,
@@ -300,7 +357,8 @@
         "product": "画出对方说法、反驳证据、作者观点的三格关系。",
         "type": "argument-structure",
         "year": 2026,
-        "question": "13"
+        "question": "13",
+        "relation": "同类能力"
       },
       {
         "number": 3,
@@ -310,7 +368,11 @@
         "product": "在保留两篇证据的前提下写一段跨文解释。",
         "type": "classical-reading",
         "year": 2026,
-        "question": "7"
+        "question": "7",
+        "relation": "原篇入题",
+        "extraTypes": [
+          "dictation"
+        ]
       },
       {
         "number": 4,
@@ -320,7 +382,11 @@
         "product": "完成一段两处证据支持同一观点的文学短评。",
         "type": "commentary",
         "year": 2026,
-        "question": "12-2"
+        "question": "12-2",
+        "relation": "同类能力",
+        "extraTypes": [
+          "essay"
+        ]
       },
       {
         "number": 5,
@@ -330,17 +396,19 @@
         "product": "一份显式写出论据与结论连接理由的简图。",
         "type": "argument-evidence",
         "year": 2026,
-        "question": "14"
+        "question": "14",
+        "relation": "同类能力"
       },
       {
         "number": 6,
         "title": "史传与家国",
         "texts": "《曹刿论战》《邹忌讽齐王纳谏》《出师表》",
-        "method": "对比人物怎么说、听者如何回应、事情如何变化，翻译时保留这些关系。",
-        "product": "一张说者—理由—听者反应表，再从中解释一个人物评价。",
-        "type": "classical-reading",
+        "method": "对读《曹刿论战》的击鼓进军和《出师表》的三顾草庐，把实词放回人物行动中核对词义。",
+        "product": "为两个文言实词各写一条语境提示，再用自己的译法还原动作。",
+        "type": "classical-words",
         "year": 2023,
-        "question": "11"
+        "question": "8",
+        "relation": "原篇入题"
       }
     ]
   },
@@ -359,7 +427,8 @@
         "product": "说明停顿如何帮助听者理解情绪变化。",
         "type": "modern-poetry",
         "year": 2026,
-        "question": "9"
+        "question": "9",
+        "relation": "同类能力"
       },
       {
         "number": 2,
@@ -369,7 +438,11 @@
         "product": "用至少两处细节解释同一反差如何产生讽刺。",
         "type": "commentary",
         "year": 2026,
-        "question": "12-2"
+        "question": "12-2",
+        "relation": "同类能力",
+        "extraTypes": [
+          "essay"
+        ]
       },
       {
         "number": 3,
@@ -378,8 +451,9 @@
         "method": "圈比较项与取舍理由，追踪不同选择在全文中的承接作用。",
         "product": "用两句现代汉语解释一次取舍，再把判断迁到陌生材料。",
         "type": "classical-reading",
-        "year": 2025,
-        "question": "7"
+        "year": 2023,
+        "question": "13",
+        "relation": "同类能力"
       },
       {
         "number": 4,
@@ -389,17 +463,22 @@
         "product": "写一小段带作品细节和推理的评论。",
         "type": "argument-response",
         "year": 2023,
-        "question": "7"
+        "question": "7",
+        "relation": "同类能力",
+        "extraTypes": [
+          "essay"
+        ]
       },
       {
         "number": 5,
         "title": "戏剧",
         "texts": "《屈原》《天下第一楼》《枣儿》",
-        "method": "给台词加上动作、停顿或空间位置，在排练中比较人物间冲突是否更清楚。",
-        "product": "演一段后说明一处舞台说明怎样改变理解。",
-        "type": "narrative-evidence",
-        "year": 2026,
-        "question": "12-1"
+        "method": "排练一段戏剧后，选定一个观看或传播场景，用台词、动作或布景说明数字导览可帮助观众看懂什么。",
+        "product": "一则给校园戏剧节的建议，包含对象、做法及其用途。",
+        "type": "proposal",
+        "year": 2023,
+        "question": "16-1",
+        "relation": "同类能力"
       },
       {
         "number": 6,
@@ -409,7 +488,8 @@
         "product": "一张叙事与劝说分析表，以及一段保留逻辑关系的译述。",
         "type": "classical-reading",
         "year": 2023,
-        "question": "11"
+        "question": "11",
+        "relation": "原篇入题"
       }
     ]
   }

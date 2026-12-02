@@ -33,6 +33,7 @@ const allUnits = volumes.flatMap((vol) => {
       writing: detail?.writing?.[0] || '',
       year: u.year,
       question: u.question,
+      relation: u.relation,
       typeId: u.type,
       typeTitle: et?.title || u.type,
       typeGroup: et?.group || '其他',
@@ -132,6 +133,7 @@ const typeGroups = [...new Set(allUnits.map((u) => u.typeGroup))];
               <td class="tb-writing-cell">{u.writing}</td>
               <td class="tb-exam-cell">
                 <a class="tb-q-link tabular" href={questionHref(u.year, u.question)}>{u.year} · {questionLabel(u.question)}</a>
+                <span class="unit-relation">{u.relation}</span>
                 <a class="tb-type-link" href={typeHref(u.typeId)}>{u.typeTitle}</a>
               </td>
             </tr>

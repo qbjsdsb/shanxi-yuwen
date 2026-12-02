@@ -6,6 +6,7 @@ import {
   examPapers, examTypes, questionHref, questionLabel, questionSolution, typeHref,
 } from '../../../data/exam-research';
 import volumes from '../../../data/textbook-studies.json';
+import { dossiers } from '../../../data/textbook-dossiers';
 import { teachingTopicHref, teachingTopics } from '../../../data/teaching-topics';
 import { classicsHref } from '../../../data/classics';
 import { booksRadarHref } from '../../../data/books';
@@ -32,6 +33,28 @@ interface Props {
 }
 
 const { type, redirectTo } = Astro.props;
+const textbookPractice: Record<string, Record<string, string>> = {
+  dictation: {
+    '8b-3': '给《关雎》《蒹葭》各拟一条情境提示，互换默写连续两句，再核对重章中的换字。',
+    '9a-3': '以处境和情感为线索选《岳阳楼记》名句，默写后复核句序和易混字。',
+  },
+  calligraphy: {
+    '7b-2': '参照 2025 年第 2 题，读《木兰诗》归家段判断人物心情，再临写一小段并逐字核对。',
+    '8a-3': '选《三峡》中的一联作临写材料，先辨认书帖的字形和行序，再用课文核对。',
+  },
+  language: {
+    '7a-1': '把《春》《济南的冬天》的易混字词放回句中，据搭配判断音、形和义。',
+    '7b-2': '用《木兰诗》的“帖”“著”作示例，先读整句，再比较相同字形在不同语境下的读音。',
+    '9a-1': '从《我爱这土地》《乡愁》中选一组易误读词，结合修饰语和诗句语意核对。',
+  },
+  'context-expression': {
+    '8b-1': '从《社戏》中任选一条看戏见闻，给同学写一句活动预告，让对方读得出看点。',
+  },
+  'classical-words': {
+    '8a-3': '借 2026 年第 6 题把《三峡》“略无阙处”迁到课外句，再换一个语境检验词义。',
+    '8b-6': '用《北冥有鱼》《虽有嘉肴》建例句卡，再把同形实词放进课外句，检验原义能否代回。',
+  },
+};
 const cases = type
   ? [...examPapers].reverse().flatMap((paper) => paper.items
       .filter((item) => item.type === type.id)
@@ -43,8 +66,13 @@ const cases = type
   : [];
 const units = type
   ? volumes.flatMap((volume) => volume.units
-      .filter((unit) => unit.type === type.id)
-      .map((unit) => ({ volume, unit })))
+      .filter((unit) => unit.type === type.id || (unit.extraTypes ?? []).includes(type.id))
+      .map((unit) => ({
+        volume,
+        unit,
+        writing: dossiers[volume.id].units[unit.number - 1].writing,
+        practice: textbookPractice[type.id]?.[`${volume.id}-${unit.number}`] ?? unit.method,
+      })))
   : [];
 const topics = type ? teachingTopics.filter((topic) => topic.types.includes(type.id)) : [];
 const peers = type ? examTypes.filter((peer) => peer.group === type.group) : [];
@@ -125,14 +153,26 @@ const tool = type?.id === 'commentary'
       <div><dt>常见偏差</dt><dd>{type.diagnose}</dd></div>
       <div><dt>课堂练法</dt><dd>{type.practice}</dd></div>
     </dl>
+    {type.steps && type.contrast && type.check && (
+      <div class="classroom-scaffold">
+        <h3>板书步骤</h3>
+        <ol>{type.steps.map((step) => <li>{step}</li>)}</ol>
+        <dl class="answer-contrast">
+          <div><dt>典型失分写法</dt><dd>{type.contrast.weak}</dd></div>
+          <div><dt>达标改写节选</dt><dd>{type.contrast.strong}</dd></div>
+        </dl>
+        <p><strong>改写要点：</strong>{type.contrast.why}</p>
+        <p><strong>随堂核验：</strong>{type.check}</p>
+      </div>
+    )}
   </section>
   {units.length > 0 && (
     <section class="reference-section">
       <h2>教材中可以这样练</h2>
-      {units.map(({ volume, unit }) => (
+      {units.map(({ volume, unit, writing, practice }) => (
         <div class="reference-item">
           <h3><a href={SITE.base + '/textbooks/volumes/' + volume.id + '/#unit-' + unit.number}>{volume.title} · {unit.title}</a></h3>
-          <p>{unit.method}</p>
+          {type.id === 'essay' ? <p><strong>{writing[0]}</strong> · {writing[1]}</p> : <p>{practice}</p>}
         </div>
       ))}
     </section>
@@ -158,5 +198,33 @@ const tool = type?.id === 'commentary'
     border-color: var(--accent-border);
     color: var(--accent);
     font-weight: 700;
+  }
+  .classroom-scaffold {
+    max-inline-size: 52rem;
+    margin-block-start: 1.25rem;
+  }
+  .classroom-scaffold h3 { margin: 0; font: 700 1.05rem/1.45 var(--font-serif); }
+  .classroom-scaffold ol { margin-block: 0.45rem 1rem; padding-inline-start: 1.4em; }
+  .classroom-scaffold p { margin-block: 0.5rem; }
+  .answer-contrast {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-block: 0 0.75rem;
+  }
+  .answer-contrast div {
+    padding: 0.8rem 1rem;
+    border: 1px solid var(--rule);
+    background: var(--bg-subtle);
+    overflow-wrap: anywhere;
+    break-inside: avoid;
+  }
+  .answer-contrast dt { margin-block-end: 0.25rem; font-weight: 700; }
+  .answer-contrast dd { margin: 0; }
+  @media (max-width: 36rem) {
+    .answer-contrast { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media print {
+    .answer-contrast div { background: transparent; border-color: #888; }
   }
 </style>

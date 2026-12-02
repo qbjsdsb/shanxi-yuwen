@@ -1,5 +1,6 @@
 import entries from './curriculum-classics.json';
 import { SITE } from './site';
+import { dossiers } from './textbook-dossiers';
 
 export const volumeGrades: Record<string, string> = {
   '7a': '七上',
@@ -27,8 +28,8 @@ const lessonNames: Record<number, string[]> = {
   6: ['木兰诗'],
   41: ['论语十二章'],
   43: ['孟子三章', '鱼我所欲也'],
-  44: ['北冥有鱼'],
-  45: ['虽有嘉肴'],
+  44: ['北冥有鱼', '庄子二则'],
+  45: ['虽有嘉肴', '礼记二则'],
   52: ['马说'],
 };
 
@@ -49,6 +50,24 @@ export function classicAnchor(number: number) {
 
 export function classicHref(number: number) {
   return classicsHref + '#' + classicAnchor(number);
+}
+
+export function classicVolumeLinks(number: number) {
+  const entry = classics.find((item) => item.number === number);
+  if (!entry) return [];
+
+  const unitNames = ['一', '二', '三', '四', '五', '六'];
+  return Object.entries(dossiers).flatMap(([volumeId, dossier]) => {
+    const grade = volumeGrades[volumeId];
+    const href = `${SITE.base}/textbooks/volumes/${volumeId}/`;
+    const matches = dossier.units.flatMap((unit, index) =>
+      unit.texts.some(([title]) => lessonClassics(volumeId, title).some((item) => item.number === number))
+        ? [{ volumeId, label: `${grade} · 第${unitNames[index]}单元`, href: href + `#unit-${index + 1}` }]
+        : [],
+    );
+    if (matches.length) return matches;
+    return entry.grade.includes(grade) ? [{ volumeId, label: `${grade}（本册补查）`, href }] : [];
+  });
 }
 
 export function classicStatusText(status: string) {

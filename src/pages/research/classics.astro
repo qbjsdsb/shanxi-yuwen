@@ -2,7 +2,7 @@
 import ResearchReferenceLayout from '../../layouts/ResearchReferenceLayout.astro';
 import { SITE } from '../../data/site';
 import { questionHref, questionLabel } from '../../data/exam-research';
-import { classicAnchor, classics, classicStatusText as statusText, volumeGrades } from '../../data/classics';
+import { classicAnchor, classics, classicStatusText as statusText, classicVolumeLinks, volumeGrades } from '../../data/classics';
 
 interface SeenItem {
   year: number;
@@ -23,6 +23,7 @@ interface ClassicEntry {
 }
 
 const list = classics as ClassicEntry[];
+const volumeLinks = new Map(list.map(({ number }) => [number, classicVolumeLinks(number)] as const));
 const source = 'https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220420582344386456.pdf';
 
 const zeroCount = list.filter((e) => e.status === 'zero').length;
@@ -153,7 +154,15 @@ const firstHighlight = wyList.find((e) => e.status === 'zero') || wyList[0];
         <h3 id="cl-insp-title">{firstHighlight.title}</h3>
         <p id="cl-insp-note">{firstHighlight.note}</p>
         <div class="cl-insp-links" id="cl-insp-links">
-          <span class="cl-insp-empty">2021—2026 年山西中考未考</span>
+          {firstHighlight.seen.length ? seenLinksPayload(firstHighlight).map(({ href, label }) => (
+            <a href={href}>{label} →</a>
+          )) : <span class="cl-insp-empty">2021—2026 年山西中考未考</span>}
+          {firstHighlight.lessonHref && <a href={SITE.base + firstHighlight.lessonHref}>查看本站逐课教研 →</a>}
+          {!!volumeLinks.get(firstHighlight.number)?.length && (
+            <span class="cl-volume-links">教材位置：
+              {volumeLinks.get(firstHighlight.number)?.map(({ href, label }) => <a href={href}>{label} →</a>)}
+            </span>
+          )}
         </div>
       </aside>
 
@@ -179,6 +188,7 @@ const firstHighlight = wyList.find((e) => e.status === 'zero') || wyList[0];
               data-status-label={`${statusMark(entry.status)} ${statusText(entry.status)}`}
               data-note={entry.note}
               data-links={JSON.stringify(seenLinksPayload(entry))}
+              data-volumes={JSON.stringify(volumeLinks.get(entry.number))}
               data-lesson={entry.lessonHref ? SITE.base + entry.lessonHref : ''}
             >
               <span class="cl-tile-top">
@@ -215,6 +225,7 @@ const firstHighlight = wyList.find((e) => e.status === 'zero') || wyList[0];
               data-status-label={`${statusMark(entry.status)} ${statusText(entry.status)}`}
               data-note={entry.note}
               data-links={JSON.stringify(seenLinksPayload(entry))}
+              data-volumes={JSON.stringify(volumeLinks.get(entry.number))}
               data-lesson={entry.lessonHref ? SITE.base + entry.lessonHref : ''}
             >
               <span class="cl-tile-top">
@@ -241,6 +252,7 @@ const firstHighlight = wyList.find((e) => e.status === 'zero') || wyList[0];
               <th scope="col" data-type="number">册次</th>
               <th scope="col" data-type="number">六年状态</th>
               <th scope="col">真题与备课提示</th>
+              <th scope="col">教材位置</th>
             </tr>
           </thead>
           <tbody>
@@ -282,6 +294,11 @@ const firstHighlight = wyList.find((e) => e.status === 'zero') || wyList[0];
                       <> <a href={SITE.base + entry.lessonHref}>查看逐课教研 →</a></>
                     )}
                   </div>
+                </td>
+                <td>
+                  <span class="cl-volume-links">
+                    {volumeLinks.get(entry.number)?.map(({ href, label }) => <a href={href}>{label} →</a>)}
+                  </span>
                 </td>
               </tr>
             ))}
@@ -486,6 +503,13 @@ const firstHighlight = wyList.find((e) => e.status === 'zero') || wyList[0];
     font-size: 0.82rem;
     color: var(--ink-tertiary);
   }
+  :global(.cl-volume-links) {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.65em;
+  }
+  :global(.cl-volume-links a) { white-space: nowrap; }
 
   .cl-status-pill {
     display: inline-flex;
@@ -649,13 +673,20 @@ const firstHighlight = wyList.find((e) => e.status === 'zero') || wyList[0];
       if (inspNote) inspNote.textContent = tile.dataset.note || '';
       if (inspLinks) {
         let links = [];
-        try { links = JSON.parse(tile.dataset.links || '[]'); } catch {}
+        let volumes = [];
+        try {
+          links = JSON.parse(tile.dataset.links || '[]');
+          volumes = JSON.parse(tile.dataset.volumes || '[]');
+        } catch {}
         const lesson = tile.dataset.lesson || '';
         const parts = links.map((l) => `<a href="${esc(l.href)}">${esc(l.label)} →</a>`);
+        if (!parts.length) parts.push('<span class="cl-insp-empty">2021—2026 年山西中考未考</span>');
         if (lesson) parts.push(`<a href="${esc(lesson)}">查看本站逐课教研 →</a>`);
-        inspLinks.innerHTML = parts.length
-          ? parts.join('')
-          : '<span class="cl-insp-empty">2021—2026 年山西中考未考</span>';
+        if (volumes.length) {
+          const volumeAnchors = volumes.map((l) => `<a href="${esc(l.href)}">${esc(l.label)} →</a>`);
+          parts.push(`<span class="cl-volume-links">教材位置：${volumeAnchors.join('')}</span>`);
+        }
+        inspLinks.innerHTML = parts.join('');
       }
     }
 

@@ -1008,7 +1008,7 @@ const { id, deckTitle, slides } = Astro.props;
 
       dlg.addEventListener('keydown', (e) => {
         const active = document.activeElement;
-        const inControl = active && (active.tagName === 'INPUT' || active.closest('svg[role="img"]') || active.closest('[role="tablist"]'));
+        const inControl = active && (active.tagName === 'INPUT' || active.closest('svg[role="img"]') || active.closest('[role="tablist"], [data-ic-tab]'));
         if (inControl && (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === ' ')) return;
 
         if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && active?.tagName !== 'BUTTON')) {

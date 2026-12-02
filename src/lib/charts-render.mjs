@@ -43,11 +43,11 @@ function renderDataTable(caption, headers, rows) {
 function renderTabs(tabs) {
   if (!tabs || tabs.length === 0) return '';
   return `
-    <div class="ic-tabs" role="tablist" aria-label="图表视图切换">
+    <div class="ic-tabs" role="group" aria-label="图表视图切换">
       ${tabs
         .map(
           (t, i) =>
-            `<button type="button" class="ic-tab" role="tab" data-ic-tab="${esc(t.id)}" aria-selected="${i === 0 ? 'true' : 'false'}" tabindex="${i === 0 ? '0' : '-1'}">${esc(t.label)}</button>`
+            `<button type="button" class="ic-tab" data-ic-tab="${esc(t.id)}" aria-pressed="${i === 0 ? 'true' : 'false'}">${esc(t.label)}</button>`
         )
         .join('')}
     </div>
@@ -694,7 +694,7 @@ function renderNational({ compact = false, inDeck = false, captionOverride = '' 
   const sxY = mapY(sx.writingPct);
 
   const bubbleSvg = `
-    <svg class="ic-svg" viewBox="0 0 780 340" role="img" aria-label="全国七大标杆省市中考语文纯主观度、广义写作权重与考试时长三维定位图，山西位于0.83%客观题与58.3%广义写作的左上独孤象限">
+    <svg class="ic-svg" viewBox="0 0 780 340" role="img" aria-label="七省市中考语文客观题占比、广义写作占比与考试时长，山西客观题占 0.83%，广义写作占 58.3%">
       ${[0, 2, 4, 6, 8, 10, 12, 14]
         .map((v) => {
           const x = mapX(v);
@@ -715,9 +715,9 @@ function renderNational({ compact = false, inDeck = false, captionOverride = '' 
         })
         .join('')}
 
-      <!-- 独孤象限虚线区：标签稳妥置于框内底部，与山西圆点零碰撞 -->
+      <!-- 虚线框标注山西样本所在区域 -->
       <rect x="${mapX(0.15)}" y="${mapY(61.8)}" width="${mapX(4.85) - mapX(0.15)}" height="${mapY(53.2) - mapY(61.8)}" rx="4" class="ic-quad-bg" />
-      <text x="${mapX(0.45)}" y="${mapY(54.2)}" class="ic-lbl-strong" style="font-size:11.5px;">全国独孤象限：极低客观选择 × 极高读写输出</text>
+      <text x="${mapX(0.45)}" y="${mapY(54.2)}" class="ic-lbl-strong" style="font-size:11.5px;">客观题占比较低，广义写作占比较高</text>
 
       <!-- 动态准星线 -->
       <g data-crosshair pointer-events="none" opacity="0.55">
@@ -751,7 +751,7 @@ function renderNational({ compact = false, inDeck = false, captionOverride = '' 
 
   // View 2: Horizontal double-bar comparison (780 x 272)
   const compareSvg = `
-    <svg class="ic-svg" viewBox="0 0 780 272" role="img" aria-label="全国七大标杆省市纯主观化占比与广义写作权重双指标横评">
+    <svg class="ic-svg" viewBox="0 0 780 272" role="img" aria-label="七省市客观题与广义写作占比对照">
       <text x="130" y="22" class="ic-note" style="font-weight:600;">纯主观化程度（100% − 客观占比）</text>
       <text x="466" y="22" class="ic-note" style="font-weight:600;">广义写作权重（大作文 + 微写作）</text>
 
@@ -781,7 +781,7 @@ function renderNational({ compact = false, inDeck = false, captionOverride = '' 
   `;
 
   const tableHtml = renderDataTable(
-    '全国七大标杆省市中考语文多维特征对标表',
+    '七省市中考语文卷面对照表',
     ['省市 / 地区', '语文满分', '考试时长', '客观题估算', '大作文分值', '广义写作权重', '核心命题标签'],
     provinces.map((p) => [
       p.name,
@@ -798,9 +798,9 @@ function renderNational({ compact = false, inDeck = false, captionOverride = '' 
     <figure class="ic-figure${compact ? ' ic-figure--compact' : ''}" data-ic-chart data-ic-kind="national" data-ic-items="${esc(JSON.stringify(itemsPayload))}">
       <div class="ic-head">
         <div class="ic-title-wrap">
-          <span class="ic-num">图 5 · 全国七省市坐标对标</span>
-          <h3 class="ic-title">${esc(captionOverride || '山西位于「极低客观选择 × 极高写作负荷」全国独孤象限')}</h3>
-          <p class="ic-sub">圆点大小对应考试时长（大 150 分钟 · 中 120 分钟 · 小 100 分钟），下限友好而高分上限极硬</p>
+          <span class="ic-num">图 5 · 七省市卷面对照</span>
+          <h3 class="ic-title">${esc(captionOverride || '山西样本的客观题与广义写作占比')}</h3>
+          <p class="ic-sub">圆点大小对应考试时长（大 150 分钟 · 中 120 分钟 · 小 100 分钟）</p>
         </div>
         ${renderTabs([
           { id: 'bubble', label: '三维坐标定位' },
@@ -812,7 +812,7 @@ function renderNational({ compact = false, inDeck = false, captionOverride = '' 
         <div class="ic-svg-wrap" data-ic-panel="compare" hidden>${compareSvg}</div>
         <div class="ic-tooltip" data-ic-tooltip role="status" aria-live="polite"></div>
       </div>
-      ${renderFoot({ source: '数据来源：2024—2026 全国七省市中考语文真卷特征交叉统计', compact, inDeck, tableId: `${uid}-tbl` })}
+      ${renderFoot({ source: '数据来源：2024—2026 年七省市中考语文试卷样本', compact, inDeck, tableId: `${uid}-tbl` })}
       <div id="${uid}-tbl">${tableHtml}</div>
     </figure>
   `;

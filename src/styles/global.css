@@ -1,7 +1,7 @@
 /* ==========================================================================
    三晋语研 · 书院典籍 × 当代信息设计系统
    原则：宣纸温白底、松烟墨排印、细线定序（无 AI 卡片套娃与左红竖条）、
-         图表结论先行配浮层细读、出版级三线交互表
+         图表结论先行配浮层细读、三线表
    ========================================================================== */
 
 @font-face {
@@ -411,7 +411,7 @@ a { color: inherit; }
 }
 
 /* ==========================================================================
-   出版级长文 Prose 排版
+   长文 Prose 排版
    ========================================================================== */
 .prose {
   max-inline-size: var(--prose-width);
@@ -501,7 +501,7 @@ a { color: inherit; }
 .prose pre code { border: 0; padding: 0; background: transparent; }
 
 /* ==========================================================================
-   出版级三线交互表格（三线表形制：顶粗线 + 眉细线 + 底中线，零笨重外框）
+   三线表格（三线表形制：顶粗线 + 眉细线 + 底中线，零笨重外框）
    遵循 modern-web-guidance: responsive-table + sortable-table + dynamic-sort
    ========================================================================== */
 .itbl-shell {
@@ -717,7 +717,7 @@ th[aria-sort="descending"] .sort-ind::before { opacity: 0.2; }
 }
 
 /* ==========================================================================
-   出版级开放式交互图谱（结论先行 + 疏朗大画布 + 随指针浮层细读 + 静默脚注）
+   交互图表（结论先行 + 疏朗大画布 + 随指针浮层细读 + 静默脚注）
    ========================================================================== */
 .ic-figure {
   position: relative;
@@ -798,11 +798,11 @@ th[aria-sort="descending"] .sort-ind::before { opacity: 0.2; }
 
 .ic-tab:hover { color: var(--ink); }
 
-.ic-tab[aria-selected="true"] {
+.ic-tab:is([aria-selected="true"], [aria-pressed="true"]) {
   color: var(--accent);
 }
 
-.ic-tab[aria-selected="true"]::after {
+.ic-tab:is([aria-selected="true"], [aria-pressed="true"])::after {
   content: "";
   position: absolute;
   inset: auto 0 -1px 0;
@@ -1221,6 +1221,17 @@ details.editorial-disclosure[open] > summary::before { rotate: 0deg; }
   gap: 0 0.5rem;
   margin-block-start: 0.85rem;
   border-block-end: 1px solid var(--rule-strong);
+}
+
+.unit-relation {
+  display: inline-block;
+  align-self: baseline;
+  padding: 0.05em 0.42em;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  color: var(--ink-secondary);
+  font-size: 0.76rem;
+  white-space: nowrap;
 }
 
 .section-tabs > :is(button, a) {

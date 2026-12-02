@@ -18,14 +18,14 @@ const pptxDeck = resources.files.find((f) => f.name.includes('10页旗舰版）.
 const tabs = [
   { id: 'teaching-research', label: '六组对读' },
   { id: 'quick-reference', anchor: 'tools', label: '备考速查' },
+  { id: 'cross-year-panel', anchor: 'cross-year', label: '跨年对照' },
   { id: 'trends', anchor: 'charts', label: '趋势图表' },
   { id: 'research-data', label: '数据与底稿' },
 ];
-const dataTabs = [
-  { id: 'ledger', label: '卷面与勘误' },
-  { id: 'cross-year-panel', anchor: 'cross-year', label: '跨年对照' },
+const dataSections = [
+  { id: 'ledger', label: '卷面数据与勘误' },
   { id: 'monographs', label: '调研报告' },
-  { id: 'roadmap', label: '三轮复习' },
+  { id: 'roadmap', label: '2027 届三轮复习' },
 ];
 const chartTabs = [
   { id: 'chart-1', label: '认知层级与选择题', kind: 'evolution' as const },
@@ -42,7 +42,7 @@ const chartTabs = [
   <header class="hub-header">
     <div class="container">
       <h1 class="page-title">山西中考语文考情</h1>
-      <div class="section-tabs no-print" role="tablist" aria-label="考情" data-section-tabs>
+      <div class="section-tabs research-tabs no-print" role="tablist" aria-label="考情" data-section-tabs>
         {tabs.map(({ id, anchor, label }, index) => (
           <button type="button" id={'tab-' + id} role="tab" aria-controls={id} data-tab-anchor={anchor} aria-selected={index === 0} tabindex={index === 0 ? 0 : -1}>
             {label}
@@ -71,6 +71,10 @@ const chartTabs = [
 
   <div id="quick-reference" class="hub-panel" role="tabpanel" aria-labelledby="tab-quick-reference" tabindex="0" hidden>
     <ExamResearchTools />
+  </div>
+
+  <div id="cross-year-panel" class="hub-panel" role="tabpanel" aria-labelledby="tab-cross-year-panel" tabindex="0" hidden>
+    <CrossYearCompare />
   </div>
 
   <div id="trends" class="hub-panel" role="tabpanel" aria-labelledby="tab-trends" tabindex="0" hidden>
@@ -159,21 +163,17 @@ const chartTabs = [
   </div>
 
   <div class="hub-panel" id="research-data" role="tabpanel" aria-labelledby="tab-research-data" tabindex="0" hidden>
-    <div class="container no-print">
-      <div class="ic-tabs" role="tablist" aria-label="数据与底稿" data-section-tabs data-default-anchor="research-data">
-        {dataTabs.map(({ id, anchor, label }, index) => (
-          <button type="button" class="ic-tab" id={'tab-' + id} role="tab" aria-controls={id} data-tab-anchor={anchor} aria-selected={index === 0} tabindex={index === 0 ? 0 : -1}>
-            {label}
-          </button>
-        ))}
-      </div>
-    </div>
+    <nav class="container data-jumps no-print" aria-label="数据与底稿页内导航">
+      <ul>
+        {dataSections.map(({ id, label }) => <li><a href={'#' + id}>{label}</a></li>)}
+      </ul>
+    </nav>
 
-    <section class="band band--tight" id="ledger" role="tabpanel" aria-labelledby="tab-ledger" tabindex="0">
+    <section class="band band--tight" id="ledger" aria-labelledby="ledger-title">
       <div class="container">
         <div class="section-head">
           <div>
-            <h2 class="section-title">卷面数据与勘误</h2>
+            <h2 class="section-title" id="ledger-title">卷面数据与勘误</h2>
           </div>
         </div>
 
@@ -238,15 +238,11 @@ const chartTabs = [
       </div>
     </section>
 
-    <div id="cross-year-panel" role="tabpanel" aria-labelledby="tab-cross-year-panel" tabindex="0" hidden>
-      <CrossYearCompare />
-    </div>
-
-    <section class="band band--tight" id="monographs" role="tabpanel" aria-labelledby="tab-monographs" tabindex="0" hidden>
+    <section class="band band--tight" id="monographs" aria-labelledby="monographs-title">
       <div class="container">
         <div class="section-head">
           <div>
-            <h2 class="section-title">调研报告</h2>
+            <h2 class="section-title" id="monographs-title">调研报告</h2>
           </div>
           <a class="more-link" href={SITE.base + '/briefings/'}>汇报与一页摘要 →</a>
         </div>
@@ -269,11 +265,11 @@ const chartTabs = [
       </div>
     </section>
 
-    <section class="band band--tight" id="roadmap" role="tabpanel" aria-labelledby="tab-roadmap" tabindex="0" hidden>
+    <section class="band band--tight" id="roadmap" aria-labelledby="roadmap-title">
       <div class="container">
         <div class="section-head">
           <div>
-            <h2 class="section-title">2027 届三轮复习</h2>
+            <h2 class="section-title" id="roadmap-title">2027 届三轮复习</h2>
           </div>
           <a class="more-link" href={`${SITE.base}/exams/2027-model-paper/`}>配套 2027 示范卷 →</a>
         </div>
@@ -299,6 +295,30 @@ const chartTabs = [
 </BaseLayout>
 
 <style>
+  .research-tabs { flex-wrap: nowrap; gap: 0 clamp(0.1rem, 0.8vw, 0.5rem); overflow-x: auto; }
+  .research-tabs > button { white-space: nowrap; }
+  .data-jumps ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.25rem;
+    margin-block: 0.85rem 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .data-jumps a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .data-jumps a:is(:hover, :focus-visible) { color: var(--accent); }
+
+  @media (max-width: 28rem) {
+    .research-tabs { gap: 0 0.1rem; }
+    .research-tabs > button { font-size: clamp(0.72rem, 3.25vw, 0.84rem); padding-inline: 0.18rem; }
+  }
+
   .teaching-research-list {
     margin: 0;
     padding: 0;

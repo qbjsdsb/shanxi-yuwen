@@ -244,7 +244,7 @@ export function initInteractiveCharts(root: ParentNode = document): void {
     stage?.addEventListener('mouseleave', () => clearHover(false));
     stage?.addEventListener('click', () => clearHover(true));
 
-    // 单行页签切换（遵循 tabs 规范：键盘左右键自动跟焦切页）
+    // 切换视图，支持方向键逐项查看
     const tabs = Array.from(fig.querySelectorAll<HTMLButtonElement>('[data-ic-tab]'));
     const panels = Array.from(fig.querySelectorAll<HTMLElement>('[data-ic-panel]'));
     const legends = Array.from(fig.querySelectorAll<HTMLElement>('[data-ic-legend]'));
@@ -254,8 +254,7 @@ export function initInteractiveCharts(root: ParentNode = document): void {
       clearHover(true);
       tabs.forEach((t) => {
         const on = t === tab;
-        t.setAttribute('aria-selected', String(on));
-        t.setAttribute('tabindex', on ? '0' : '-1');
+        t.setAttribute('aria-pressed', String(on));
       });
       tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       panels.forEach((p) => {

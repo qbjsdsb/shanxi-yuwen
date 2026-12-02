@@ -3,35 +3,44 @@ import soloSamples from '../data/solo-samples.json';
 
 const sample5 = soloSamples[1];
 const sample10 = soloSamples[3];
+const annotatedSample = [
+  ['hl-contrast', '难忘与遗忘，折射两种人生境界。'],
+  ['', '同一场雪夜相救，在两个人心里留下了不同的记忆。'],
+  ['hl-contrast', '“我”始终记得这份恩情'],
+  ['hl-slice', '，十五年后仍能想起白大爷的笑貌，特意绕路寻访，还说每次想起他就有了力量。'],
+  ['', '这些行动表明，救助已成为“我”在后来生活中继续做事的动力。'],
+  ['hl-contrast', '白大爷却几乎忘了救过“我”'],
+  ['hl-slice', '，见面时把“我”认成赵本根，听完往事也拒收谢礼，只想留下照片。'],
+  ['', '他还记得救人，记不住的却是这件事该算作谁的功劳。'],
+  ['hl-theme', '一记一忘，让读者看到两种相通的态度：接受帮助的人把善意继续传下去，提供帮助的人把它当作平常事。'],
+];
 ---
 <div class="solo-bench" id="solo-bench">
   <p>以下为备课用作答示例，分档采用本站教研量表。</p>
   <div class="solo-topbar">
-    <div class="ic-tabs" role="tablist" aria-label="SOLO 对照模式切换">
-      <button type="button" class="ic-tab" role="tab" data-solo-mode="tabs" aria-selected="true" tabindex="0">四档逐级精读</button>
-      <button type="button" class="ic-tab" role="tab" data-solo-mode="compare" aria-selected="false" tabindex="-1">中档与高档示例对比</button>
+    <div class="ic-tabs" role="group" aria-label="SOLO 对照模式切换">
+      <button type="button" class="ic-tab" data-solo-mode="tabs" aria-controls="solo-tabs-view" aria-pressed="true">四档逐级精读</button>
+      <button type="button" class="ic-tab" data-solo-mode="compare" aria-controls="solo-compare-view" aria-pressed="false">中档与高档示例对比</button>
     </div>
     <div class="solo-anatomy-tools" id="solo-anatomy-tools">
       <span class="anatomy-lbl">高档示例结构</span>
       <button type="button" class="anatomy-btn is-active" data-hl="all" aria-pressed="true">全部</button>
-      <button type="button" class="anatomy-btn anatomy-btn--slice" data-hl="slice" aria-pressed="false">原文短切片</button>
-      <button type="button" class="anatomy-btn anatomy-btn--contrast" data-hl="contrast" aria-pressed="false">双重境界对照</button>
-      <button type="button" class="anatomy-btn anatomy-btn--theme" data-hl="theme" aria-pressed="false">哲理升华</button>
+      <button type="button" class="anatomy-btn anatomy-btn--slice" data-hl="slice" aria-pressed="false">文本细节</button>
+      <button type="button" class="anatomy-btn anatomy-btn--contrast" data-hl="contrast" aria-pressed="false">人物对照</button>
+      <button type="button" class="anatomy-btn anatomy-btn--theme" data-hl="theme" aria-pressed="false">主题解释</button>
     </div>
   </div>
 
   <!-- 模式一：四档切换 -->
   <div id="solo-tabs-view">
-    <div class="solo-tabs" role="tablist" aria-label="SOLO评分四档切换">
+    <div class="solo-tabs" role="group" aria-label="SOLO评分四档切换">
       {soloSamples.map((s, idx) => (
         <button
           type="button"
           class="solo-tab"
-          role="tab"
           id={`solo-tab-${idx}`}
-          data-solo-panel={`solo-panel-${idx}`}
-          aria-selected={idx === 3 ? 'true' : 'false'}
-          tabindex={idx === 3 ? '0' : '-1'}
+          aria-controls={`solo-panel-${idx}`}
+          aria-pressed={idx === 3 ? 'true' : 'false'}
         >
           <span class="solo-tab-score tabular">{s.score}</span>
           <span class="solo-tab-lvl">{s.level}</span>
@@ -42,7 +51,7 @@ const sample10 = soloSamples[3];
     {soloSamples.map((s, idx) => (
       <div
         class="solo-panel"
-        role="tabpanel"
+        role="region"
         id={`solo-panel-${idx}`}
         aria-labelledby={`solo-tab-${idx}`}
         hidden={idx !== 3}
@@ -57,7 +66,7 @@ const sample10 = soloSamples[3];
 
           {idx === 3 ? (
             <blockquote class="solo-quote solo-annotated" data-hl-mode="all">
-              <span class="hl-contrast">难忘与遗忘，折射两种人生境界。</span>同一场 1942 年的风雪相救，却在岁月里生出截然相反的记忆走向：<span class="hl-contrast">于“我”而言，是刻骨的“难忘”</span>——<span class="hl-slice">十五年牢记笑貌、千里绕路寻访、在战火中每忆及便充满力量</span>，受恩者把善意铸成了生命底色，显出知恩笃行的赤子境界；<span class="hl-contrast">于白大爷而言，却是彻底的“遗忘”</span>——<span class="hl-slice">误认“赵本根”、“想了半天”才忆起、视二百元谢礼为“侮辱”而只求照片留念</span>，施恩者把舍命相救活成了不值一提的本分，显出超脱功利的澄明境界。<span class="hl-theme">看似矛盾的一记一忘，实则相映成辉：正因有人不忘，善意才有回响；正因有人不记，善良才归于纯粹。</span>
+              {annotatedSample.map(([kind, text]) => kind ? <span class={kind}>{text}</span> : text)}
             </blockquote>
           ) : (
             <blockquote class="solo-quote">{s.sample}</blockquote>
@@ -69,14 +78,14 @@ const sample10 = soloSamples[3];
     ))}
   </div>
 
-  <!-- 模式二：5 分痛点 vs 10 分满分同屏对照 -->
+  <!-- 模式二：中档与高档示例对照 -->
   <div class="solo-compare-grid" id="solo-compare-view" hidden>
     <article class="compare-col">
       <div class="compare-head">
-        <span class="badge badge--ochre">4–6 分 · 多点结构（复述痛点）</span>
+        <span class="badge badge--ochre">4–6 分 · 多点结构（复述偏多）</span>
       </div>
       <blockquote class="solo-quote solo-quote--muted">{sample5.sample}</blockquote>
-      <p class="solo-diag"><strong>为何卡死中档：</strong>{sample5.diagnosis}</p>
+      <p class="solo-diag"><strong>中档示例点评</strong>{sample5.diagnosis}</p>
     </article>
 
     <article class="compare-col compare-col--high">
@@ -84,9 +93,9 @@ const sample10 = soloSamples[3];
         <span class="badge badge--accent">9–10 分 · 拓展抽象</span>
       </div>
       <blockquote class="solo-quote solo-annotated" data-hl-mode="all">
-        <span class="hl-contrast">难忘与遗忘，折射两种人生境界。</span>同一场 1942 年的风雪相救，却在岁月里生出截然相反的记忆走向：<span class="hl-contrast">于“我”而言，是刻骨的“难忘”</span>——<span class="hl-slice">十五年牢记笑貌、千里绕路寻访、在战火中每忆及便充满力量</span>，受恩者把善意铸成了生命底色，显出知恩笃行的赤子境界；<span class="hl-contrast">于白大爷而言，却是彻底的“遗忘”</span>——<span class="hl-slice">误认“赵本根”、“想了半天”才忆起、视二百元谢礼为“侮辱”而只求照片留念</span>，施恩者把舍命相救活成了不值一提的本分，显出超脱功利的澄明境界。<span class="hl-theme">看似矛盾的一记一忘，实则相映成辉：正因有人不忘，善意才有回响；正因有人不记，善良才归于纯粹。</span>
+        {annotatedSample.map(([kind, text]) => kind ? <span class={kind}>{text}</span> : text)}
       </blockquote>
-      <p class="solo-diag"><strong>升格密钥：</strong>{sample10.diagnosis}</p>
+      <p class="solo-diag"><strong>高档示例点评</strong>{sample10.diagnosis}</p>
     </article>
   </div>
 </div>
@@ -169,11 +178,11 @@ const sample10 = soloSamples[3];
 
   .solo-tab:hover { color: var(--ink); }
 
-  .solo-tab[aria-selected="true"] {
+  .solo-tab[aria-pressed="true"] {
     color: var(--accent);
   }
 
-  .solo-tab[aria-selected="true"]::after {
+  .solo-tab[aria-pressed="true"]::after {
     content: "";
     position: absolute;
     inset: auto 0 -1px 0;
@@ -289,9 +298,8 @@ const sample10 = soloSamples[3];
     function selectSoloTab(tab) {
       tabs.forEach((t) => {
         const active = t === tab;
-        t.setAttribute('aria-selected', String(active));
-        t.setAttribute('tabindex', active ? '0' : '-1');
-        const panel = document.getElementById(t.getAttribute('data-solo-panel') || '');
+        t.setAttribute('aria-pressed', String(active));
+        const panel = document.getElementById(t.getAttribute('aria-controls') || '');
         if (panel) panel.hidden = !active;
       });
       tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -312,7 +320,7 @@ const sample10 = soloSamples[3];
       });
     });
 
-    // 模式切换：四档精读 ↔ 5分 vs 10分并排对照
+    // 模式切换：四档阅读与并排对照
     const modeBtns = Array.from(document.querySelectorAll('[data-solo-mode]'));
     const tabsView = document.getElementById('solo-tabs-view');
     const compareView = document.getElementById('solo-compare-view');
@@ -320,8 +328,7 @@ const sample10 = soloSamples[3];
       const mode = btn.getAttribute('data-solo-mode') || 'tabs';
       modeBtns.forEach((b) => {
         const on = b === btn;
-        b.setAttribute('aria-selected', String(on));
-        b.setAttribute('tabindex', on ? '0' : '-1');
+        b.setAttribute('aria-pressed', String(on));
       });
       if (tabsView) tabsView.hidden = mode !== 'tabs';
       if (compareView) compareView.hidden = mode !== 'compare';
@@ -338,7 +345,7 @@ const sample10 = soloSamples[3];
       });
     });
 
-    // 10 分结构高亮按钮
+    // 高档示例的证据标注
     const hlBtns = Array.from(document.querySelectorAll('[data-hl]'));
     const annotatedBlocks = Array.from(document.querySelectorAll('.solo-annotated'));
     hlBtns.forEach((btn) => {

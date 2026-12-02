@@ -6,7 +6,7 @@ import { dossiers, references } from '../../../data/textbook-dossiers';
 import { examTypeById, questionHref, questionLabel, typeHref } from '../../../data/exam-research';
 import { teachingTopicHref, teachingTopics } from '../../../data/teaching-topics';
 import { classicHref, classics, classicStatusText, lessonClassics, volumeGrades } from '../../../data/classics';
-import { booksRadarHref } from '../../../data/books';
+import { bookAnchor, bookHref, booksRadarHref } from '../../../data/books';
 
 export function getStaticPaths() {
   return volumes.map((volume) => ({ params: { id: volume.id }, props: { volume } }));
@@ -138,6 +138,7 @@ const bookTopics = teachingTopics.filter((topic) => topic.types.includes('books'
         <p class="unit-links">
           <strong>山西真题</strong>
           <a href={questionHref(unit.year, unit.question)}>{unit.year} 年 {questionLabel(unit.question)}</a>
+          <span class="unit-relation">{unit.relation}</span>
           <a href={typeHref(unit.type)}>{examTypeById.get(unit.type)?.title}</a>
           {volume.id === '7a' && unit.number === 6 && (
             <a href={SITE.base + '/lessons/g7a-yeyujibei-research/'}>课外古诗 ·《夜雨寄北》逐课教研</a>
@@ -167,7 +168,12 @@ const bookTopics = teachingTopics.filter((topic) => topic.types.includes('books'
   <section class="reference-section study-overview" id="books">
     <h2>整本书阅读</h2>
     <dl class="text-readings">
-      {study.books.map(([title, plan]) => <div><dt>{title}</dt><dd>{plan}</dd></div>)}
+      {study.books.map(([title, plan]) => (
+        <div id={bookAnchor(title)} class="book-plan">
+          <dt>{title}</dt>
+          <dd>{plan} <a class="book-record" href={bookHref(title)}>查六年考查记录 →</a></dd>
+        </div>
+      ))}
     </dl>
     <ul class="reference-links" aria-label="整本书教研">
       <li><a href={booksRadarHref}>整本书阅读六年考查表</a></li>
@@ -277,6 +283,8 @@ const bookTopics = teachingTopics.filter((topic) => topic.types.includes('books'
   .source-links, .unit-links { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; font-size: 0.84rem; color: var(--ink-secondary); }
   .source-links { margin-block-end: 0; }
   .unit-links { margin-block: 0.7rem 0; }
+  .book-plan { scroll-margin-top: 5.5rem; }
+  .book-record { font-size: 0.84em; }
   .dossier-sources { padding-inline-start: 1.15rem; }
   .dossier-sources li { padding-block: 0.25rem; scroll-margin-top: 5.5rem; }
   .dossier-sources li:target { background: var(--accent-soft); }

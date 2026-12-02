@@ -133,7 +133,7 @@ const textbookLinks = volumes.flatMap((volume) => volume.units
                 </div>
                 {sol.note && (
                   <div class="solution-divergence">
-                    <dt>分歧与说明</dt>
+                    <dt>{sol.note.startsWith('公开解析') ? '分歧与说明' : '阅卷与教学说明'}</dt>
                     <dd>
                       {sol.note}
                       {paper.year === 2026 && item.id === '6' && (
