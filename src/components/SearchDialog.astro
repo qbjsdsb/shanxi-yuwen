@@ -15,7 +15,7 @@ const hotQueries = [
   <div class="search-head">
     <div>
       <h2 id="search-title">全站中文教研检索</h2>
-      <p class="search-sub">支持直达真题题号与教材篇目/单元；↑ / ↓ 选择，Enter 直达，Esc 关闭</p>
+      <p class="search-sub">↑ / ↓ 选择，Enter 直达，Esc 关闭</p>
     </div>
     <button type="button" class="btn btn--sm" id="close-search">关闭 ✕</button>
   </div>
@@ -25,7 +25,7 @@ const hotQueries = [
     <input
       id="site-search-input"
       type="search"
-      placeholder="输入题号、课文或关键词（如：2025 第 15 题、口袋公园、岳阳楼记、八上第三单元）"
+      placeholder="搜题号、课文或关键词（如：红岩、文学短评）"
       autocomplete="off"
     />
   </div>
@@ -38,10 +38,18 @@ const hotQueries = [
   </div>
 
   <p class="search-status" id="search-status" role="status">
-    支持输入“年份 + 题号”直达单题原卷与答案，“册次/课文名”直达教材单元，或全站全文检索。
+    可直达古诗文、整本书、题型、教研对读、真题题号和教材单元，也支持全文检索。
   </p>
 
   <div class="search-scroll" id="search-scroll">
+    <section class="search-group" id="search-k-group" hidden aria-label="直达教研资料">
+      <div class="search-group-head">
+        <span class="search-group-lbl">直达教研资料</span>
+        <span class="search-group-meta" id="search-k-meta"></span>
+      </div>
+      <ul class="search-results search-results--questions" id="search-k-results"></ul>
+    </section>
+
     <section class="search-group" id="search-q-group" hidden aria-label="直达真题题号">
       <div class="search-group-head">
         <span class="search-group-lbl">直达真题题号</span>
@@ -189,6 +197,7 @@ const hotQueries = [
   }
   .search-results :global(a) {
     display: block;
+    overflow-wrap: anywhere;
     padding: 0.78rem 0.65rem;
     border-radius: var(--radius-sm);
     text-decoration: none;
@@ -279,6 +288,9 @@ const hotQueries = [
     const input = document.getElementById('site-search-input');
     const status = document.getElementById('search-status');
     const scrollBox = document.getElementById('search-scroll');
+    const kGroup = document.getElementById('search-k-group');
+    const kMeta = document.getElementById('search-k-meta');
+    const kList = document.getElementById('search-k-results');
     const qGroup = document.getElementById('search-q-group');
     const qMeta = document.getElementById('search-q-meta');
     const qList = document.getElementById('search-q-results');
@@ -289,8 +301,7 @@ const hotQueries = [
     const pfMeta = document.getElementById('search-pf-meta');
     const pfList = document.getElementById('search-results');
 
-    const defaultStatus =
-      '支持输入“年份 + 题号”直达单题原卷与答案，“册次/课文名”直达教材单元，或全站全文检索。';
+    const defaultStatus = status.textContent.trim();
 
     const cnNumMap = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6 };
     const volAliasMap = {
@@ -307,6 +318,7 @@ const hotQueries = [
     let questionPromise = null;
     let unitIndex = null;
     let unitPromise = null;
+    let knowledgePromise = null;
     let activeIdx = -1;
     let searchSeq = 0;
 
@@ -360,6 +372,15 @@ const hotQueries = [
           .catch(() => []);
       }
       return unitPromise;
+    }
+
+    function loadKnowledgeIndex() {
+      if (!knowledgePromise) {
+        knowledgePromise = fetch(`${base}/research/knowledge-index.json`)
+          .then((r) => r.ok ? r.json() : [])
+          .catch(() => []);
+      }
+      return knowledgePromise;
     }
 
     async function loadPagefind() {
@@ -620,6 +641,38 @@ const hotQueries = [
       return scored.slice(0, 5);
     }
 
+    function matchKnowledge(raw, index) {
+      const tokens = normalizeQuery(raw).toLowerCase().split(/[\s《》〈〉·]+/).filter(Boolean);
+      const phrase = tokens.join('');
+      if (phrase.length < 2) return [];
+
+      const compact = (value) => normalizeQuery(value).toLowerCase().replace(/[\s《》〈〉·]/g, '');
+      return index
+        .map((item) => {
+          const names = [item.title, ...item.aliases].map(compact);
+          let score = 0;
+          if (names.includes(phrase)) score = 3;
+          else if (names.some((name) => name.startsWith(phrase))) score = 2;
+          else if (names.some((name) => tokens.every((token) => name.includes(token)))) score = 1;
+          return { item, score, tokens };
+        })
+        .filter((match) => match.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 6);
+    }
+
+    function renderKnowledge(matches) {
+      kGroup.hidden = matches.length === 0;
+      kMeta.textContent = matches.length ? `${matches.length} 条直达` : '';
+      kList.innerHTML = matches.map(({ item, tokens }) => `<li>
+        <a href="${escapeHtml(item.url)}">
+          <div class="sq-head"><span class="sq-id">${escapeHtml(item.category)}</span></div>
+          <strong>${highlightText(item.title, tokens)}</strong>
+          <p>${escapeHtml(item.summary)}</p>
+        </a>
+      </li>`).join('');
+    }
+
     function renderQuestions(matches) {
       if (!matches.length) {
         qGroup.hidden = true;
@@ -680,6 +733,7 @@ const hotQueries = [
       input?.focus();
       loadQuestionIndex();
       loadUnitIndex();
+      loadKnowledgeIndex();
       loadPagefind();
     }
 
@@ -700,6 +754,7 @@ const hotQueries = [
       activeIdx = -1;
 
       if (!q) {
+        renderKnowledge([]);
         qGroup.hidden = true;
         qList.innerHTML = '';
         uGroup.hidden = true;
@@ -710,11 +765,13 @@ const hotQueries = [
         return;
       }
 
-      const [qIdx, uIdx] = await Promise.all([loadQuestionIndex(), loadUnitIndex()]);
+      const [qIdx, uIdx, kIdx] = await Promise.all([loadQuestionIndex(), loadUnitIndex(), loadKnowledgeIndex()]);
       if (seq !== searchSeq) return;
 
       const qMatches = matchQuestions(q, qIdx);
       const uMatches = matchUnits(q, uIdx);
+      const kMatches = matchKnowledge(q, kIdx);
+      renderKnowledge(kMatches);
       renderQuestions(qMatches);
       renderUnits(uMatches);
 
@@ -724,7 +781,7 @@ const hotQueries = [
       if (!pf) {
         pfGroup.hidden = true;
         pfList.innerHTML = '';
-        const directTotal = qMatches.length + uMatches.length;
+        const directTotal = qMatches.length + uMatches.length + kMatches.length;
         status.textContent = directTotal
           ? `已匹配 ${directTotal} 条直达入口（全文索引在正式构建后启用）。`
           : '提示：中文全文索引将在正式 build 构建后启用。';
@@ -754,6 +811,7 @@ const hotQueries = [
       }
 
       const parts = [];
+      if (kMatches.length) parts.push(`直达 ${kMatches.length} 条教研资料`);
       if (qMatches.length) parts.push(`直达 ${qMatches.length} 道真题`);
       if (uMatches.length) parts.push(`${uMatches.length} 个教材单元`);
       if (top.length) parts.push(`${res.results.length} 篇站内文档`);

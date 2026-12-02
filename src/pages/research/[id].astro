@@ -22,13 +22,11 @@ interface Props {
 
 const { entry } = Astro.props;
 const rendered = entry ? await render(entry) : null;
-const driveDoc = entry
-  ? resources.files.find((f) =>
-      entry.id.includes('2021-2026')
-        ? f.name.includes('出版汇报版）.pdf')
-        : f.name.includes('六年真题全景档案')
-    )
-  : undefined;
+const researchOriginals: Record<string, string> = {
+  'shanxi-zhongkao-2021-2026': '1HQ4VJxCsNfh6a7NHlL_TLTqQVfcMQ5pi',
+};
+const driveKey = entry && (entry.data.driveFileKey ?? researchOriginals[entry.id]);
+const driveDoc = driveKey ? resources.files.find((file) => file.id === driveKey) : undefined;
 ---
 {!entry || !rendered ? (
   <LegacyRedirect href={SITE.base + '/research/#ledger'} />

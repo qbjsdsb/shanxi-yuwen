@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import volumes from '../../data/textbook-studies.json';
 import { dossiers } from '../../data/textbook-dossiers';
 import { SITE } from '../../data/site';
+import { volumeGrades } from '../../data/classics';
 
 export interface UnitIndexEntry {
   vid: string;
@@ -16,21 +17,12 @@ export interface UnitIndexEntry {
   kw: string;
 }
 
-const shortMap: Record<string, string> = {
-  '7a': '七上',
-  '7b': '七下',
-  '8a': '八上',
-  '8b': '八下',
-  '9a': '九上',
-  '9b': '九下',
-};
-
 export const GET: APIRoute = () => {
   const entries: UnitIndexEntry[] = [];
 
   for (const volume of volumes) {
     const study = dossiers[volume.id as keyof typeof dossiers];
-    const sh = shortMap[volume.id] || volume.title;
+    const sh = volumeGrades[volume.id] || volume.title;
 
     for (const unit of volume.units) {
       const detail = study.units[unit.number - 1];

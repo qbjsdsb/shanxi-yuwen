@@ -5,6 +5,8 @@ import volumes from '../../../data/textbook-studies.json';
 import { dossiers, references } from '../../../data/textbook-dossiers';
 import { examTypeById, questionHref, questionLabel, typeHref } from '../../../data/exam-research';
 import { teachingTopicHref, teachingTopics } from '../../../data/teaching-topics';
+import { classicHref, classics, classicStatusText, lessonClassics, volumeGrades } from '../../../data/classics';
+import { booksRadarHref } from '../../../data/books';
 
 export function getStaticPaths() {
   return volumes.map((volume) => ({ params: { id: volume.id }, props: { volume } }));
@@ -37,6 +39,13 @@ const names = ['一', '二', '三', '四', '五', '六'];
 const volIdx = volumes.findIndex((v) => v.id === volume.id);
 const prevVol = volIdx > 0 ? volumes[volIdx - 1] : null;
 const nextVol = volIdx >= 0 && volIdx < volumes.length - 1 ? volumes[volIdx + 1] : null;
+const mappedClassics = new Set(study.units.flatMap((unit) =>
+  unit.texts.flatMap(([title]) => lessonClassics(volume.id, title).map((entry) => entry.number))
+));
+const otherClassics = classics.filter((entry) =>
+  entry.grade.includes(volumeGrades[volume.id]) && !mappedClassics.has(entry.number)
+);
+const bookTopics = teachingTopics.filter((topic) => topic.types.includes('books'));
 ---
 <ResearchReferenceLayout
   title={volume.title + '教材详研'}
@@ -83,9 +92,24 @@ const nextVol = volIdx >= 0 && volIdx < volumes.length - 1 ? volumes[volIdx + 1]
           <div class="study-body">
             <h3>课文细读</h3>
             <dl class="text-readings">
-              {detail.texts.map(([title, analysis]) => (
-                <div><dt>{title}</dt><dd>{analysis}</dd></div>
-              ))}
+              {detail.texts.map(([title, analysis]) => {
+                const entries = lessonClassics(volume.id, title);
+                return (
+                  <div>
+                    <dt>{title}</dt>
+                    <dd>
+                      {analysis}
+                      {entries.length > 0 && (
+                        <ul class="reference-links classic-tags" aria-label="课标古诗文六年考查状态">
+                          {entries.map((entry) => (
+                            <li><a href={classicHref(entry.number)}>{entry.title} · {classicStatusText(entry.status)}</a></li>
+                          ))}
+                        </ul>
+                      )}
+                    </dd>
+                  </div>
+                );
+              })}
             </dl>
             <div class="lesson-grid">
               <div>
@@ -128,11 +152,27 @@ const nextVol = volIdx >= 0 && volIdx < volumes.length - 1 ? volumes[volIdx + 1]
     );
   })}
 
+  {otherClassics.length > 0 && (
+    <section class="reference-section study-overview">
+      <h2>课标古诗文补查</h2>
+      <p>课标对照表中归入本册、上文未单列的篇目。</p>
+      <ul class="reference-links classic-tags">
+        {otherClassics.map((entry) => (
+          <li><a href={classicHref(entry.number)}>{entry.title} · {classicStatusText(entry.status)}</a></li>
+        ))}
+      </ul>
+    </section>
+  )}
+
   <section class="reference-section study-overview" id="books">
     <h2>整本书阅读</h2>
     <dl class="text-readings">
       {study.books.map(([title, plan]) => <div><dt>{title}</dt><dd>{plan}</dd></div>)}
     </dl>
+    <ul class="reference-links" aria-label="整本书教研">
+      <li><a href={booksRadarHref}>整本书阅读六年考查表</a></li>
+      {bookTopics.map((topic) => <li><a href={teachingTopicHref(topic)}>{topic.title}</a></li>)}
+    </ul>
   </section>
 
   <section class="reference-section study-overview" id="sources">
@@ -162,6 +202,12 @@ const nextVol = volIdx >= 0 && volIdx < volumes.length - 1 ? volumes[volIdx + 1]
     )}
   </nav>
 </ResearchReferenceLayout>
+
+<style>
+  .classic-tags { margin-block-start: 0.5rem; }
+  .classic-tags li { min-inline-size: 0; max-inline-size: 100%; }
+  .classic-tags a { overflow-wrap: anywhere; }
+</style>
 
 <script>
   const unitDetails = Array.from(document.querySelectorAll<HTMLDetailsElement>('.study-unit details.unit-details'));

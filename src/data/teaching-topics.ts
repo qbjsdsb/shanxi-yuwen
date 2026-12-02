@@ -3,6 +3,7 @@ import { SITE } from './site';
 interface TeachingTopic {
   id: string;
   title: string;
+  aliases?: string[];
   summary: string;
   types: string[];
   units: string[];
@@ -47,6 +48,7 @@ export const teachingTopics: TeachingTopic[] = [
   {
     id: 'argument-reasoning',
     title: '议论文的论据与推理',
+    aliases: ['议论文推理', '议论文论据'],
     summary: '对读 2024—2026 年议论文题，区分梳理论证、选择论据和解释论据作用。',
     types: ['argument-structure', 'argument-evidence'],
     units: ['9a-2', '9a-3', '9a-5'],
@@ -57,6 +59,30 @@ export const teachingTopics: TeachingTopic[] = [
     ],
     classroom: '画出观点与理由的层级，再比较两条材料各能支持什么。',
     assessment: '解释论据为何相关，指出证据支持的范围，并据此修订判断。',
+  },
+  {
+    id: 'book-episode-evidence',
+    title: '整本书阅读的方法与情节取证',
+    aliases: ['名著情节取证', '读书方法', '情节卡'],
+    summary: '对读 2022 年理想主题、2024 年读开头与荐书、2026 年阅读分享，核对情节怎样回应任务。',
+    types: ['books'],
+    units: ['7a-3', '7a-6', '7b-3', '8a-2'],
+    questions: [
+      { year: 2022, id: '5' }, { year: 2024, id: '11-1' }, { year: 2024, id: '11-2' }, { year: 2026, id: '11' },
+    ],
+    classroom: '为一个名著情节制卡，再把同一情节写成主题分享和荐书语。',
+    assessment: '同伴凭章回或篇名回找原文，核对处境、行动和解释是否相符。',
+  },
+  {
+    id: 'essay-two-tracks',
+    title: '大作文的审题立意与双轨写作',
+    aliases: ['双轨作文', '双轨写作', '作文立意'],
+    summary: '比较 2022 年应用文、2024 年漫画与话题、2026 年命题与材料作文的选材和语体要求。',
+    types: ['essay'],
+    units: ['7a-3', '7b-3', '8a-4', '8b-1', '8b-4', '9a-4', '9b-2', '9b-3', '9b-4'],
+    questions: [{ year: 2022, id: '17' }, { year: 2024, id: '16' }, { year: 2026, id: '16' }],
+    classroom: '同一件事分别拟命题作文和材料作文提纲，选一轨写作、互评和修改。',
+    assessment: '逐项核对题面限制，用初稿和修改稿标出新增的细节或材料落点。',
   },
 ];
 

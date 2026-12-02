@@ -1,7 +1,24 @@
-import type { PresSlide } from '../components/PresentationDeck.astro';
 import { questionLabel } from './exam-research';
 import { SITE } from './site';
 import { teachingTopics } from './teaching-topics';
+
+export interface PresSlide {
+  layout: 'cover' | 'metrics' | 'chart' | 'columns' | 'table' | 'proofing';
+  section: string;
+  title: string;
+  subtitle?: string;
+  takeaway?: string;
+  meta?: { label: string; value: string }[];
+  metrics?: { value: string; label: string; sub: string }[];
+  chartKind?: 'evolution' | 'structure' | 'writing' | 'policy' | 'dictation' | 'national';
+  bullets?: string[];
+  highlightValue?: string;
+  highlightLabel?: string;
+  columns?: { tag?: string; title: string; body: string; bullets?: string[] }[];
+  headers?: string[];
+  rows?: string[][];
+  proofing?: { text: string; grade: string; oldStr: string; newStr: string; note: string }[];
+}
 
 export const examBriefingMetrics = [
   {

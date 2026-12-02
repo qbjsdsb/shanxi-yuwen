@@ -3,6 +3,7 @@ import SoloWorkbench from './SoloWorkbench.astro';
 import { SITE } from '../data/site';
 import { questionHref } from '../data/exam-research';
 import books from '../data/books-12.json';
+import { bookAnchor } from '../data/books';
 
 const pacingPresets = {
   standard: {
@@ -95,6 +96,7 @@ const pacingPresets = {
                 const tierCode = b.tier.slice(0, 2);
                 return (
                   <tr
+                    id={bookAnchor(b.title)}
                     data-tier={tierCode}
                     data-search={`${b.title} ${b.grade} ${b.tier} ${b.method} ${b.key}`.toLowerCase()}
                   >
@@ -495,16 +497,7 @@ const pacingPresets = {
       });
     });
 
-    function showLinkedTool() {
-      const h = location.hash.slice(1);
-      if (h === 'solo-workbench' || h === 'books-radar' || h === 'stylometry') {
-        activateTool(h, true);
-      }
-    }
-    showLinkedTool();
-    window.addEventListener('hashchange', showLinkedTool);
-
-    // 1. 12 部名著筛选与检索
+    // 1. 整本书筛选与检索
     const tierBtns = Array.from(document.querySelectorAll('.tier-btn'));
     const bookRows = Array.from(document.querySelectorAll('#books-table tbody tr'));
     const bookSearch = document.getElementById('books-search');
@@ -528,6 +521,25 @@ const pacingPresets = {
       });
     });
     bookSearch?.addEventListener('input', filterBooks);
+
+    function showLinkedTool() {
+      const hash = location.hash.slice(1);
+      if (toolPanels.some((panel) => panel.id === hash)) {
+        activateTool(hash, true);
+        return;
+      }
+      const book = bookRows.find((row) => encodeURIComponent(row.id) === hash);
+      if (!book) return;
+      if (book.hidden) {
+        tierBtns.find((btn) => btn.dataset.tier === 'all')?.click();
+        if (bookSearch) bookSearch.value = '';
+        filterBooks();
+      }
+      activateTool('books-radar');
+      requestAnimationFrame(() => book.scrollIntoView({ block: 'center', inline: 'nearest' }));
+    }
+    showLinkedTool();
+    window.addEventListener('hashchange', showLinkedTool);
 
     // 2. 150 分钟交互配速标尺
     const widget = document.getElementById('pacing-widget');

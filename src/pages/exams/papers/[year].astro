@@ -116,6 +116,11 @@ const textbookLinks = volumes.flatMap((volume) => volume.units
               {item.scoreNote && <span class="score-note-inline">{item.scoreNote}</span>}
             </p>
             <p class="question-focus">{item.focus}</p>
+            {paper.year === 2026 && ['12-2', '16'].includes(item.id) && (
+              <p class="reference-note"><a href={SITE.base + '/exams/2026-real-analysis/#q-' + item.id}>
+                {item.id === '12-2' ? '查看文学短评示例 →' : '查看双轨作文审题导航 →'}
+              </a></p>
+            )}
             {sol && (
               <dl class="reference-dl solution-dl" data-answer-block>
                 <div>

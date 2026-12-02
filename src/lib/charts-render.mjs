@@ -1,5 +1,4 @@
 import stats from '../data/yearly-stats.json' with { type: 'json' };
-import textbooks from '../data/textbooks-6.json' with { type: 'json' };
 
 function esc(str) {
   return String(str ?? '')
@@ -819,100 +818,8 @@ function renderNational({ compact = false, inDeck = false, captionOverride = '' 
   `;
 }
 
-/* ============================================================================
-   图 6：新版统编初中语文七上至九下修订强度与能力阶梯 (textbooks)
-   ============================================================================ */
-function renderTextbooksMap({ compact = false, inDeck = false, captionOverride = '' }) {
-  const vols = textbooks.volumes;
-  const uid = `ic-tb-${Math.random().toString(36).slice(2, 7)}`;
-
-  const itemsPayload = vols.map((v) => ({
-    key: v.id,
-    title: `${v.name}（${v.stage}）`,
-    tag: v.launch,
-    metrics: [
-      `体例：${v.structure}`,
-      `导读：${v.books.guided}`,
-      `自主：${v.books.independent}`,
-    ],
-    desc: `山西中考衔接：${v.shanxiLink}`,
-  }));
-
-  const stepColors = ['c-jade', 'c-jade', 'c-indigo', 'c-indigo', 'c-accent', 'c-ochre'];
-  const heights = [58, 76, 98, 114, 138, 126];
-  const baseY = 222;
-
-  const svg = `
-    <svg class="ic-svg" viewBox="0 0 780 264" role="img" aria-label="2024至2026修订版部编初中语文七上至九下六册能力阶梯与修订强度交互图">
-      <line x1="36" y1="30" x2="262" y2="30" stroke="var(--jade)" stroke-width="2" />
-      <text x="149" y="20" text-anchor="middle" class="ic-lbl" style="fill:var(--jade); font-weight:700;">一 · 七年级筑基</text>
-
-      <line x1="278" y1="30" x2="504" y2="30" stroke="var(--indigo)" stroke-width="2" />
-      <text x="391" y="20" text-anchor="middle" class="ic-lbl" style="fill:var(--indigo); font-weight:700;">二 · 八年级文体分水岭</text>
-
-      <line x1="520" y1="30" x2="746" y2="30" stroke="var(--accent)" stroke-width="2" />
-      <text x="633" y="20" text-anchor="middle" class="ic-lbl-strong">三 · 九年级思辨收官</text>
-
-      <line x1="36" y1="${baseY}" x2="746" y2="${baseY}" class="ic-axis" />
-
-      ${vols
-        .map((v, i) => {
-          const x = 58 + i * 120;
-          const w = 72;
-          const h = heights[i];
-          const barY = baseY - h;
-          const newCount = v.writing.filter((wStr) => wStr.includes('新增') || wStr.includes('升级')).length;
-          const isG9a = v.id === 'g9a';
-          return `
-            <g data-item="${v.id}" data-vol-jump="${v.id}" tabindex="0" role="button" aria-label="${v.name}：${v.stage}，${v.launch}">
-              <rect x="${x - 16}" y="42" width="${w + 32}" height="214" class="ic-hit" />
-              <rect x="${x}" y="${barY}" width="${w}" height="${h}" rx="2.5" class="${stepColors[i]}" opacity="${isG9a ? '0.94' : '0.84'}" />
-              <text x="${x + w / 2}" y="${barY + 24}" text-anchor="middle" class="ic-on-bar" style="font-size:13.5px;">${esc(v.code)}</text>
-              <text x="${x + w / 2}" y="${barY + 42}" text-anchor="middle" class="ic-on-bar" style="font-size:10px; opacity:0.9;">${newCount > 0 ? `写作 +${newCount} 项` : '稳盘巩固'}</text>
-              <text x="${x + w / 2}" y="${barY - 10}" text-anchor="middle" class="${isG9a ? 'ic-val-accent' : 'ic-note'}" style="font-weight:700;">${esc(v.stage.split(' · ')[1] || v.stage)}</text>
-              <text x="${x + w / 2}" y="${baseY + 20}" text-anchor="middle" class="ic-yr" style="font-size:11.5px;">${esc(v.launch.replace('已启用', '').replace('正在使用', '在用').replace('拟', ''))}</text>
-              <text x="${x + w / 2}" y="${baseY + 36}" text-anchor="middle" class="ic-tick" style="font-size:10px;">${esc(v.books.guided.split('（')[0])}</text>
-            </g>
-          `;
-        })
-        .join('')}
-    </svg>
-  `;
-
-  const tableHtml = renderDataTable(
-    '修订版部编初中语文六册结构与整本书对照表',
-    ['册次', '启用时间', '阶段定位', '活动·探究', '整本书「1+1」', '山西中考衔接'],
-    vols.map((v) => [
-      v.name,
-      v.launch,
-      v.stage,
-      v.activity,
-      `${v.books.guided} / ${v.books.independent}`,
-      v.shanxiLink,
-    ])
-  );
-
-  return `
-    <figure class="ic-figure${compact ? ' ic-figure--compact' : ''}" data-ic-chart data-ic-kind="textbooks" data-ic-items="${esc(JSON.stringify(itemsPayload))}">
-      <div class="ic-head">
-        <div class="ic-title-wrap">
-          <span class="ic-num">六册修订阶梯</span>
-          <h3 class="ic-title">${esc(captionOverride || '七上至九下修订强度与三年能力进阶图谱')}</h3>
-          <p class="ic-sub">点击任意册次柱可直接定位至下方对应册次详解</p>
-        </div>
-      </div>
-      <div class="ic-stage">
-        <div class="ic-svg-wrap">${svg}</div>
-        <div class="ic-tooltip" data-ic-tooltip role="status" aria-live="polite"></div>
-      </div>
-      ${renderFoot({ source: '数据来源：2024—2026 修订版部编人教版初中语文六册教材逐册对勘', compact, inDeck, tableId: `${uid}-tbl` })}
-      <div id="${uid}-tbl">${tableHtml}</div>
-    </figure>
-  `;
-}
-
 /**
- * @param {'evolution'|'structure'|'writing'|'policy'|'dictation'|'national'|'textbooks'} kind
+ * @param {'evolution'|'structure'|'writing'|'policy'|'dictation'|'national'} kind
  * @param {{ compact?: boolean; inDeck?: boolean; captionOverride?: string }} [options]
  */
 export function renderInteractiveChartHtml(kind, options = {}) {
@@ -928,8 +835,6 @@ export function renderInteractiveChartHtml(kind, options = {}) {
       return renderDictation(options);
     case 'national':
       return renderNational(options);
-    case 'textbooks':
-      return renderTextbooksMap(options);
     default:
       return '';
   }

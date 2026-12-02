@@ -74,7 +74,12 @@ const briefings = [
         <div class="exec-findings">
           {examBriefingMetrics.map((metric) => (
             <div class="exec-finding">
-              <a class="exec-num tabular" href={metric.href}>{metric.value}</a>
+              <a
+                class="exec-num tabular"
+                href={metric.href}
+                target={metric.href.startsWith('https://') ? '_blank' : undefined}
+                rel={metric.href.startsWith('https://') ? 'noopener noreferrer' : undefined}
+              >{metric.value}</a>
               <strong>{metric.label}</strong>
               <p>{metric.sub}</p>
             </div>
@@ -347,6 +352,8 @@ const briefings = [
     .exec-findings { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10pt; padding-block: 6pt; }
     .exec-num { font-size: 14pt; color: #000 !important; }
     .exec-finding p, .exec-actions, .exec-table { font-size: 8.6pt; line-height: 1.42; }
+    .exec-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5pt 15pt; }
+    .exec-actions strong { display: block; }
     .exec-table { min-inline-size: 0; }
     .exec-table th, .exec-table td { padding: 3.5pt 5pt; }
     .exec-sec a, .exec-sheet-meta a { color: #000 !important; border: 0; }

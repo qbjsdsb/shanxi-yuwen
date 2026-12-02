@@ -2,7 +2,7 @@
 import ResearchReferenceLayout from '../../layouts/ResearchReferenceLayout.astro';
 import { SITE } from '../../data/site';
 import { questionHref, questionLabel } from '../../data/exam-research';
-import entries from '../../data/curriculum-classics.json';
+import { classicAnchor, classics, classicStatusText as statusText, volumeGrades } from '../../data/classics';
 
 interface SeenItem {
   year: number;
@@ -22,7 +22,7 @@ interface ClassicEntry {
   lessonHref?: string;
 }
 
-const list = entries as ClassicEntry[];
+const list = classics as ClassicEntry[];
 const source = 'https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220420582344386456.pdf';
 
 const zeroCount = list.filter((e) => e.status === 'zero').length;
@@ -34,10 +34,10 @@ const wyZeroCount = wyList.filter((e) => e.status === 'zero').length;
 const wyDictOnlyCount = wyList.filter((e) => e.status === 'dictation').length;
 const scZeroCount = scList.filter((e) => e.status === 'zero').length;
 
-const grades = ['全部册次', '七上', '七下', '八上', '八下', '九上', '九下'];
+const grades = ['全部册次', ...Object.values(volumeGrades), '课标衔接'];
 
-function statusText(s: ClassicEntry['status']) {
-  return s === 'zero' ? '六年 0 出镜' : s === 'dictation' ? '仅默写/迁移' : '已考阅读/赏析';
+function filterGrade(entry: ClassicEntry) {
+  return entry.grade.includes('课标推荐') ? '课标衔接' : entry.grade;
 }
 
 function statusMark(s: ClassicEntry['status']) {
@@ -49,7 +49,7 @@ function statusRank(s: ClassicEntry['status']) {
 }
 
 function shortTitle(title: string) {
-  return title.split('（')[0].replace(/^杂说（四）$/, '马说');
+  return title.startsWith('杂说') ? '马说' : title.split('（')[0];
 }
 
 function seenLinksPayload(entry: ClassicEntry) {
@@ -75,7 +75,7 @@ const firstHighlight = wyList.find((e) => e.status === 'zero') || wyList[0];
     <li><a href={SITE.base + '/textbooks/#proofing'}>新教材古诗文校勘字</a></li>
   </ul>
 
-  <section class="reference-section" aria-labelledby="classics-summary-heading">
+  <section class="reference-section no-print" aria-labelledby="classics-summary-heading">
     <h2 id="classics-summary-heading" class="visually-hidden">六年考查覆盖总览</h2>
     <dl class="classics-kpi tabular">
       <div>
@@ -97,7 +97,7 @@ const firstHighlight = wyList.find((e) => e.status === 'zero') || wyList[0];
     </dl>
   </section>
 
-  <section class="reference-section" aria-labelledby="classics-explorer-heading">
+  <section class="reference-section no-print" aria-labelledby="classics-explorer-heading">
     <div class="reference-heading-line">
       <h2 id="classics-explorer-heading">60 项逐篇检索与热力方阵</h2>
       <span class="reference-note tabular" id="cl-count" role="status">当前显示 {list.length} / {list.length} 项</span>
@@ -115,6 +115,7 @@ const firstHighlight = wyList.find((e) => e.status === 'zero') || wyList[0];
           <button type="button" class="btn btn--sm is-view-active" data-cl-view="matrix" aria-pressed="true">热力方阵</button>
           <button type="button" class="btn btn--sm" data-cl-view="table" aria-pressed="false">排序明细表</button>
         </div>
+        <button type="button" class="btn btn--sm" id="cl-print">打印当前筛选清单</button>
       </div>
 
       <div class="cl-row cl-row--sub">
@@ -166,11 +167,13 @@ const firstHighlight = wyList.find((e) => e.status === 'zero') || wyList[0];
           {wyList.map((entry) => (
             <button
               type="button"
+              id={classicAnchor(entry.number)}
               class:list={['cl-tile', `cl-tile--${entry.status}`, entry.number === firstHighlight.number && 'is-selected']}
               data-cl-tile
               data-status={entry.status}
               data-genre={entry.genre}
               data-grade={entry.grade}
+              data-filter-grade={filterGrade(entry)}
               data-search={`${entry.number} ${entry.title} ${entry.author} ${entry.grade} ${entry.genre} ${entry.note}`.toLowerCase()}
               data-num={String(entry.number).padStart(2, '0')}
               data-title={entry.title}
@@ -200,11 +203,13 @@ const firstHighlight = wyList.find((e) => e.status === 'zero') || wyList[0];
           {scList.map((entry) => (
             <button
               type="button"
+              id={classicAnchor(entry.number)}
               class:list={['cl-tile', `cl-tile--${entry.status}`]}
               data-cl-tile
               data-status={entry.status}
               data-genre={entry.genre}
               data-grade={entry.grade}
+              data-filter-grade={filterGrade(entry)}
               data-search={`${entry.number} ${entry.title} ${entry.author} ${entry.grade} ${entry.genre} ${entry.note}`.toLowerCase()}
               data-num={String(entry.number).padStart(2, '0')}
               data-title={entry.title}
@@ -247,6 +252,7 @@ const firstHighlight = wyList.find((e) => e.status === 'zero') || wyList[0];
                 data-status={entry.status}
                 data-genre={entry.genre}
                 data-grade={entry.grade}
+                data-filter-grade={filterGrade(entry)}
                 data-search={`${entry.number} ${entry.title} ${entry.author} ${entry.grade} ${entry.genre} ${entry.note}`.toLowerCase()}
               >
                 <td class="tabular" data-value={entry.number}>{String(entry.number).padStart(2, '0')}</td>
@@ -285,6 +291,25 @@ const firstHighlight = wyList.find((e) => e.status === 'zero') || wyList[0];
         </table>
       </div>
     </div>
+  </section>
+  <section class="cl-print-sheet" aria-labelledby="cl-print-title">
+    <h2 id="cl-print-title">课标古诗文背诵／默写自查表</h2>
+    <p id="cl-print-count">共 {list.length} 项</p>
+    <table data-no-enhance="1">
+      <thead><tr>
+        <th scope="col">编号</th><th scope="col">篇目</th><th scope="col">作者</th>
+        <th scope="col">册次</th><th scope="col">六年状态</th><th scope="col">背诵</th><th scope="col">默写</th>
+      </tr></thead>
+      <tbody>
+        {list.map((entry) => (
+          <tr data-cl-print-row>
+            <td>{entry.number}</td><td>{entry.title}</td><td>{entry.author}</td>
+            <td>{entry.grade}</td><td>{statusText(entry.status)}</td>
+            <td><span class="cl-print-box"></span></td><td><span class="cl-print-box"></span></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   </section>
 </ResearchReferenceLayout>
 
@@ -560,6 +585,21 @@ const firstHighlight = wyList.find((e) => e.status === 'zero') || wyList[0];
   .cl-title-cell small { display: block; font-weight: 400; color: var(--ink-tertiary); font-size: 0.78rem; }
   .cl-grade-cell, .cl-status-cell { white-space: nowrap; }
   .cl-row-links { margin-block-end: 0.25rem; }
+  .cl-print-sheet { display: none; }
+
+  @media print {
+    @page { size: A4 portrait; margin: 12mm; }
+    :global(.research-reference:has(.cl-print-sheet) .reference-header) { display: none; }
+    .cl-print-sheet { display: block; font-size: 9pt; color: #000; }
+    .cl-print-sheet h2 { margin: 0 0 4pt; font-size: 15pt; }
+    .cl-print-sheet p { margin: 0 0 7pt; }
+    .cl-print-sheet table { inline-size: 100%; border-collapse: collapse; line-height: 1.3; }
+    .cl-print-sheet tr { break-inside: avoid; }
+    .cl-print-sheet th, .cl-print-sheet td { border: 0.5pt solid #777; padding: 3pt 4pt; }
+    .cl-print-sheet th { white-space: nowrap; }
+    .cl-print-sheet td:nth-child(n + 6) { text-align: center; }
+    .cl-print-box { display: inline-block; inline-size: 9pt; block-size: 9pt; border: 0.7pt solid #000; }
+  }
 
   @media (max-width: 56rem) {
     .classics-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -574,6 +614,8 @@ const firstHighlight = wyList.find((e) => e.status === 'zero') || wyList[0];
   (() => {
     const tiles = Array.from(document.querySelectorAll('[data-cl-tile]'));
     const rows = Array.from(document.querySelectorAll('[data-cl-row]'));
+    const printRows = Array.from(document.querySelectorAll('[data-cl-print-row]'));
+    const printCount = document.getElementById('cl-print-count');
     const groups = Array.from(document.querySelectorAll('[data-cl-group]'));
     const countEl = document.getElementById('cl-count');
     const searchEl = document.getElementById('cl-search');
@@ -622,7 +664,7 @@ const firstHighlight = wyList.find((e) => e.status === 'zero') || wyList[0];
     function matches(el, q) {
       const okStatus = activeStatus === 'all' || el.dataset.status === activeStatus;
       const okGenre = activeGenre === 'all' || el.dataset.genre === activeGenre;
-      const okGrade = activeGrade === 'all' || (el.dataset.grade || '').includes(activeGrade);
+      const okGrade = activeGrade === 'all' || el.dataset.filterGrade.includes(activeGrade);
       const okQ = !q || (el.dataset.search || '').includes(q);
       return okStatus && okGenre && okGrade && okQ;
     }
@@ -643,8 +685,9 @@ const firstHighlight = wyList.find((e) => e.status === 'zero') || wyList[0];
         }
       });
 
-      rows.forEach((r) => {
+      rows.forEach((r, index) => {
         r.hidden = !matches(r, q);
+        printRows[index].hidden = r.hidden;
       });
 
       groups.forEach((g) => {
@@ -654,6 +697,7 @@ const firstHighlight = wyList.find((e) => e.status === 'zero') || wyList[0];
 
       if (!selectedVisible && firstVisible) showTile(firstVisible);
       if (countEl) countEl.textContent = `当前显示 ${shown} / ${tiles.length} 项`;
+      printCount.textContent = `当前筛选 ${shown} / ${tiles.length} 项`;
       if (resetBtn) {
         resetBtn.hidden = activeStatus === 'all' && activeGenre === 'all' && activeGrade === 'all' && !q;
       }
@@ -713,5 +757,18 @@ const firstHighlight = wyList.find((e) => e.status === 'zero') || wyList[0];
       document.querySelectorAll('[data-cl-grade]').forEach((b) => b.classList.toggle('is-active', b.dataset.clGrade === 'all'));
       applyFilter();
     });
+
+    function showLinkedClassic() {
+      const tile = tiles.find((entry) => '#' + entry.id === location.hash);
+      if (!tile) return;
+      if (tile.hidden) resetBtn?.click();
+      if (matrixView.hidden) document.querySelector('[data-cl-view="matrix"]')?.click();
+      showTile(tile);
+      requestAnimationFrame(() => document.getElementById('cl-inspector')?.scrollIntoView({ block: 'start' }));
+    }
+
+    document.getElementById('cl-print')?.addEventListener('click', () => window.print());
+    showLinkedClassic();
+    window.addEventListener('hashchange', showLinkedClassic);
   })();
 </script>

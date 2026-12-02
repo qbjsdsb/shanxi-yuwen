@@ -5,7 +5,7 @@ interface Props {
 const { question } = Astro.props;
 ---
 {question === '2' && (
-  <div class="reference-sample">
+  <div class="reference-sample" data-answer-block>
     <h4>《蒹葭》怎样从画面读到情绪</h4>
     <p><strong>找画面</strong>　先从芦苇和霜露还原水边清冷的秋景，再从追寻路线读出秋水的阻隔。</p>
     <p><strong>读动作</strong>　再看诗中人反复追寻，水路与距离都在阻隔。由此说明向往与难以到达同时存在。</p>
@@ -14,7 +14,7 @@ const { question } = Astro.props;
   </div>
 )}
 {question === '12-2' && (
-  <div class="reference-sample">
+  <div class="reference-sample" data-answer-block>
     <h4>《千里寻恩记》两条作答路径</h4>
     <dl class="reference-dl">
       <div><dt>口头禅与性情</dt><dd>并排找哄孩子、安慰伤员、拒收谢礼三处。分别说明这句话在面对不同对象时做了什么，再归纳白大爷的性情。</dd></div>

@@ -1,44 +1,6 @@
 ---
 import EditorialCharts from './EditorialCharts.astro';
-
-export interface PresMetric {
-  value: string;
-  label: string;
-  sub: string;
-}
-
-export interface PresColumn {
-  tag?: string;
-  title: string;
-  body: string;
-  bullets?: string[];
-}
-
-export interface PresProofItem {
-  text: string;
-  grade: string;
-  oldStr: string;
-  newStr: string;
-  note: string;
-}
-
-export interface PresSlide {
-  layout: 'cover' | 'metrics' | 'chart' | 'columns' | 'table' | 'proofing';
-  section: string;
-  title: string;
-  subtitle?: string;
-  takeaway?: string;
-  meta?: { label: string; value: string }[];
-  metrics?: PresMetric[];
-  chartKind?: 'evolution' | 'structure' | 'writing' | 'policy' | 'dictation' | 'national' | 'textbooks';
-  bullets?: string[];
-  highlightValue?: string;
-  highlightLabel?: string;
-  columns?: PresColumn[];
-  headers?: string[];
-  rows?: string[][];
-  proofing?: PresProofItem[];
-}
+import type { PresSlide } from '../data/briefings';
 
 interface Props {
   id: string;
@@ -83,7 +45,7 @@ const { id, deckTitle, slides } = Astro.props;
     <div class="pres-stage">
       {slides.map((s, idx) => (
         <section
-          class:list={['pres-slide', `pres-slide--${s.layout}`, idx === 0 && 'is-active']}
+          class:list={['pres-slide', `pres-slide--${s.layout}`, (s.rows?.length ?? 0) >= 6 && 'pres-slide--dense-table', idx === 0 && 'is-active']}
           data-pres-slide={idx}
           data-slide-section={s.section}
           data-slide-title={s.title}
@@ -187,7 +149,7 @@ const { id, deckTitle, slides } = Astro.props;
               {s.subtitle && <p class="slide-sub">{s.subtitle}</p>}
               {s.headers && s.rows && (
                 <div class="pres-table-wrap" tabindex="0" role="region" aria-label={s.title}>
-                  <table class="pres-table">
+                  <table class="pres-table" data-no-enhance="1">
                     <caption class="visually-hidden">{s.title}</caption>
                     <thead>
                       <tr>
@@ -743,6 +705,25 @@ const { id, deckTitle, slides } = Astro.props;
     font-weight: 700;
     color: var(--p-accent);
     white-space: nowrap;
+  }
+
+  .pres-slide--dense-table .pres-table-wrap {
+    margin-block-start: 0.75rem;
+    max-block-size: none;
+  }
+
+  .pres-slide--dense-table .pres-table {
+    font-size: clamp(0.75rem, min(1.3vw, 2.15dvh), 1.12rem);
+    line-height: 1.3;
+  }
+
+  .pres-slide--dense-table .pres-table :is(th, td) {
+    padding: clamp(0.25rem, 0.68dvh, 0.52rem) 0.68rem;
+  }
+
+  .pres-slide--dense-table .slide-takeaway {
+    margin-block-start: 0.65rem;
+    padding-block-start: 0.4rem;
   }
 
   /* 校勘红字版式 */

@@ -18,11 +18,11 @@ const formats = ['ALL', 'PDF', 'DOCX', 'PPTX', 'PNG', 'MD'];
 
 const masterFolders = [
   resources.folders.examResearch,
-  resources.folders.rawExams,
   resources.folders.mockExams,
   resources.folders.textbooks,
   resources.folders.lessons,
   resources.folders.methods,
+  resources.folders.rawExams,
 ];
 
 const countByCat = (key: string) =>
@@ -79,9 +79,9 @@ function parseSizeBytes(sizeText: string): number {
 
       <!-- 云端目录 -->
       <div class="vault-grid" aria-label="谷歌云目录">
-        {masterFolders.map((folder, idx) => (
+        {masterFolders.map((folder) => (
           <a class="vault-card" href={folder.url} target="_blank" rel="noopener noreferrer">
-            <span class="vault-num tabular">目录 0{idx + 1}</span>
+            <span class="vault-num tabular">目录 {folder.name.slice(0, 2)}</span>
             <strong>{folder.name.replace(/^0\d_/, '')}</strong>
             <span class="vault-link">
               {folder.name.includes('读写方法') ? '云端专题目录（持续归档）↗' : '进入云端文件夹 ↗'}

@@ -40,6 +40,10 @@ const hasAppendices = entry.id.includes('2027');
       <button type="button" class="btn" id="toggle-appendices" aria-expanded="false">
         展开答案与细则
       </button>
+      <div class="exam-print-actions" role="group" aria-label="示范卷打印模式">
+        <button type="button" class="btn" data-exam-print="student">打印学生空白卷（折叠附录）</button>
+        <button type="button" class="btn" data-exam-print="teacher">打印教师含答案卷（自动展开附录）</button>
+      </div>
     </div>
   )}
 
@@ -64,18 +68,10 @@ const hasAppendices = entry.id.includes('2027');
     font-size: 0.88rem;
   }
 
-  .exam-toolbar-copy {
-    color: var(--ink-secondary);
-    max-inline-size: 46ch;
-  }
-
-  .exam-toolbar kbd {
-    padding: 0.08rem 0.35rem;
-    border: 1px solid var(--rule-strong);
-    border-radius: 0.2rem;
-    background: var(--bg);
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
+  .exam-print-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
   }
 
   :global(details.exam-appendix) {
@@ -98,6 +94,13 @@ const hasAppendices = entry.id.includes('2027');
 
   :global(details.exam-appendix > .disclosure-body h2) {
     margin-block-start: 0.25rem;
+  }
+
+  @media print {
+    :global(body:not([data-exam-print-mode="teacher"]) .exam-appendix),
+    :global(details.exam-appendix.editorial-disclosure > summary) { display: none; }
+    :global(details.exam-appendix) { border: 0; background: none; }
+    :global(details.exam-appendix > .disclosure-body) { padding: 0; }
   }
 </style>
 
@@ -153,6 +156,21 @@ const hasAppendices = entry.id.includes('2027');
         p.open = shouldOpen;
       });
       syncButton();
+    });
+
+    document.querySelectorAll('[data-exam-print]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const previous = panels.map((panel) => panel.open);
+        const mode = button.dataset.examPrint;
+        document.body.dataset.examPrintMode = mode;
+        panels.forEach((panel) => { panel.open = mode === 'teacher'; });
+        window.addEventListener('afterprint', () => {
+          delete document.body.dataset.examPrintMode;
+          panels.forEach((panel, index) => { panel.open = previous[index]; });
+          syncButton();
+        }, { once: true });
+        window.print();
+      });
     });
 
     function openAppendixForId(rawId) {

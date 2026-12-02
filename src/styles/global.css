@@ -6,7 +6,7 @@
 
 @font-face {
   font-family: "ShanxiSerif";
-  src: url("/shanxi-yuwen/fonts/serif-sc-bold.woff2") format("woff2");
+  src: url("/fonts/serif-sc-bold.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -14,7 +14,7 @@
 
 @font-face {
   font-family: "ShanxiKai";
-  src: url("/shanxi-yuwen/fonts/kai-regular.woff2") format("woff2");
+  src: url("/fonts/kai-regular.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;

@@ -7,6 +7,8 @@ import {
 } from '../../../data/exam-research';
 import volumes from '../../../data/textbook-studies.json';
 import { teachingTopicHref, teachingTopics } from '../../../data/teaching-topics';
+import { classicsHref } from '../../../data/classics';
+import { booksRadarHref } from '../../../data/books';
 
 export function getStaticPaths() {
   const legacyRedirects: Record<string, string> = {
@@ -45,6 +47,14 @@ const units = type
       .map((unit) => ({ volume, unit })))
   : [];
 const topics = type ? teachingTopics.filter((topic) => topic.types.includes(type.id)) : [];
+const peers = type ? examTypes.filter((peer) => peer.group === type.group) : [];
+const tool = type?.id === 'commentary'
+  ? { label: '文学短评四档对照（SOLO）', href: SITE.base + '/research/#solo-workbench' }
+  : type?.id === 'books'
+    ? { label: '整本书阅读考查表', href: booksRadarHref }
+    : type?.id === 'dictation' || type?.group === '古诗文阅读'
+      ? { label: '课标 60 项古诗文热力图', href: classicsHref }
+      : null;
 ---
 {redirectTo || !type ? (
   <LegacyRedirect href={typeHref(redirectTo || 'commentary')} />
@@ -55,8 +65,16 @@ const topics = type ? teachingTopics.filter((topic) => topic.types.includes(type
   backHref={SITE.base + '/exams/#types'}
   backLabel="全部题型"
 >
-  {topics.length > 0 && (
+  <nav slot="header" class="type-switch no-print" aria-label={type.group + '题型切换'}>
+    <ul class="reference-links">
+      {peers.map((peer) => (
+        <li><a href={typeHref(peer.id)} aria-current={peer.id === type.id ? 'page' : undefined}>{peer.title}</a></li>
+      ))}
+    </ul>
+  </nav>
+  {(tool || topics.length > 0) && (
     <ul slot="header" class="reference-links" aria-label="相关教研">
+      {tool && <li><a href={tool.href}>{tool.label}</a></li>}
       {topics.map((topic) => <li><a href={teachingTopicHref(topic)}>{topic.title}</a></li>)}
     </ul>
   )}
@@ -121,3 +139,24 @@ const topics = type ? teachingTopics.filter((topic) => topic.types.includes(type
   )}
 </ResearchReferenceLayout>
 )}
+
+<style>
+  .type-switch { margin-block-start: 1rem; }
+  .type-switch ul { gap: 0.4rem; }
+  .type-switch a {
+    display: block;
+    padding: 0.3rem 0.65rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    color: var(--ink-secondary);
+    text-decoration: none;
+    font-size: 0.86rem;
+  }
+  .type-switch a:hover { background: var(--bg-subtle); }
+  .type-switch a[aria-current="page"] {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    color: var(--accent);
+    font-weight: 700;
+  }
+</style>
