@@ -1,13 +1,14 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PresentationDeck from '../../components/PresentationDeck.astro';
-import { examBriefing, textbookBriefing } from '../../data/briefings';
+import { examBriefing, examBriefingMetrics, literaryBriefingCases, textbookBriefing } from '../../data/briefings';
+import { teachingResearchHref, teachingTopicHref, teachingTopics } from '../../data/teaching-topics';
 import {
   examMajorQuestionCount,
   examQuestionCount,
   examVerifiedScoreCount,
   questionHref,
-  typeHref,
+  questionLabel,
 } from '../../data/exam-research';
 import { SITE } from '../../data/site';
 
@@ -15,7 +16,7 @@ const briefings = [
   {
     id: 'exam-briefing',
     title: '山西中考语文 · 5 分钟领导汇报',
-    range: '2021—2026 · 5 页主线（三条发现 / 一组对照 / 三项安排）',
+    range: '2021—2026 · 卷面变化、跨年例题、教材对读与备课安排',
     href: '/research/',
     slides: examBriefing,
   },
@@ -68,109 +69,62 @@ const briefings = [
         </div>
       </div>
 
-      <!-- 一、三条发现（每个数字可回到原题或统计表） -->
       <section class="exec-sec">
-        <h3>一、三条核心发现（点击数据直达证据源）</h3>
+        <h3>一、政策与卷面</h3>
         <div class="exec-findings">
-          <div class="exec-finding">
-            <a class="exec-num tabular" href={SITE.base + '/research/#chart-3'}>16.67%</a>
-            <strong>权重抬升：语文成总分 1/6</strong>
-            <p>2027 届中考总分由 850 分缩至 720 分，语文稳守 120 分，占比由 14.12% 升至 16.67%，多地录取同分第一顺位先比语文。</p>
-          </div>
-          <div class="exec-finding">
-            <a class="exec-num tabular" href={SITE.base + '/research/#chart-1'}>1 分</a>
-            <strong>选项退场：2024 起四选一清零</strong>
-            <p>
-              选项作答由 2021 年 8 分降至 2025–2026 仅 1 分（见 <a href={questionHref(2026, '6')}>2026 第 6 题</a>词典择序），机械刷选择题几乎无提分空间。
-            </p>
-          </div>
-          <div class="exec-finding">
-            <a class="exec-num tabular" href={SITE.base + '/research/#ledger'}>101 分</a>
-            <strong>思辨主导：中高阶读写净增 11 分</strong>
-            <p>
-              2026 年中阶（34 分）与高阶（67 分）合计 84.2%（2021 年 90 分），五道硬字数写作合计 <a href={SITE.base + '/research/#chart-2'}>70 分</a>，其中大作文 40 分含书写 3 分。
-            </p>
-          </div>
+          {examBriefingMetrics.map((metric) => (
+            <div class="exec-finding">
+              <a class="exec-num tabular" href={metric.href}>{metric.value}</a>
+              <strong>{metric.label}</strong>
+              <p>{metric.sub}</p>
+            </div>
+          ))}
         </div>
       </section>
 
-      <!-- 二、一组真题对照（每行可回到原题） -->
       <section class="exec-sec">
         <div class="exec-sec-head">
-          <h3>二、一组关键真题对照（2022 → 2024 → 2026）</h3>
-          <a class="no-print" href={SITE.base + '/research/#cross-year'}>查看完整六类跨年对照 →</a>
+          <h3>二、三年文学短评怎样限定赏析角度</h3>
+          <a href={teachingResearchHref}>教材与真题对读 →</a>
         </div>
         <div class="exec-table-wrap">
           <table class="exec-table" data-no-enhance="1">
-            <caption class="visually-hidden">2022、2024、2026 年山西中考语文核心题位演变对照表</caption>
+            <caption class="visually-hidden">2022、2024、2026 年文学短评题对照</caption>
             <thead>
               <tr>
-                <th scope="col">核心题位</th>
-                <th scope="col">2022 年卷（三板块 17 题）</th>
-                <th scope="col">2024 年卷（四板块 16 题）</th>
-                <th scope="col">2026 年卷（四板块 16 题）</th>
-                <th scope="col">教学启示</th>
+                <th scope="col">真题</th>
+                <th scope="col">题面要求</th>
+                <th scope="col">作答时怎样取证</th>
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <th scope="row">第 2 题</th>
-                <td><a href={questionHref(2022, '1')}>Q1 傅山书法匹配（2 分）</a></td>
-                <td><a href={questionHref(2024, '2')}>Q2 题词提取四字词（2 分）</a></td>
-                <td><a href={questionHref(2026, '2')}>Q2 首考《蒹葭》赏析（3 分）</a></td>
-                <td>古诗赏析须写清“画面→情感缘由”</td>
-              </tr>
-              <tr>
-                <th scope="row">名著阅读</th>
-                <td><a href={questionHref(2022, '5')}>Q5 三选一谈理想（5 分）</a></td>
-                <td><a href={questionHref(2024, '11-2')}>Q11 开头比较+推荐（6 分）</a></td>
-                <td><a href={questionHref(2026, '11')}>Q11 提示+具体情节（6 分）</a></td>
-                <td>紧扣新版 12 部与教材读书方法</td>
-              </tr>
-              <tr>
-                <th scope="row">文学短评</th>
-                <td><a href={questionHref(2022, '15-2')}>Q15(2) 三选一点评（10 分）</a></td>
-                <td><a href={questionHref(2024, '12-2')}>Q12(2) 指定诗句赏析（10 分）</a></td>
-                <td><a href={questionHref(2026, '12-2')}>Q12(2) 二选一点评（10 分）</a></td>
-                <td>固定 ≥150 字，须双细节对照取证</td>
-              </tr>
-              <tr>
-                <th scope="row">图文说明</th>
-                <td><a href={questionHref(2022, '14')}>Q14 音乐库配图说明（6 分）</a></td>
-                <td><a href={questionHref(2024, '15-2')}>Q15(2) 龙形觥说明（6 分）</a></td>
-                <td><a href={questionHref(2026, '15-2')}>Q15(2) 口袋公园说明（6 分）</a></td>
-                <td>固定 ≥80 字，严守空间与数据顺序</td>
-              </tr>
-              <tr>
-                <th scope="row">大作文</th>
-                <td><a href={questionHref(2022, '17')}>Q17 日记/演讲（35 分）</a></td>
-                <td><a href={questionHref(2024, '16')}>Q16 漫画/“欣赏”（40 分）</a></td>
-                <td><a href={questionHref(2026, '16')}>Q16 命题/“应该的”（40 分）</a></td>
-                <td>叙事与思辨双轨准备，保书写 3 分</td>
-              </tr>
+              {literaryBriefingCases.map((item) => (
+                <tr>
+                  <th scope="row"><a href={questionHref(item.year, item.question)}>{item.year} 年{questionLabel(item.question)}</a></th>
+                  <td>{item.choice}</td>
+                  <td>{item.evidence}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
+        <p class="exec-qualifier">表中三年均为 10 分、不少于 150 字。2023、2025 年短评单题分值待核。</p>
       </section>
 
-      <!-- 三、三项教研安排 -->
       <section class="exec-sec">
-        <h3>三、三项教研落地安排</h3>
+        <h3>三、备课组下一次怎样练</h3>
         <ol class="exec-actions">
-          <li>
-            <strong>古诗文与文言夯底：</strong>七八年级默写占六年 <a href={SITE.base + '/research/#chart-4'}>63.3%</a>，须在九上一轮前完成新版校勘字核对（<a href={SITE.base + '/textbooks/#proofing'}>《岳阳楼记》霪/耀等</a>），文言课强化课内实词迁移课外语境。
-          </li>
-          <li>
-            <strong>文学短评与名著建构：</strong>每单元落实 1 次 150 字以上<a href={typeHref('commentary')}>文学短评</a>微写作，要求用两处不同情境的原文证据支撑观点；12 部整本书逐部过关“读书方法 + 2 处情节切片”。
-          </li>
-          <li>
-            <strong>信息说明与作文升格：</strong><a href={typeHref('visual')}>图文说明</a>采用“同桌据文画草图”互检方位和数据；大作文坚持 600+ 字成文、卷面整洁不涂改，兼顾生活细节叙事与“个人→社会→家国”思辨骨架。
-          </li>
+          {teachingTopics.map((topic) => (
+            <li>
+              <strong><a href={teachingTopicHref(topic)}>{topic.title}</a></strong>
+              <span>{topic.classroom} {topic.assessment}</span>
+            </li>
+          ))}
         </ol>
       </section>
 
       <footer class="exec-foot">
-        <span>说明：全站 {examQuestionCount} 条真题任务中 {examVerifiedScoreCount} 项单题分值已核准出处（2023/2025 部分转载卷省去单题标分的已标明所属题组总分）；卷面可反映作答要求变化，实际得分难度须结合阅卷数据研判。</span>
+        <span>{examQuestionCount} 条作答任务中，{examVerifiedScoreCount} 条已核单题分值。其余分值待核。教学效果可结合学生的换篇作答与订正稿判断。</span>
       </footer>
     </article>
   </div>
@@ -282,6 +236,9 @@ const briefings = [
     gap: 0.5rem 1rem;
     margin-block-end: 0.55rem;
   }
+
+  .exec-qualifier { margin-block: 0.4rem 0; font-size: 0.8em; }
+  .exec-actions strong { margin-inline-end: 0.35em; }
 
   .exec-sec-head h3 { margin: 0; }
   .exec-sec-head a { font-size: 0.82rem; font-weight: 600; }

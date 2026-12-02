@@ -5,6 +5,7 @@ import volumes from '../../data/textbook-studies.json';
 import { dossiers } from '../../data/textbook-dossiers';
 import { proofing } from '../../data/textbook-proofing';
 import { examTypeById, questionHref, questionLabel, typeHref } from '../../data/exam-research';
+import { teachingResearchHref } from '../../data/teaching-topics';
 
 const shortVol: Record<string, string> = {
   '7a': '七上',
@@ -45,7 +46,7 @@ const typeGroups = [...new Set(allUnits.map((u) => u.typeGroup))];
 ---
 <ResearchReferenceLayout
   title="统编初中语文教材研究"
-  description="七上至九下六册教材，涵盖 36 个单元课文细读、写作进阶、整本书阅读与山西中考真题逐一映射。"
+  description="七上至九下六册教材，涵盖 36 个单元的课文细读、写作进阶、整本书阅读与山西真题例题。"
   backHref={SITE.base + '/'}
   backLabel="首页"
 >
@@ -53,6 +54,7 @@ const typeGroups = [...new Set(allUnits.map((u) => u.typeGroup))];
     <a href="#explorer">六册教材</a>
     <a href="#matrix">36 单元全景</a>
     <a href="#proofing">古诗文用字</a>
+    <a href={teachingResearchHref}>教材与真题对读</a>
     <a class="btn btn--sm" href={SITE.base + '/briefings/?play=textbook-briefing'}>开始汇报</a>
   </nav>
 
@@ -73,6 +75,7 @@ const typeGroups = [...new Set(allUnits.map((u) => u.typeGroup))];
       <h2 id="matrix-heading">六册 36 单元 × 山西真题全景速查</h2>
       <span class="reference-note tabular" id="tb-count" role="status">当前显示 {allUnits.length} / {allUnits.length} 个单元</span>
     </div>
+    <p class="reference-note">每单元列一则备课例题。同篇入题、课内迁移和同类能力练习的依据见<a href={teachingResearchHref}>教材与真题对读</a>。</p>
 
     <div class="tb-controls">
       <div class="tb-row">

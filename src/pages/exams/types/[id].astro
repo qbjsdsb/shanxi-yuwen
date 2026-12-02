@@ -6,6 +6,7 @@ import {
   examPapers, examTypes, questionHref, questionLabel, questionSolution, typeHref,
 } from '../../../data/exam-research';
 import volumes from '../../../data/textbook-studies.json';
+import { teachingTopicHref, teachingTopics } from '../../../data/teaching-topics';
 
 export function getStaticPaths() {
   const legacyRedirects: Record<string, string> = {
@@ -43,6 +44,7 @@ const units = type
       .filter((unit) => unit.type === type.id)
       .map((unit) => ({ volume, unit })))
   : [];
+const topics = type ? teachingTopics.filter((topic) => topic.types.includes(type.id)) : [];
 ---
 {redirectTo || !type ? (
   <LegacyRedirect href={typeHref(redirectTo || 'commentary')} />
@@ -53,6 +55,11 @@ const units = type
   backHref={SITE.base + '/exams/#types'}
   backLabel="全部题型"
 >
+  {topics.length > 0 && (
+    <ul slot="header" class="reference-links" aria-label="相关教研">
+      {topics.map((topic) => <li><a href={teachingTopicHref(topic)}>{topic.title}</a></li>)}
+    </ul>
+  )}
   <section class="reference-section" aria-labelledby="case-heading">
     <div class="reference-heading-line">
       <h2 id="case-heading">历年真题对照</h2>
