@@ -20,10 +20,13 @@ export const SITE = {
 };
 
 export const NAV_ITEMS = [
-  { label: '教材研究', href: SITE.base + '/textbooks/' },
-  { label: '山西真题', href: SITE.base + '/exams/' },
-  { label: '中考考情', href: SITE.base + '/research/' },
-  { label: '逐课教研', href: SITE.base + '/lessons/' },
-  { label: '教研汇报', href: SITE.base + '/briefings/' },
-  { label: '资料下载', href: SITE.base + '/downloads/' },
+  { label: '备课', href: SITE.base + '/textbooks/' },
+  { label: '真题', href: SITE.base + '/exams/' },
+  { label: '考情', href: SITE.base + '/research/' },
+  { label: '汇报与原件', href: SITE.base + '/briefings/' },
+];
+
+export const BRIEFING_LINKS = [
+  { label: '教研汇报与一页摘要', href: SITE.base + '/briefings/' },
+  { label: '原卷与文件下载', href: SITE.base + '/downloads/' },
 ];

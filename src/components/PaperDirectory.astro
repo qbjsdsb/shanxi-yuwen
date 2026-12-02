@@ -18,7 +18,7 @@ function fileLabel(file: (typeof files)[number]) {
   return '解析';
 }
 ---
-<section class="band" id="papers">
+<section class="band band--tight" id="papers">
   <div class="container">
     <div class="section-head">
       <h2 class="section-title" id="recent-papers">按年份查真题</h2>
@@ -61,7 +61,7 @@ function fileLabel(file: (typeof files)[number]) {
                         {fileLabel(file)} <small>{file.ext}</small>
                       </a>
                     ))}
-                    {paper.year === 2026 && <a href={SITE.base + '/exams/2026-real-analysis/'}>长文精析</a>}
+                    {paper.year === 2026 && <a href={SITE.base + '/exams/2026-real-analysis/'}>分析长文</a>}
                   </div>
                 </td>
               </tr>

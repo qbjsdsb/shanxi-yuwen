@@ -10,12 +10,12 @@ import {
   questionHref,
   questionLabel,
 } from '../../data/exam-research';
-import { SITE } from '../../data/site';
+import { BRIEFING_LINKS, SITE } from '../../data/site';
 
 const briefings = [
   {
     id: 'exam-briefing',
-    title: '山西中考语文 · 5 分钟领导汇报',
+    title: '山西中考语文 · 5 分钟汇报',
     range: '2021—2026 · 卷面变化、跨年例题、教材对读与备课安排',
     href: '/research/',
     slides: examBriefing,
@@ -23,18 +23,21 @@ const briefings = [
   {
     id: 'textbook-briefing',
     title: '统编语文六册 · 单元备课汇报',
-    range: '七上至九下 · 5 页主线（三年进阶 / 真题对读 / 单元作业）',
+    range: '七上至九下 · 三年进阶、真题对读与单元作业',
     href: '/textbooks/',
     slides: textbookBriefing,
   },
 ];
 ---
-<BaseLayout title="教研汇报" description="山西中考语文 5 分钟领导汇报、统编初中语文六册汇报与可打印一页摘要。">
+<BaseLayout title="教研汇报" description="山西中考语文 5 分钟汇报、统编初中语文六册汇报与可打印一页摘要。">
   <div class="container briefing-library">
     <header class="briefing-header no-print">
-      <p class="kicker">三晋语研 · 教研汇报</p>
       <h1 class="page-title">教研汇报与一页摘要</h1>
-      <p class="lead">支持直接全屏投屏演示，也可直接打印下方 A4 一页摘要供领导审阅或备课组会分发。</p>
+      <nav class="section-tabs" aria-label="汇报与原件">
+        {BRIEFING_LINKS.map(({ href, label }) => (
+          <a href={href} aria-current={href === Astro.url.pathname ? 'page' : undefined}>{label}</a>
+        ))}
+      </nav>
     </header>
 
     <div class="briefing-launcher no-print">
@@ -55,11 +58,10 @@ const briefings = [
       ))}
     </div>
 
-    <!-- 一页可打印领导汇报摘要（点击任意数字可回查原题或统计表） -->
     <article class="exec-sheet" id="print-summary" aria-labelledby="exec-sheet-title">
       <div class="exec-sheet-head">
         <div>
-          <p class="exec-kicker">山西初中语文教研摘要 · 5 分钟汇报底稿</p>
+          <p class="exec-kicker">教研摘要</p>
           <h2 id="exec-sheet-title">山西中考语文六年演变与 2027 届教学安排</h2>
         </div>
         <div class="exec-sheet-meta tabular">
@@ -140,11 +142,11 @@ const briefings = [
 <style>
   .briefing-library {
     max-inline-size: 64rem;
-    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+    padding-block: clamp(1.6rem, 4dvh, 3rem) 2.5rem;
   }
 
   .briefing-header {
-    margin-block-end: 1.75rem;
+    margin-block-end: 1rem;
   }
 
   .briefing-launcher {

@@ -1,258 +1,117 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { SITE } from '../data/site';
-import stats from '../data/yearly-stats.json';
-import { examMajorQuestionCount, examQuestionCount, examTypes, paperHref } from '../data/exam-research';
+import { NAV_ITEMS, SITE } from '../data/site';
 
-const tasks = [
-  { title: '按册备课', detail: '七上至九下 · 36 个单元', href: '/textbooks/' },
-  { title: '按题型查真题', detail: examTypes.length + ' 个题型 · 历年例题', href: '/exams/#types' },
-  { title: '按年份看真题', detail: `2021—2026 · ${examMajorQuestionCount} 道大题 / ${examQuestionCount} 条作答任务`, href: '/exams/#papers' },
-];
-const shortcuts = [
-  { title: '按题型跨年对照', label: '六年演变', href: '/research/#cross-year' },
-  { title: '课标 60 项古诗文', label: '热力对照', href: '/research/classics/' },
-  { title: '从教材到真题，再回到课堂', label: '六组教研对读', href: '/research/textbook-exam-teaching/' },
-  { title: '2026 真题总评与辨析', label: '长文精析', href: '/exams/2026-real-analysis/' },
-  { title: '2027 原创示范卷', label: '全真模考', href: '/exams/2027-model-paper/' },
-  { title: '逐课教研', label: '教案与逐字稿', href: '/lessons/' },
-];
-const years = stats.yearly.filter(({ year }) => year === 2021 || year === 2026);
+const directories = ['教材 · 单元 · 课文', '历年试卷 · 题型', '对读 · 备考 · 图表', '投屏 · 摘要 · 原卷'];
 ---
 <BaseLayout title={SITE.name} description={SITE.description} indexable={false}>
-  <section class="container home-masthead">
-    <div>
-      <p class="home-subject">山西初中语文</p>
-      <h1>三晋语研</h1>
-      <nav class="home-tasks" aria-label="教研入口">
-        {tasks.map((task) => (
-          <a href={SITE.base + task.href} class="home-task">
-            <span><strong>{task.title}</strong><small>{task.detail}</small></span>
-            <span class="home-arrow" aria-hidden="true">↗</span>
-          </a>
-        ))}
-      </nav>
-      <button type="button" class="home-search-bar" data-open-search>
-        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="11" cy="11" r="8" />
-          <line x1="21" y1="21" x2="16.65" y2="16.65" />
-        </svg>
-        <span class="home-search-text">直达题号或课文：如 2025 第 15 题、口袋公园、岳阳楼记、八上第三单元…</span>
-        <kbd aria-hidden="true">⌘K</kbd>
-      </button>
-    </div>
-    <aside class="home-briefing" aria-labelledby="home-briefing-title">
-      <h2 id="home-briefing-title">教研汇报</h2>
-      <ul>
-        <li><a href={SITE.base + '/briefings/#exam-briefing'}>山西中考语文<span aria-hidden="true">↗</span></a></li>
-        <li><a href={SITE.base + '/briefings/#textbook-briefing'}>统编语文六册<span aria-hidden="true">↗</span></a></li>
-      </ul>
-      <a class="home-briefing-all" href={SITE.base + '/briefings/'}>全部汇报</a>
-    </aside>
+  <section class="container home" aria-labelledby="home-title">
+    <h1 id="home-title">{SITE.name}</h1>
+
+    <button type="button" class="home-search" data-open-search aria-haspopup="dialog" aria-controls="search-dialog">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m16 16 5 5" />
+      </svg>
+      <span>搜索题号、课文或关键词</span>
+      <kbd aria-hidden="true">⌘K</kbd>
+    </button>
+
+    <nav class="home-entries" aria-label="栏目入口">
+      {NAV_ITEMS.map((item, index) => (
+        <a href={item.href} class="home-entry">
+          <strong>{item.label}</strong>
+          <span>{directories[index]}</span>
+          <span class="home-arrow" aria-hidden="true">→</span>
+        </a>
+      ))}
+    </nav>
   </section>
-
-  <div class="container home-desk">
-    <section class="home-section" aria-labelledby="home-trend">
-      <div class="home-section-head">
-        <h2 id="home-trend">考情速览</h2>
-        <a href={SITE.base + '/research/#charts'}>完整图表 <span aria-hidden="true">↗</span></a>
-      </div>
-      <figure class="home-chart">
-        <figcaption>中阶增加 9 分，高阶增加 2 分</figcaption>
-        <ul class="home-legend" aria-label="认知层级">
-          <li><i class="level-low"></i>低阶（默写识记）</li>
-          <li><i class="level-middle"></i>中阶（语境分析）</li>
-          <li><i class="level-high"></i>高阶（短评、建言与作文）</li>
-        </ul>
-        {years.map((entry) => (
-          <div class="home-bar-row">
-            <a href={paperHref(entry.year)}>{entry.year}</a>
-            <div class="home-bar" role="img" aria-label={'低阶 ' + entry.lowOrder + ' 分，中阶 ' + entry.midOrder + ' 分，高阶 ' + entry.highOrder + ' 分'}>
-              <span class="level-low" style={'--points:' + entry.lowOrder} aria-hidden="true">{entry.lowOrder}</span>
-              <span class="level-middle" style={'--points:' + entry.midOrder} aria-hidden="true">{entry.midOrder}</span>
-              <span class="level-high" style={'--points:' + entry.highOrder} aria-hidden="true">{entry.highOrder}</span>
-            </div>
-          </div>
-        ))}
-        <p class="home-source">山西中考试卷 · 本站认知层级编码 · 单位：分</p>
-      </figure>
-    </section>
-
-    <section class="home-section" aria-labelledby="home-materials">
-      <div class="home-section-head">
-        <h2 id="home-materials">常用资料</h2>
-        <a href={SITE.base + '/downloads/'}>资料云库 <span aria-hidden="true">↗</span></a>
-      </div>
-      <ul class="home-shortcuts">
-        {shortcuts.map((item) => (
-          <li><a href={SITE.base + item.href}><span>{item.title}</span><small>{item.label}</small></a></li>
-        ))}
-      </ul>
-    </section>
-  </div>
 </BaseLayout>
 
 <style>
-  .home-masthead {
-    display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(16rem, 0.82fr);
-    align-items: end;
-    gap: clamp(2.25rem, 6vw, 5.25rem);
-    padding-block: clamp(2.8rem, 6.8vw, 5rem) clamp(2.25rem, 5vw, 4rem);
-  }
-
-  .home-subject {
-    margin: 0 0 0.5rem;
-    color: var(--accent);
-    font-size: 0.82rem;
-    font-weight: 700;
-    letter-spacing: 0.09em;
+  .home {
+    max-inline-size: 44rem;
+    padding-block: clamp(2rem, 9dvh, 5.75rem) clamp(2rem, 7dvh, 4.5rem);
   }
 
   h1 {
-    margin: 0;
-    font-family: var(--font-serif);
-    font-size: clamp(3rem, 7vw, 5.1rem);
-    line-height: 1.12;
+    margin: 0 0 clamp(1.25rem, 4dvh, 2rem);
+    font: 700 clamp(2.85rem, 7vw, 5rem)/1.14 var(--font-serif);
     letter-spacing: 0.04em;
   }
 
-  .home-tasks {
-    margin-block-start: clamp(1.6rem, 4vw, 2.5rem);
-    border-block-start: 1px solid var(--rule-strong);
-  }
-
-  .home-task {
+  .home-search {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    min-block-size: 4rem;
-    padding: 0.65rem 0.65rem 0.65rem 0;
-    border-block-end: 1px solid var(--rule);
-    text-decoration: none;
-  }
-
-  .home-task:hover { background: var(--surface-hover); }
-  .home-task:hover strong, .home-shortcuts a:hover, .home-section-head a:hover { color: var(--accent); }
-
-  .home-task strong {
-    display: inline-block;
-    min-inline-size: 9rem;
-    font-family: var(--font-serif);
-    font-size: clamp(1.15rem, 2.1vw, 1.42rem);
-  }
-
-  .home-task small, .home-shortcuts small, .home-source {
-    color: var(--ink-tertiary);
-    font-size: 0.78rem;
-  }
-
-  .home-arrow { color: var(--accent); }
-
-  .home-search-bar {
-    margin-block-start: 1rem;
-    display: flex;
-    align-items: center;
-    gap: 0.55rem;
+    gap: 0.75rem;
     inline-size: 100%;
-    padding: 0.62rem 0.88rem;
-    border: 1px solid var(--rule-strong);
+    min-block-size: 3.5rem;
+    padding: 0.7rem 1rem;
+    border: 1px solid var(--accent);
     border-radius: var(--radius-sm);
     background: var(--surface);
-    color: var(--ink-tertiary);
-    font-family: var(--font-sans);
-    font-size: 0.83rem;
-    text-align: left;
-    cursor: pointer;
-    transition: border-color 0.16s, color 0.16s, background-color 0.16s;
-  }
-  .home-search-bar:hover {
-    border-color: var(--accent);
-    color: var(--ink);
-    background: var(--surface-hover);
-  }
-  .home-search-text {
-    flex: 1 1 auto;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .home-search-bar kbd {
-    padding: 0.08rem 0.36rem;
-    border: 1px solid var(--rule);
-    border-radius: 0.22rem;
-    background: var(--bg-subtle);
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
     color: var(--ink-secondary);
-    flex-shrink: 0;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
   }
 
-  .home-briefing {
-    padding: clamp(1.45rem, 3.6vw, 2.35rem);
-    background: light-dark(#253d37, #20362f);
-    color: #f8f4e9;
+  .home-search svg {
+    flex: none;
+    color: var(--accent);
+  }
+
+  .home-search kbd {
+    margin-inline-start: auto;
+    padding-inline: 0.4rem;
+    border: 1px solid var(--rule);
     border-radius: var(--radius-sm);
+    color: var(--ink-tertiary);
+    font-size: 0.8rem;
   }
 
-  .home-briefing h2 {
-    margin: 0 0 0.8rem;
-    font: 700 clamp(1.55rem, 3vw, 2rem)/1.32 var(--font-serif);
+  .home-entries {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.55rem, 2vw, 1rem);
+    margin-block-start: 1.15rem;
   }
 
-  .home-briefing ul, .home-shortcuts, .home-legend {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .home-briefing li a, .home-shortcuts a {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.7rem;
-    padding-block: 0.65rem;
+  .home-entry {
+    position: relative;
+    display: grid;
+    align-content: center;
+    gap: 0.2rem;
+    min-block-size: clamp(5rem, 13dvh, 7rem);
+    padding: 0.7rem clamp(0.7rem, 2vw, 1.2rem);
+    border: 1px solid var(--rule);
+    border-block-start: 2px solid var(--rule-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
     text-decoration: none;
   }
 
-  .home-briefing li { border-block-start: 1px solid #ffffff38; }
-  .home-briefing li a:hover, .home-briefing-all:hover { color: #ffffff; text-decoration: underline; }
-  .home-briefing-all { display: inline-block; margin-block-start: 1rem; color: #ebdfc3; text-underline-offset: 0.22em; font-size: 0.82rem; }
-  .home-briefing a:focus-visible { outline-color: #ebdfc3; }
-
-  .home-desk {
-    display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(16rem, 0.82fr);
-    gap: clamp(2rem, 6vw, 5.25rem);
-    padding-block-end: clamp(2.8rem, 7vw, 5rem);
+  .home-entry strong {
+    padding-inline-end: 1rem;
+    font: 700 clamp(1.15rem, 3vw, 1.65rem)/1.35 var(--font-serif);
   }
 
-  .home-section { min-inline-size: 0; border-block-start: 2px solid var(--ink); }
-  .home-section-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0.2rem 0.75rem; padding-block: 0.7rem; }
-  .home-section-head h2 { margin: 0; font: 700 1.35rem/1.45 var(--font-serif); }
-  .home-section-head a { color: var(--ink-secondary); font-size: 0.82rem; text-decoration: none; }
-  .home-chart { margin: 0; }
-  .home-chart figcaption { font-weight: 700; margin-block: 0.4rem 0.45rem; }
-  .home-legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; color: var(--ink-secondary); font-size: 0.76rem; }
-  .home-legend i { display: inline-block; inline-size: 0.62rem; block-size: 0.62rem; border-radius: 2px; margin-inline-end: 0.25rem; }
-  .home-bar-row { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 0.55rem; align-items: center; margin-block: 0.62rem; }
-  .home-bar-row a { font-size: 0.82rem; text-underline-offset: 0.2em; font-variant-numeric: tabular-nums; }
-  .home-bar { display: flex; gap: 2px; border-radius: var(--radius-sm); overflow: hidden; }
-  .home-bar span { flex: var(--points) 1 0; min-inline-size: 0; display: grid; place-items: center; block-size: 1.72rem; font-size: 0.76rem; font-weight: 700; }
-  .level-low { background: light-dark(#d8d1c2, #a9a193); color: #25251f; }
-  .level-middle { background: light-dark(#a8c0b2, #85ac9c); color: #182c23; }
-  .level-high { background: light-dark(#3e6255, #41675a); color: #fffdf6; }
-  .home-source { margin-block: 0.85rem 0; }
-  .home-shortcuts li { border-block-end: 1px solid var(--rule); }
-  .home-shortcuts a { min-block-size: 2.7rem; }
-
-  @media (max-width: 48rem) {
-    .home-masthead, .home-desk { grid-template-columns: minmax(0, 1fr); }
-    .home-masthead { align-items: start; }
+  .home-entry span {
+    color: var(--ink-secondary);
+    font-size: clamp(0.75rem, 2.4vw, 0.92rem);
   }
 
-  @media (max-width: 30rem) {
-    .home-task small { display: block; }
+  .home-entry .home-arrow {
+    position: absolute;
+    inset-block-start: 0.65rem;
+    inset-inline-end: 0.7rem;
+    color: var(--accent);
+  }
+
+  .home-entry:hover,
+  .home-search:hover {
+    border-color: var(--accent);
+    background: var(--surface-hover);
   }
 </style>

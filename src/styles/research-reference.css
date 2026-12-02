@@ -29,6 +29,12 @@
   list-style: none;
 }
 
+.lesson-catalog { list-style: none; margin: 0; padding: 0; }
+.lesson-catalog > li { padding-block: 0.9rem; border-block-start: 1px solid var(--rule-strong); }
+.lesson-catalog :is(h2, h3) { margin-block: 0.25rem; font: 700 1.45rem/1.4 var(--font-serif); }
+.lesson-catalog :is(h2, h3) a { text-decoration: none; }
+.lesson-catalog .reference-links { margin-block-start: 0.4rem; }
+
 .reference-section {
   margin-block-start: 2.6rem;
   scroll-margin-top: 5.5rem;

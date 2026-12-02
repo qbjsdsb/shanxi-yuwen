@@ -8,10 +8,10 @@ interface Props {
 const { currentPath } = Astro.props;
 
 function isCurrent(href: string) {
-  if (href === `${SITE.base}/`) {
-    return currentPath === href || currentPath === SITE.base;
-  }
-  return currentPath.startsWith(href);
+  const path = currentPath.replace(/\/$/, '') + '/';
+  if (path.startsWith(`${SITE.base}/lessons/`)) return href === `${SITE.base}/textbooks/`;
+  if (path.startsWith(`${SITE.base}/downloads/`)) return href === `${SITE.base}/briefings/`;
+  return path.startsWith(href);
 }
 ---
 <header class="site-header" id="site-header">
@@ -89,6 +89,114 @@ function isCurrent(href: string) {
     </div>
   </div>
 </header>
+
+<script>
+  const tablists = document.querySelectorAll<HTMLElement>('[data-section-tabs]');
+  const revealPanel = new Map<HTMLElement, () => void>();
+  const defaultPanels = new Map<string, HTMLElement>();
+  const defaultTabs: (() => void)[] = [];
+
+  for (const list of tablists) {
+    const tabs = Array.from(list.querySelectorAll<HTMLButtonElement>('[role="tab"]')).flatMap((button) => {
+      const panel = document.getElementById(button.getAttribute('aria-controls') ?? '');
+      return panel ? [{ button, panel }] : [];
+    });
+    if (!tabs.length) continue;
+
+    const expand = document.getElementById(list.dataset.tabsExpand ?? '');
+    const expandable = document.getElementById(expand?.getAttribute('aria-controls') ?? '');
+    const initial = tabs.find(({ button }) => button.getAttribute('aria-selected') === 'true') ?? tabs[0];
+    if (list.dataset.defaultAnchor) defaultPanels.set(list.dataset.defaultAnchor, initial.panel);
+    let active = initial;
+
+    function select(tab: typeof active, showAll = false) {
+      active = tab;
+      for (const item of tabs) {
+        const selected = item === tab;
+        item.button.setAttribute('aria-selected', String(selected));
+        item.button.tabIndex = selected ? 0 : -1;
+        item.panel.hidden = !selected && !(showAll && expandable?.contains(item.panel));
+      }
+      expand?.setAttribute('aria-pressed', String(showAll));
+    }
+
+    function navigate(tab: typeof active) {
+      select(tab);
+      const anchor = tab.button.dataset.tabAnchor ?? tab.panel.id;
+      const defaultPanel = defaultPanels.get(anchor);
+      if (defaultPanel) revealPanel.get(defaultPanel)?.();
+      const hash = `#${anchor}`;
+      if (location.hash !== hash) history.pushState(null, '', hash);
+    }
+
+    defaultTabs.push(() => select(initial));
+    expand?.addEventListener('click', () => select(active, expand.getAttribute('aria-pressed') !== 'true'));
+
+    tabs.forEach((tab, index) => {
+      revealPanel.set(tab.panel, () => select(tab));
+      tab.button.addEventListener('click', () => navigate(tab));
+      tab.button.addEventListener('keydown', (event) => {
+        let next: number;
+        switch (event.key) {
+          case 'ArrowRight': next = (index + 1) % tabs.length; break;
+          case 'ArrowLeft': next = (index - 1 + tabs.length) % tabs.length; break;
+          case 'Home': next = 0; break;
+          case 'End': next = tabs.length - 1; break;
+          default: return;
+        }
+        event.preventDefault();
+        navigate(tabs[next]);
+        tabs[next].button.focus();
+      });
+    });
+  }
+
+  if (revealPanel.size) {
+    let scrollFrame = 0;
+
+    function followHash() {
+      cancelAnimationFrame(scrollFrame);
+      if (!location.hash) {
+        defaultTabs.forEach((reset) => reset());
+        return;
+      }
+
+      let id: string;
+      try {
+        id = decodeURIComponent(location.hash.slice(1));
+      } catch {
+        return;
+      }
+
+      const target = document.getElementById(id);
+      if (!target) return;
+      const reveal: (() => void)[] = [];
+      const controlled = target.matches('[data-section-tabs] [role="tab"]')
+        ? document.getElementById(target.getAttribute('aria-controls') ?? '')
+        : null;
+      for (let parent: HTMLElement | null = controlled ?? defaultPanels.get(id) ?? target; parent; parent = parent.parentElement) {
+        const show = revealPanel.get(parent);
+        if (show) reveal.unshift(show);
+      }
+      if (!reveal.length) return;
+
+      reveal.forEach((show) => show());
+      for (let node: HTMLElement | null = target; node; node = node.parentElement) {
+        if (node instanceof HTMLDetailsElement) node.open = true;
+      }
+      target.dispatchEvent(new Event('section-anchor', { bubbles: true }));
+      scrollFrame = requestAnimationFrame(() => target.scrollIntoView({ behavior: 'instant', block: 'start', inline: 'nearest' }));
+    }
+
+    if (location.hash) followHash();
+    window.addEventListener('hashchange', followHash);
+    document.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+      if (link instanceof HTMLAnchorElement && location.hash && link.href === location.href) followHash();
+    });
+  }
+</script>
 
 <style>
   .site-header {

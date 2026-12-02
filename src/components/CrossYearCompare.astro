@@ -154,13 +154,10 @@ const tabs: CompareTab[] = [
 ];
 ---
 
-<section class="band" id="cross-year">
+<section class="band band--tight" id="cross-year">
   <div class="container">
     <div class="section-head">
-      <div>
-        <p class="kicker">按题型跨年对照</p>
-        <h2 class="section-title">核心高频题型六年演变对照（2021—2026）</h2>
-      </div>
+      <h2 class="section-title">六类题型跨年对照</h2>
       <a class="more-link" href={SITE.base + '/exams/#types'}>全部 {examTypes.length} 类题型讲评 →</a>
     </div>
 
@@ -168,15 +165,14 @@ const tabs: CompareTab[] = [
       <strong>统计口径：</strong>2021—2026 六套卷共 <strong>{examMajorQuestionCount} 道大题</strong>（2021–2023 各 17 题，2024–2026 各 16 题），按独立作答要求拆分为 <strong>{examQuestionCount} 条作答任务</strong>。下表呈现各年份卷面作答要求的变化，实际得分难度仍须结合当年阅卷数据综合判断。
     </p>
 
-    <div class="cy-shell" data-cy-root>
-      <div class="ic-tabs" role="tablist" aria-label="按核心题型切换跨年对照表">
+    <div class="cy-shell">
+      <div class="ic-tabs" role="tablist" aria-label="跨年对照题型" data-section-tabs data-default-anchor="cross-year">
         {tabs.map((tab, idx) => (
           <button
             type="button"
             class="ic-tab"
             role="tab"
             id={`cy-tab-${tab.id}`}
-            data-cy-tab={tab.id}
             aria-controls={`cy-panel-${tab.id}`}
             aria-selected={idx === 0 ? 'true' : 'false'}
             tabindex={idx === 0 ? '0' : '-1'}
@@ -191,7 +187,7 @@ const tabs: CompareTab[] = [
           class="cy-panel"
           role="tabpanel"
           id={`cy-panel-${tab.id}`}
-          data-cy-panel={tab.id}
+          tabindex="0"
           aria-labelledby={`cy-tab-${tab.id}`}
           hidden={idx !== 0}
         >
@@ -309,39 +305,3 @@ const tabs: CompareTab[] = [
     min-inline-size: 16rem;
   }
 </style>
-
-<script is:inline>
-  (() => {
-    document.querySelectorAll('[data-cy-root]').forEach((root) => {
-      const tabs = Array.from(root.querySelectorAll('[data-cy-tab]'));
-      const panels = Array.from(root.querySelectorAll('[data-cy-panel]'));
-      function selectTab(tab) {
-        const id = tab.getAttribute('data-cy-tab') || '';
-        tabs.forEach((t) => {
-          const on = t === tab;
-          t.setAttribute('aria-selected', String(on));
-          t.setAttribute('tabindex', on ? '0' : '-1');
-        });
-        panels.forEach((p) => {
-          p.hidden = p.getAttribute('data-cy-panel') !== id;
-        });
-        tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-      }
-      tabs.forEach((tab, idx) => {
-        tab.addEventListener('click', () => selectTab(tab));
-        tab.addEventListener('keydown', (e) => {
-          let nextIdx = -1;
-          if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
-          else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
-          else if (e.key === 'Home') nextIdx = 0;
-          else if (e.key === 'End') nextIdx = tabs.length - 1;
-          if (nextIdx >= 0) {
-            e.preventDefault();
-            tabs[nextIdx].focus();
-            selectTab(tabs[nextIdx]);
-          }
-        });
-      });
-    });
-  })();
-</script>

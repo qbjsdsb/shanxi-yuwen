@@ -6,6 +6,11 @@ import ExamTypeDirectory from '../../components/ExamTypeDirectory.astro';
 import { SITE } from '../../data/site';
 import resources from '../../data/resources.json';
 
+const tabs = [
+  { id: 'papers', label: '按年份' },
+  { id: 'types', label: '按题型' },
+  { id: 'model-paper', label: '示范卷与长文' },
+];
 const exams = (await getCollection('exams')).sort((a, b) => a.data.order - b.data.order);
 const mockPdf = resources.files.find((f) => f.category === 'mockExams' && f.ext === 'PDF');
 const mockDocx = resources.files.find((f) => f.category === 'mockExams' && f.ext === 'DOCX');
@@ -16,29 +21,34 @@ const raw2026Pdf = resources.files.find((f) => f.name.includes('2026年山西省
   title="山西中考语文真题"
   description="2027 年山西省中考语文全真命题示范卷、2026 年真题逐题精析及 2021–2026 六年历年原卷归档。"
 >
-  <section class="band">
+  <section class="hub-header">
     <div class="container">
       <h1 class="page-title">山西中考语文真题</h1>
-      <nav class="hero-links" aria-label="真题导航">
-        <a class="btn btn--primary" href="#papers">按年份</a>
-        <a class="btn" href="#types">按题型</a>
-        <a class="text-link" href="#model-paper">原创示范卷</a>
-        <a class="text-link" href="#raw-archive">原卷下载</a>
-      </nav>
+      <div class="section-tabs no-print" role="tablist" aria-label="真题" data-section-tabs>
+        {tabs.map(({ id, label }, index) => (
+          <button type="button" id={'tab-' + id} role="tab" aria-controls={'panel-' + id} data-tab-anchor={id} aria-selected={index === 0} tabindex={index === 0 ? 0 : -1}>
+            {label}
+          </button>
+        ))}
+      </div>
     </div>
   </section>
 
-  <PaperDirectory />
-  <ExamTypeDirectory />
+  <div id="panel-papers" class="hub-panel" role="tabpanel" aria-labelledby="tab-papers" tabindex="0">
+    <PaperDirectory />
+  </div>
+  <div id="panel-types" class="hub-panel" role="tabpanel" aria-labelledby="tab-types" tabindex="0" hidden>
+    <ExamTypeDirectory />
+  </div>
 
-  <section class="band" id="model-paper">
-    <div class="container">
+  <section class="band band--tight" id="panel-model-paper" role="tabpanel" aria-labelledby="tab-model-paper" tabindex="0" hidden>
+    <div class="container" id="model-paper">
       <div class="section-head">
         <div>
-          <h2 class="section-title">专题示范卷与长文精析</h2>
+          <h2 class="section-title">示范卷与长文</h2>
         </div>
         <a class="more-link" href={resources.folders.mockExams.url} target="_blank" rel="noopener noreferrer">
-          谷歌云目录 ↗
+          示范卷文件 ↗
         </a>
       </div>
 
@@ -60,7 +70,7 @@ const raw2026Pdf = resources.files.find((f) => f.name.includes('2026年山西省
 
               <div class="exam-links">
                 <a class="more-link" href={`${SITE.base}/exams/${exam.id}/`}>
-                  {isModel ? '在线自测与细则 →' : '阅读长文版精析 →'}
+                  {isModel ? '在线自测 →' : '阅读长文 →'}
                 </a>
                 {isModel && mockPdf && (
                   <a class="sub-link" href={mockPdf.viewUrl} target="_blank" rel="noopener noreferrer">PDF ↗</a>
@@ -85,7 +95,6 @@ const raw2026Pdf = resources.files.find((f) => f.name.includes('2026年山西省
 </BaseLayout>
 
 <style>
-  #model-paper { scroll-margin-top: 5.5rem; }
   .exam-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

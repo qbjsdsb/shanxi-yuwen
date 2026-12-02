@@ -64,9 +64,8 @@ const firstHighlight = wyList.find((e) => e.status === 'zero') || wyList[0];
 <ResearchReferenceLayout
   title="课标 60 项古诗文与山西真题对照"
   description="按 2022 年版语文课标附录 1 完整列出 7—9 年级 60 项（40 首古诗词 + 20 篇文言文），逐项核对 2021—2026 山西中考真题题号与考查形态。"
-  showDescription
-  backHref={SITE.base + '/research/'}
-  backLabel="中考考情"
+  backHref={SITE.base + '/research/#tools'}
+  backLabel="备考速查"
 >
   <ul slot="header" class="reference-links">
     <li><a href={source} target="_blank" rel="noopener noreferrer">2022 课标原文（第 61—63 页）↗</a></li>
@@ -83,7 +82,7 @@ const firstHighlight = wyList.find((e) => e.status === 'zero') || wyList[0];
         <dd><strong>{list.length}</strong> 项（40 诗词 + 20 文言）</dd>
       </div>
       <div>
-        <dt>● 连续六年 0 出镜</dt>
+        <dt>● 六年未考</dt>
         <dd class="kpi-accent"><strong>{zeroCount}</strong> 项（{scZeroCount} 诗词 + {wyZeroCount} 文言）</dd>
       </div>
       <div>
@@ -99,7 +98,7 @@ const firstHighlight = wyList.find((e) => e.status === 'zero') || wyList[0];
 
   <section class="reference-section no-print" aria-labelledby="classics-explorer-heading">
     <div class="reference-heading-line">
-      <h2 id="classics-explorer-heading">60 项逐篇检索与热力方阵</h2>
+      <h2 id="classics-explorer-heading">按篇目查真题</h2>
       <span class="reference-note tabular" id="cl-count" role="status">当前显示 {list.length} / {list.length} 项</span>
     </div>
 
@@ -107,13 +106,13 @@ const firstHighlight = wyList.find((e) => e.status === 'zero') || wyList[0];
       <div class="cl-row">
         <div class="cl-group" role="group" aria-label="按考查状态筛选">
           <button type="button" class="cl-btn is-active" data-cl-status="all">全部 ({list.length})</button>
-          <button type="button" class="cl-btn" data-cl-status="zero">● 六年 0 出镜 ({zeroCount})</button>
+          <button type="button" class="cl-btn" data-cl-status="zero">● 六年未考 ({zeroCount})</button>
           <button type="button" class="cl-btn" data-cl-status="dictation">▲ 仅默写/迁移 ({dictCount})</button>
           <button type="button" class="cl-btn" data-cl-status="reading">✓ 已考阅读/赏析 ({readCount})</button>
         </div>
         <div class="cl-view-switch" role="group" aria-label="视图切换">
-          <button type="button" class="btn btn--sm is-view-active" data-cl-view="matrix" aria-pressed="true">热力方阵</button>
-          <button type="button" class="btn btn--sm" data-cl-view="table" aria-pressed="false">排序明细表</button>
+          <button type="button" class="btn btn--sm is-view-active" data-cl-view="matrix" aria-pressed="true">篇目卡片</button>
+          <button type="button" class="btn btn--sm" data-cl-view="table" aria-pressed="false">对照表</button>
         </div>
         <button type="button" class="btn btn--sm" id="cl-print">打印当前筛选清单</button>
       </div>
@@ -135,13 +134,13 @@ const firstHighlight = wyList.find((e) => e.status === 'zero') || wyList[0];
 
         <div class="cl-search-wrap">
           <label for="cl-search" class="visually-hidden">搜索篇目、作者或考点</label>
-          <input id="cl-search" type="search" class="cl-search" placeholder="搜篇目、作者或考点（如：孟子 / 苏轼 / 校勘）" />
+          <input id="cl-search" type="search" class="cl-search" placeholder="搜篇目、作者或考点" />
           <button type="button" class="btn btn--sm" id="cl-reset" hidden>重置</button>
         </div>
       </div>
     </div>
 
-    <!-- 视图一：热力方阵 + 选中篇目精读卡 -->
+    <!-- 视图一：篇目卡片 + 选中篇目精读卡 -->
     <div id="cl-matrix-view">
       <aside class="cl-inspector" id="cl-inspector" aria-live="polite">
         <div class="cl-insp-head">
@@ -154,14 +153,13 @@ const firstHighlight = wyList.find((e) => e.status === 'zero') || wyList[0];
         <h3 id="cl-insp-title">{firstHighlight.title}</h3>
         <p id="cl-insp-note">{firstHighlight.note}</p>
         <div class="cl-insp-links" id="cl-insp-links">
-          <span class="cl-insp-empty">2021—2026 山西中考暂无入卷记录（连续六年 0 出镜）</span>
+          <span class="cl-insp-empty">2021—2026 年山西中考未考</span>
         </div>
       </aside>
 
       <div class="cl-matrix-group" data-cl-group="文言文">
         <div class="cl-matrix-head">
           <h3>必背文言文 20 篇（课标 #41—#60）</h3>
-          <span class="reference-note">点击任意篇目查看真题直达链接与教研提示</span>
         </div>
         <div class="cl-tile-grid">
           {wyList.map((entry) => (
@@ -188,7 +186,7 @@ const firstHighlight = wyList.find((e) => e.status === 'zero') || wyList[0];
                 <span class="cl-tile-num tabular">#{String(entry.number).padStart(2, '0')}</span>
               </span>
               <strong class="cl-tile-name">{shortTitle(entry.title)}</strong>
-              <span class="cl-tile-sub">{entry.grade.replace(/（.*?）/, '')} · {entry.seen.length ? `${entry.seen.length} 项记录` : '0 出镜'}</span>
+              <span class="cl-tile-sub">{entry.grade.replace(/（.*?）/, '')} · {entry.seen.length ? `${entry.seen.length} 项记录` : '未考'}</span>
             </button>
           ))}
         </div>
@@ -197,7 +195,7 @@ const firstHighlight = wyList.find((e) => e.status === 'zero') || wyList[0];
       <div class="cl-matrix-group" data-cl-group="古诗词">
         <div class="cl-matrix-head">
           <h3>必背古诗词 40 首（课标 #01—#40）</h3>
-          <span class="reference-note">22 首已入卷 · 18 首连续六年 0 出镜</span>
+          <span class="reference-note">22 首已考 · 18 首六年未考</span>
         </div>
         <div class="cl-tile-grid">
           {scList.map((entry) => (
@@ -224,14 +222,14 @@ const firstHighlight = wyList.find((e) => e.status === 'zero') || wyList[0];
                 <span class="cl-tile-num tabular">#{String(entry.number).padStart(2, '0')}</span>
               </span>
               <strong class="cl-tile-name">{shortTitle(entry.title)}</strong>
-              <span class="cl-tile-sub">{entry.grade} · {entry.seen.length ? `${entry.seen.length} 项记录` : '0 出镜'}</span>
+              <span class="cl-tile-sub">{entry.grade} · {entry.seen.length ? `${entry.seen.length} 项记录` : '未考'}</span>
             </button>
           ))}
         </div>
       </div>
     </div>
 
-    <!-- 视图二：完整可排序明细表 -->
+    <!-- 视图二：完整可对照表 -->
     <div id="cl-table-view" hidden>
       <div class="reference-table" tabindex="0" role="region" aria-labelledby="classics-explorer-heading">
         <table id="cl-table" data-external-filter="true">
@@ -242,7 +240,7 @@ const firstHighlight = wyList.find((e) => e.status === 'zero') || wyList[0];
               <th scope="col">篇目与作者</th>
               <th scope="col" data-type="number">册次</th>
               <th scope="col" data-type="number">六年状态</th>
-              <th scope="col">已定位真题与教研提示</th>
+              <th scope="col">真题与备课提示</th>
             </tr>
           </thead>
           <tbody>
@@ -657,7 +655,7 @@ const firstHighlight = wyList.find((e) => e.status === 'zero') || wyList[0];
         if (lesson) parts.push(`<a href="${esc(lesson)}">查看本站逐课教研 →</a>`);
         inspLinks.innerHTML = parts.length
           ? parts.join('')
-          : '<span class="cl-insp-empty">2021—2026 山西中考暂无入卷记录（连续六年 0 出镜）</span>';
+          : '<span class="cl-insp-empty">2021—2026 年山西中考未考</span>';
       }
     }
 

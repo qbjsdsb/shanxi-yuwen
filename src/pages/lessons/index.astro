@@ -9,13 +9,13 @@ const groups = await lessonGroups();
 <ResearchReferenceLayout
   title="逐课教研"
   description="按篇目查教研全案、试讲逐字稿和课堂观摩。"
-  backHref={SITE.base + '/'}
-  backLabel="首页"
+  backHref={SITE.base + '/textbooks/#lessons'}
+  backLabel="备课"
 >
   <nav slot="header" aria-label="备课资料导航">
     <ul class="reference-links">
       <li><a href={SITE.base + '/textbooks/'}>六册教材</a></li>
-      <li><a href={resources.folders.lessons.url} target="_blank" rel="noopener noreferrer">云端备课夹 ↗</a></li>
+      <li><a href={resources.folders.lessons.url} target="_blank" rel="noopener noreferrer">云端备课文件 ↗</a></li>
     </ul>
   </nav>
 
@@ -37,11 +37,3 @@ const groups = await lessonGroups();
     </ul>
   </section>
 </ResearchReferenceLayout>
-
-<style>
-  .lesson-catalog { list-style: none; margin: 0; padding: 0; }
-  .lesson-catalog > li { padding: 1.15rem 0; border-block-start: 1px solid var(--rule-strong); }
-  .lesson-catalog h2 { margin-block: 0.35rem; font: 700 1.6rem/1.4 var(--font-serif); }
-  .lesson-catalog h2 a { text-decoration: none; }
-  .lesson-catalog .reference-links { margin-block-start: 0.4rem; }
-</style>

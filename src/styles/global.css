@@ -1210,3 +1210,68 @@ details.editorial-disclosure[open] > summary::before { rotate: 0deg; }
   body { background: #FFFFFF !important; color: #000000 !important; }
   .ic-figure, .itbl-shell { break-inside: avoid; }
 }
+
+.hub-header {
+  padding-block-start: clamp(1.6rem, 4dvh, 3rem);
+}
+
+.section-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  margin-block-start: 0.85rem;
+  border-block-end: 1px solid var(--rule-strong);
+}
+
+.section-tabs > :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding: 0.32rem clamp(0.35rem, 1.5vw, 0.85rem);
+  border: 0;
+  border-block-end: 2px solid transparent;
+  background: transparent;
+  color: var(--ink-secondary);
+  font: 600 clamp(0.82rem, 2.4vw, 0.96rem)/1.4 var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.section-tabs > :is(button, a):hover {
+  background: var(--surface-hover);
+  color: var(--ink);
+}
+
+.section-tabs > :is([aria-selected="true"], [aria-current="page"]) {
+  border-block-end-color: var(--accent);
+  color: var(--accent);
+}
+
+.ic-tabs[data-section-tabs] {
+  flex-wrap: wrap;
+  gap: 0.1rem 1.1rem;
+  overflow: visible;
+}
+
+.hub-panel > .container > .ic-tabs {
+  margin-block-start: 0.75rem;
+}
+
+main:has([data-section-tabs]) [id] {
+  scroll-margin-block-start: 5.5rem;
+}
+
+@media print {
+  :root { color-scheme: light !important; }
+  [data-section-tabs] { display: none !important; }
+
+  main:has([data-section-tabs]) .table-wrap {
+    overflow: visible;
+    max-block-size: none;
+    container-type: normal;
+  }
+
+  main:has([data-section-tabs]) .data-table { min-inline-size: 0; }
+  main:has([data-section-tabs]) .data-table thead { position: static; }
+  main:has([data-section-tabs]) .data-table tr { break-inside: avoid; }
+}

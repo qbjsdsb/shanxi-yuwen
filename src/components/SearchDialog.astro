@@ -14,7 +14,7 @@ const hotQueries = [
 <dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title">
   <div class="search-head">
     <div>
-      <h2 id="search-title">全站中文教研检索</h2>
+      <h2 id="search-title">全站搜索</h2>
       <p class="search-sub">↑ / ↓ 选择，Enter 直达，Esc 关闭</p>
     </div>
     <button type="button" class="btn btn--sm" id="close-search">关闭 ✕</button>
@@ -25,21 +25,18 @@ const hotQueries = [
     <input
       id="site-search-input"
       type="search"
-      placeholder="搜题号、课文或关键词（如：红岩、文学短评）"
+      placeholder="搜题号、课文或关键词"
       autocomplete="off"
     />
   </div>
 
-  <div class="search-hot" aria-label="常用高频检索词">
-    <span class="hot-lbl">常搜：</span>
+  <div class="search-hot" aria-label="常用搜索">
     {hotQueries.map((q) => (
       <button type="button" class="hot-chip" data-hot-query={q}>{q}</button>
     ))}
   </div>
 
-  <p class="search-status" id="search-status" role="status">
-    可直达古诗文、整本书、题型、教研对读、真题题号和教材单元，也支持全文检索。
-  </p>
+  <p class="search-status" id="search-status" role="status"></p>
 
   <div class="search-scroll" id="search-scroll">
     <section class="search-group" id="search-k-group" hidden aria-label="直达教研资料">
@@ -134,10 +131,6 @@ const hotQueries = [
     align-items: center;
     gap: 0.35rem;
     margin-block-start: 0.7rem;
-  }
-  .hot-lbl {
-    font-size: 0.76rem;
-    color: var(--ink-tertiary);
   }
   .hot-chip {
     padding: 0.18rem 0.58rem;
@@ -301,7 +294,6 @@ const hotQueries = [
     const pfMeta = document.getElementById('search-pf-meta');
     const pfList = document.getElementById('search-results');
 
-    const defaultStatus = status.textContent.trim();
 
     const cnNumMap = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6 };
     const volAliasMap = {
@@ -761,7 +753,7 @@ const hotQueries = [
         uList.innerHTML = '';
         pfGroup.hidden = true;
         pfList.innerHTML = '';
-        status.textContent = defaultStatus;
+        status.textContent = '';
         return;
       }
 
@@ -865,9 +857,7 @@ const hotQueries = [
         const target = links[activeIdx >= 0 ? activeIdx : 0];
         if (target) {
           e.preventDefault();
-          const href = target.getAttribute('href') || '';
-          dlg?.close();
-          if (href) window.location.href = href;
+          target.click();
         }
       }
     });

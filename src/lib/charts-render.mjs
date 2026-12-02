@@ -58,17 +58,17 @@ function renderFoot({ source, compact = false, inDeck = false, tableId }) {
   if (compact) {
     return `
       <div class="ic-foot">
-        <span>${esc(source)} · 悬停或点击图元查看明细</span>
+        <span>${esc(source)}</span>
       </div>
     `;
   }
   return `
     <div class="ic-foot">
-      <span>${esc(source)} · 悬停或点击图元查看明细</span>
+      <span>${esc(source)}</span>
       <div class="ic-foot-tools no-print">
         <button type="button" class="ic-foot-btn" data-ic-toggle-table aria-expanded="false" aria-controls="${esc(tableId)}">查看数据表</button>
         <button type="button" class="ic-foot-btn" data-ic-export-svg>导出 SVG</button>
-        ${inDeck ? '' : `<button type="button" class="ic-foot-btn" data-ic-zoom>放大精览</button>`}
+        ${inDeck ? '' : `<button type="button" class="ic-foot-btn" data-ic-zoom>放大</button>`}
       </div>
     </div>
   `;

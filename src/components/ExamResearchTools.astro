@@ -42,28 +42,25 @@ const pacingPresets = {
 };
 
 ---
-<section class="band" id="tools">
+<section class="band band--tight" id="tools">
   <div class="container">
     <div class="section-head">
-      <div>
-        <p class="kicker">实战教研工具台</p>
-        <h2 class="section-title">短评四档 · 整本书 · 150 分钟配速</h2>
-      </div>
-      <a class="more-link" href={SITE.base + '/research/classics/'}>课标 60 项古诗文热力图 →</a>
+      <h2 class="section-title">备考速查</h2>
+      <a class="more-link" href={SITE.base + '/research/classics/'}>课标 60 项古诗文 →</a>
     </div>
 
-    <div class="tools-shell" data-tools-root>
-      <div class="ic-tabs" role="tablist" aria-label="切换备考实战工具">
-        <button type="button" class="ic-tab" role="tab" id="tab-solo-workbench" data-tool-tab="solo-workbench" aria-controls="solo-workbench" aria-selected="true" tabindex="0">文学短评四档对照</button>
-        <button type="button" class="ic-tab" role="tab" id="tab-books-radar" data-tool-tab="books-radar" aria-controls="books-radar" aria-selected="false" tabindex="-1">整本书阅读考查</button>
-        <button type="button" class="ic-tab" role="tab" id="tab-stylometry" data-tool-tab="stylometry" aria-controls="stylometry" aria-selected="false" tabindex="-1">150 分钟答题配速</button>
+    <div class="tools-shell">
+      <div class="ic-tabs" role="tablist" aria-label="备考资料" data-section-tabs data-default-anchor="tools">
+        <button type="button" class="ic-tab" role="tab" id="tab-solo-workbench" aria-controls="solo-workbench" aria-selected="true" tabindex="0">SOLO 短评四档</button>
+        <button type="button" class="ic-tab" role="tab" id="tab-books-radar" aria-controls="books-radar" aria-selected="false" tabindex="-1">名著考查（{books.length} 部）</button>
+        <button type="button" class="ic-tab" role="tab" id="tab-stylometry" aria-controls="stylometry" aria-selected="false" tabindex="-1">150 分钟答题配速</button>
       </div>
 
-      <div class="tool-panel" id="solo-workbench" role="tabpanel" aria-labelledby="tab-solo-workbench" data-tool-panel="solo-workbench">
+      <div class="tool-panel" id="solo-workbench" role="tabpanel" aria-labelledby="tab-solo-workbench" tabindex="0">
         <SoloWorkbench />
       </div>
 
-      <div class="tool-panel" id="books-radar" role="tabpanel" aria-labelledby="tab-books-radar" data-tool-panel="books-radar" hidden>
+      <div class="tool-panel" id="books-radar" role="tabpanel" aria-labelledby="tab-books-radar" tabindex="0" hidden>
         <div class="section-head" style="margin-block-end:0.9rem;">
           <a class="more-link" href={SITE.base + '/exams/types/books/'}>查名著阅读真题 →</a>
           <div class="books-controls">
@@ -78,7 +75,7 @@ const pacingPresets = {
           </div>
         </div>
 
-        <p class="meta-hint">覆盖 2024—2026 修订版（含 2018 版九下《儒林外史》）及 2023—2024 曾实考的 2 部旧版书目；点击年份直达对应真题。</p>
+        <p class="meta-hint">覆盖 2024—2026 修订版（含 2018 版九下《儒林外史》）及 2023—2024 曾实考的 2 部旧版书目。</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="初中语文整本书阅读2021至2026年山西中考考查频次与原题对照表">
           <table class="data-table" id="books-table" data-external-filter="true">
             <caption class="visually-hidden">初中语文整本书阅读2021至2026年山西中考考查频次与原题对照表</caption>
@@ -130,7 +127,7 @@ const pacingPresets = {
         </div>
       </div>
 
-      <div class="tool-panel" id="stylometry" role="tabpanel" aria-labelledby="tab-stylometry" data-tool-panel="stylometry" hidden>
+      <div class="tool-panel" id="stylometry" role="tabpanel" aria-labelledby="tab-stylometry" tabindex="0" hidden>
         <div class="pacing-block" id="pacing-widget" data-presets={JSON.stringify(pacingPresets)}>
           <div class="pacing-title-row">
             <div>
@@ -144,7 +141,7 @@ const pacingPresets = {
             </div>
           </div>
 
-          <div class="pacing-bar" id="pacing-bar" role="group" aria-label="150分钟分板块时间条，点击任意段查看细则">
+          <div class="pacing-bar" id="pacing-bar" role="group" aria-label="150 分钟答题配速">
             {pacingPresets.standard.segments.map((p, idx) => (
               <button
                 type="button"
@@ -463,41 +460,6 @@ const pacingPresets = {
 
 <script is:inline>
   (() => {
-    const toolTabs = Array.from(document.querySelectorAll('[data-tool-tab]'));
-    const toolPanels = Array.from(document.querySelectorAll('[data-tool-panel]'));
-
-    function activateTool(id, shouldScroll = false) {
-      if (!toolPanels.some((p) => p.dataset.toolPanel === id)) return;
-      toolTabs.forEach((t) => {
-        const on = t.dataset.toolTab === id;
-        t.setAttribute('aria-selected', String(on));
-        t.setAttribute('tabindex', on ? '0' : '-1');
-      });
-      toolPanels.forEach((p) => {
-        p.hidden = p.dataset.toolPanel !== id;
-      });
-      if (shouldScroll) {
-        document.getElementById('tools')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }
-
-    toolTabs.forEach((tab, idx) => {
-      tab.addEventListener('click', () => activateTool(tab.dataset.toolTab || 'solo-workbench'));
-      tab.addEventListener('keydown', (e) => {
-        let next = -1;
-        if (e.key === 'ArrowRight') next = (idx + 1) % toolTabs.length;
-        else if (e.key === 'ArrowLeft') next = (idx - 1 + toolTabs.length) % toolTabs.length;
-        else if (e.key === 'Home') next = 0;
-        else if (e.key === 'End') next = toolTabs.length - 1;
-        if (next >= 0) {
-          e.preventDefault();
-          toolTabs[next].focus();
-          activateTool(toolTabs[next].dataset.toolTab || 'solo-workbench');
-        }
-      });
-    });
-
-    // 1. 整本书筛选与检索
     const tierBtns = Array.from(document.querySelectorAll('.tier-btn'));
     const bookRows = Array.from(document.querySelectorAll('#books-table tbody tr'));
     const bookSearch = document.getElementById('books-search');
@@ -522,24 +484,11 @@ const pacingPresets = {
     });
     bookSearch?.addEventListener('input', filterBooks);
 
-    function showLinkedTool() {
-      const hash = location.hash.slice(1);
-      if (toolPanels.some((panel) => panel.id === hash)) {
-        activateTool(hash, true);
-        return;
-      }
-      const book = bookRows.find((row) => encodeURIComponent(row.id) === hash);
-      if (!book) return;
-      if (book.hidden) {
-        tierBtns.find((btn) => btn.dataset.tier === 'all')?.click();
-        if (bookSearch) bookSearch.value = '';
-        filterBooks();
-      }
-      activateTool('books-radar');
-      requestAnimationFrame(() => book.scrollIntoView({ block: 'center', inline: 'nearest' }));
-    }
-    showLinkedTool();
-    window.addEventListener('hashchange', showLinkedTool);
+    document.getElementById('books-table')?.addEventListener('section-anchor', (event) => {
+      if (!bookRows.includes(event.target) || !event.target.hidden) return;
+      if (bookSearch) bookSearch.value = '';
+      tierBtns.find((btn) => btn.dataset.tier === 'all')?.click();
+    });
 
     // 2. 150 分钟交互配速标尺
     const widget = document.getElementById('pacing-widget');
