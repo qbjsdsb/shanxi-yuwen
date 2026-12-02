@@ -4,6 +4,7 @@ import { SITE } from '../../../data/site';
 import volumes from '../../../data/textbook-studies.json';
 import { dossiers, references } from '../../../data/textbook-dossiers';
 import { examTypeById, questionHref, questionLabel, typeHref } from '../../../data/exam-research';
+import { teachingTopicHref, teachingTopics } from '../../../data/teaching-topics';
 
 export function getStaticPaths() {
   return volumes.map((volume) => ({ params: { id: volume.id }, props: { volume } }));
@@ -72,6 +73,7 @@ const nextVol = volIdx >= 0 && volIdx < volumes.length - 1 ? volumes[volIdx + 1]
 
   {volume.units.map((unit) => {
     const detail = study.units[unit.number - 1];
+    const topics = teachingTopics.filter((topic) => topic.units.includes(`${volume.id}-${unit.number}`));
     return (
       <section class="reference-section study-unit" id={'unit-' + unit.number}>
         <h2>{names[unit.number - 1]} · {unit.title}</h2>
@@ -117,6 +119,11 @@ const nextVol = volIdx >= 0 && volIdx < volumes.length - 1 ? volumes[volIdx + 1]
             <a href={SITE.base + '/lessons/g7a-yeyujibei-research/'}>课外古诗 ·《夜雨寄北》逐课教研</a>
           )}
         </p>
+        {topics.length > 0 && (
+          <ul class="reference-links" aria-label="教材与真题对读">
+            {topics.map((topic) => <li><a href={teachingTopicHref(topic)}>{topic.title}</a></li>)}
+          </ul>
+        )}
       </section>
     );
   })}

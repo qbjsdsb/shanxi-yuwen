@@ -4,6 +4,7 @@ import ExamStudyExample from '../../../components/ExamStudyExample.astro';
 import { SITE } from '../../../data/site';
 import volumes from '../../../data/textbook-studies.json';
 import references from '../../../data/exam-references.json';
+import { teachingTopicHref, teachingTopics } from '../../../data/teaching-topics';
 import type { ExamPaper } from '../../../data/exam-research';
 import {
   examPapers, examTypeById, paperHref, questionHref, questionLabel,
@@ -91,6 +92,9 @@ const textbookLinks = volumes.flatMap((volume) => volume.units
         const type = examTypeById.get(item.type);
         const sol = questionSolution(paper.year, item.id);
         const related = textbookLinks.filter(({ unit }) => unit.question === item.id);
+        const topics = teachingTopics.filter((topic) =>
+          topic.questions.some((question) => question.year === paper.year && question.id === item.id)
+        );
         return (
           <section class="reference-item" id={'q-' + item.id} data-question-card>
             <div class="question-head">
@@ -136,11 +140,12 @@ const textbookLinks = volumes.flatMap((volume) => volume.units
               </dl>
             )}
             {paper.year === 2026 && <ExamStudyExample question={item.id} />}
-            {related.length > 0 && (
-              <ul class="reference-links" aria-label="关联教材">
+            {(related.length > 0 || topics.length > 0) && (
+              <ul class="reference-links" aria-label="教材与教研关联">
                 {related.map(({ volume, unit }) => (
                   <li><a href={SITE.base + '/textbooks/volumes/' + volume.id + '/#unit-' + unit.number}>教材关联：{volume.title} · {unit.title}</a></li>
                 ))}
+                {topics.map((topic) => <li><a href={teachingTopicHref(topic)}>{topic.title}</a></li>)}
               </ul>
             )}
             {type && (

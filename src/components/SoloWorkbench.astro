@@ -5,13 +5,14 @@ const sample5 = soloSamples[1];
 const sample10 = soloSamples[3];
 ---
 <div class="solo-bench" id="solo-bench">
+  <p>以下为备课用作答示例，分档采用本站教研量表。</p>
   <div class="solo-topbar">
     <div class="ic-tabs" role="tablist" aria-label="SOLO 对照模式切换">
       <button type="button" class="ic-tab" role="tab" data-solo-mode="tabs" aria-selected="true" tabindex="0">四档逐级精读</button>
-      <button type="button" class="ic-tab" role="tab" data-solo-mode="compare" aria-selected="false" tabindex="-1">5 分痛点 vs 10 分满分并排对比</button>
+      <button type="button" class="ic-tab" role="tab" data-solo-mode="compare" aria-selected="false" tabindex="-1">中档与高档示例对比</button>
     </div>
     <div class="solo-anatomy-tools" id="solo-anatomy-tools">
-      <span class="anatomy-lbl">10 分结构标示：</span>
+      <span class="anatomy-lbl">高档示例结构</span>
       <button type="button" class="anatomy-btn is-active" data-hl="all" aria-pressed="true">全部</button>
       <button type="button" class="anatomy-btn anatomy-btn--slice" data-hl="slice" aria-pressed="false">原文短切片</button>
       <button type="button" class="anatomy-btn anatomy-btn--contrast" data-hl="contrast" aria-pressed="false">双重境界对照</button>
@@ -51,7 +52,7 @@ const sample10 = soloSamples[3];
             <span class:list={['badge', idx === 3 ? 'badge--accent' : idx === 2 ? 'badge--indigo' : 'badge--ochre']}>
               {s.tag}
             </span>
-            <span class="solo-meta">2026 真题《千里寻恩记》实写样本 · {s.wordCount}</span>
+            <span class="solo-meta">2026 真题《千里寻恩记》教研示例</span>
           </div>
 
           {idx === 3 ? (
@@ -62,7 +63,7 @@ const sample10 = soloSamples[3];
             <blockquote class="solo-quote">{s.sample}</blockquote>
           )}
 
-          <p class="solo-diag"><strong>阅卷诊断：</strong>{s.diagnosis}</p>
+          <p class="solo-diag"><strong>教研点评</strong> {s.diagnosis}</p>
         </div>
       </div>
     ))}
@@ -73,7 +74,6 @@ const sample10 = soloSamples[3];
     <article class="compare-col">
       <div class="compare-head">
         <span class="badge badge--ochre">4–6 分 · 多点结构（复述痛点）</span>
-        <span class="solo-meta">{sample5.wordCount}</span>
       </div>
       <blockquote class="solo-quote solo-quote--muted">{sample5.sample}</blockquote>
       <p class="solo-diag"><strong>为何卡死中档：</strong>{sample5.diagnosis}</p>
@@ -81,8 +81,7 @@ const sample10 = soloSamples[3];
 
     <article class="compare-col compare-col--high">
       <div class="compare-head">
-        <span class="badge badge--accent">9–10 分 · 拓展抽象（满分标杆）</span>
-        <span class="solo-meta">{sample10.wordCount}</span>
+        <span class="badge badge--accent">9–10 分 · 拓展抽象</span>
       </div>
       <blockquote class="solo-quote solo-annotated" data-hl-mode="all">
         <span class="hl-contrast">难忘与遗忘，折射两种人生境界。</span>同一场 1942 年的风雪相救，却在岁月里生出截然相反的记忆走向：<span class="hl-contrast">于“我”而言，是刻骨的“难忘”</span>——<span class="hl-slice">十五年牢记笑貌、千里绕路寻访、在战火中每忆及便充满力量</span>，受恩者把善意铸成了生命底色，显出知恩笃行的赤子境界；<span class="hl-contrast">于白大爷而言，却是彻底的“遗忘”</span>——<span class="hl-slice">误认“赵本根”、“想了半天”才忆起、视二百元谢礼为“侮辱”而只求照片留念</span>，施恩者把舍命相救活成了不值一提的本分，显出超脱功利的澄明境界。<span class="hl-theme">看似矛盾的一记一忘，实则相映成辉：正因有人不忘，善意才有回响；正因有人不记，善良才归于纯粹。</span>
