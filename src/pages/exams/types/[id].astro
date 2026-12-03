@@ -77,11 +77,11 @@ const units = type
 const topics = type ? teachingTopics.filter((topic) => topic.types.includes(type.id)) : [];
 const peers = type ? examTypes.filter((peer) => peer.group === type.group) : [];
 const tool = type?.id === 'commentary'
-  ? { label: '文学短评四档对照（SOLO）', href: SITE.base + '/research/#solo-workbench' }
+  ? { label: '文学短评四档对照（SOLO）', href: SITE.base + '/tools/#solo-workbench' }
   : type?.id === 'books'
     ? { label: '整本书阅读考查表', href: booksRadarHref }
     : type?.id === 'dictation' || type?.group === '古诗文阅读'
-      ? { label: '课标 60 项古诗文热力图', href: classicsHref }
+      ? { label: '78 篇古诗文原文与真题记录', href: classicsHref }
       : null;
 ---
 {redirectTo || !type ? (

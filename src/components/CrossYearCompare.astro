@@ -166,31 +166,9 @@ const tabs: CompareTab[] = [
     </p>
 
     <div class="cy-shell">
-      <div class="ic-tabs" role="tablist" aria-label="跨年对照题型" data-section-tabs data-default-anchor="cross-year">
-        {tabs.map((tab, idx) => (
-          <button
-            type="button"
-            class="ic-tab"
-            role="tab"
-            id={`cy-tab-${tab.id}`}
-            aria-controls={`cy-panel-${tab.id}`}
-            aria-selected={idx === 0 ? 'true' : 'false'}
-            tabindex={idx === 0 ? '0' : '-1'}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-
       {tabs.map((tab, idx) => (
-        <div
-          class="cy-panel"
-          role="tabpanel"
-          id={`cy-panel-${tab.id}`}
-          tabindex="0"
-          aria-labelledby={`cy-tab-${tab.id}`}
-          hidden={idx !== 0}
-        >
+        <details class="cy-panel" id={`cy-panel-${tab.id}`} open={idx === 0}>
+          <summary id={`cy-tab-${tab.id}`}>{tab.label}</summary>
           <div class="cy-panel-head">
             <p>{tab.summary}</p>
             <a class="text-link" href={tab.typeLink}>查看「{tab.typeTitle}」教法 →</a>
@@ -225,7 +203,7 @@ const tabs: CompareTab[] = [
               </tbody>
             </table>
           </div>
-        </div>
+        </details>
       ))}
     </div>
   </div>
@@ -246,9 +224,10 @@ const tabs: CompareTab[] = [
     color: var(--ink);
   }
 
-  .cy-panel[hidden] {
-    display: none;
-  }
+  .cy-panel { border-block-start: 1px solid var(--rule); }
+  .cy-panel:last-child { border-block-end: 1px solid var(--rule); }
+  .cy-panel > summary { padding: 0.65rem 0.35rem; cursor: pointer; font-weight: 600; }
+  .cy-panel[open] > summary { color: var(--accent); }
 
   .cy-panel-head {
     display: flex;

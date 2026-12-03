@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CrossYearCompare from '../../components/CrossYearCompare.astro';
-import ExamResearchTools from '../../components/ExamResearchTools.astro';
+import BriefingLauncher from '../../components/BriefingLauncher.astro';
 import EditorialCharts from '../../components/EditorialCharts.astro';
 import { paperHref } from '../../data/exam-research';
 import { SITE } from '../../data/site';
@@ -16,18 +16,17 @@ const pdfReport = resources.files.find((f) => f.name.includes('出版汇报版�
 const pptxDeck = resources.files.find((f) => f.name.includes('10页旗舰版）.pptx'));
 
 const tabs = [
-  { id: 'teaching-research', label: '六组对读' },
-  { id: 'quick-reference', anchor: 'tools', label: '备考速查' },
-  { id: 'cross-year-panel', anchor: 'cross-year', label: '跨年对照' },
-  { id: 'trends', anchor: 'charts', label: '趋势图表' },
-  { id: 'research-data', label: '数据与底稿' },
+  { id: 'comparison', anchor: 'teaching-research', label: '对读与跨年' },
+  { id: 'trends', anchor: 'charts', label: '趋势与作文' },
+  { id: 'research-data', label: '数据与三轮' },
+  { id: 'briefing-resources', label: '汇报与原件' },
 ];
 const dataSections = [
   { id: 'ledger', label: '卷面数据与勘误' },
   { id: 'monographs', label: '调研报告' },
   { id: 'roadmap', label: '2027 届三轮复习' },
 ];
-const chartTabs = [
+const charts = [
   { id: 'chart-1', label: '认知层级与选择题', kind: 'evolution' as const },
   { id: 'chart-2', label: '卷面结构与写作', kind: 'structure' as const },
   { id: 'chart-3', label: '总分政策', kind: 'policy' as const },
@@ -36,13 +35,35 @@ const chartTabs = [
 ];
 ---
 <BaseLayout
-  title="山西中考语文考情"
-  description="教材与真题六组对读、备考资料、2021—2026 年卷面数据、历年作文及勘误。"
+  title="考情与汇报"
+  description="六组对读、跨年真题对照、趋势与作文、2027 三轮复习与教研汇报。"
 >
+  <script is:inline define:vars={{ toolsHref: SITE.base + '/tools/' }}>
+    (() => {
+      const aliases = {
+        'quick-reference': 'tools',
+        'tab-quick-reference': 'tools',
+        'tab-books-radar': 'books-radar',
+        'tab-language-notes': 'language-notes',
+        'tab-themes': 'themes',
+        'tab-solo-workbench': 'solo-workbench',
+        'tab-stylometry': 'stylometry',
+      };
+      function forwardToolsAnchor() {
+        const hash = location.hash.slice(1);
+        const anchor = Object.hasOwn(aliases, hash) ? aliases[hash] : hash;
+        if (/^(tools|books-radar|themes|stylometry|pacing-widget|language-notes)$|^(books?-|theme-|language-|solo-|pacing-|pd-)/.test(anchor)) {
+          location.replace(toolsHref + location.search + '#' + anchor);
+        }
+      }
+      forwardToolsAnchor();
+      window.addEventListener('hashchange', forwardToolsAnchor);
+    })();
+  </script>
   <header class="hub-header">
     <div class="container">
-      <h1 class="page-title">山西中考语文考情</h1>
-      <div class="section-tabs research-tabs no-print" role="tablist" aria-label="考情" data-section-tabs>
+      <h1 class="page-title">考情与汇报</h1>
+      <div class="section-tabs research-tabs no-print" role="tablist" aria-label="考情与汇报" data-section-tabs>
         {tabs.map(({ id, anchor, label }, index) => (
           <button type="button" id={'tab-' + id} role="tab" aria-controls={id} data-tab-anchor={anchor} aria-selected={index === 0} tabindex={index === 0 ? 0 : -1}>
             {label}
@@ -52,29 +73,29 @@ const chartTabs = [
     </div>
   </header>
 
-  <section class="band band--tight" id="teaching-research" role="tabpanel" aria-labelledby="tab-teaching-research" tabindex="0">
-    <div class="container">
-      <div class="section-head">
-        <h2 class="section-title" id="teaching-research-title">教材、真题与课堂对读</h2>
-        <a class="more-link" href={teachingResearchHref}>对读全文 →</a>
+  <div id="comparison" role="tabpanel" aria-labelledby="tab-comparison" tabindex="0">
+    <section class="band band--tight" id="teaching-research">
+      <span id="tab-teaching-research" aria-hidden="true"></span>
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" id="teaching-research-title">教材、真题与课堂对读</h2>
+          <a class="more-link" href={teachingResearchHref}>对读全文 →</a>
+        </div>
+        <ul class="teaching-research-list">
+          {teachingTopics.map((topic) => (
+            <li>
+              <a href={teachingTopicHref(topic)}>{topic.title}</a>
+              <p>{topic.summary}</p>
+            </li>
+          ))}
+        </ul>
       </div>
-      <ul class="teaching-research-list">
-        {teachingTopics.map((topic) => (
-          <li>
-            <a href={teachingTopicHref(topic)}>{topic.title}</a>
-            <p>{topic.summary}</p>
-          </li>
-        ))}
-      </ul>
+    </section>
+
+    <div id="cross-year-panel">
+      <span id="tab-cross-year-panel" aria-hidden="true"></span>
+      <CrossYearCompare />
     </div>
-  </section>
-
-  <div id="quick-reference" class="hub-panel" role="tabpanel" aria-labelledby="tab-quick-reference" tabindex="0" hidden>
-    <ExamResearchTools />
-  </div>
-
-  <div id="cross-year-panel" class="hub-panel" role="tabpanel" aria-labelledby="tab-cross-year-panel" tabindex="0" hidden>
-    <CrossYearCompare />
   </div>
 
   <div id="trends" class="hub-panel" role="tabpanel" aria-labelledby="tab-trends" tabindex="0" hidden>
@@ -82,53 +103,31 @@ const chartTabs = [
       <div class="container">
         <div class="section-head">
           <h2 class="section-title">趋势图表</h2>
-          <button type="button" class="btn btn--sm no-print" id="toggle-all-charts" aria-pressed="false" aria-controls="charts-stage">
-            <span>显示全部 5 组</span>
-            <span>只显示当前图表</span>
-          </button>
         </div>
 
-        <div class="chart-stage-bar no-print">
-          <div class="ic-tabs" role="tablist" aria-label="趋势图表" data-section-tabs data-default-anchor="charts" data-tabs-expand="toggle-all-charts">
-            {chartTabs.map((tab, idx) => (
-              <button
-                type="button"
-                class="ic-tab"
-                role="tab"
-                id={`tab-${tab.id}`}
-                aria-controls={tab.id}
-                aria-selected={idx === 0 ? 'true' : 'false'}
-                tabindex={idx === 0 ? '0' : '-1'}
-              >
-                {tab.label}
-              </button>
-            ))}
-            <button type="button" class="ic-tab" role="tab" id="tab-essays" aria-controls="essays" aria-selected="false" tabindex="-1">历年作文</button>
-          </div>
-        </div>
+        <nav class="research-jumps no-print" aria-label="趋势图表与作文直达">
+          <ul>
+            {charts.map(({ id, label }) => <li><a href={'#' + id}>{label}</a></li>)}
+            <li><a href="#essays">历年作文</a></li>
+          </ul>
+        </nav>
 
         <div class="charts-stack" id="charts-stage">
-          {chartTabs.map((tab, idx) => (
-            <div
-              id={tab.id}
-              class="chart-panel"
-              role="tabpanel"
-              aria-labelledby={`tab-${tab.id}`}
-              tabindex="0"
-              hidden={idx !== 0}
-            >
-              <EditorialCharts kind={tab.kind} />
+          {charts.map(({ id, kind }) => (
+            <div id={id} class="chart-panel">
+              <span id={'tab-' + id} aria-hidden="true"></span>
+              <EditorialCharts {kind} />
             </div>
           ))}
         </div>
       </div>
     </section>
 
-    <section class="band band--tight" id="essays" role="tabpanel" aria-labelledby="tab-essays" tabindex="0" hidden>
+    <section class="band band--tight" id="essays" aria-labelledby="tab-essays">
       <div class="container">
         <div class="section-head">
           <div>
-            <h2 class="section-title">历年作文题目</h2>
+            <h2 class="section-title" id="tab-essays">历年作文题目</h2>
           </div>
           <a class="more-link" href={`${SITE.base}/exams/2026-real-analysis/`}>2026 作文审题解析 →</a>
         </div>
@@ -163,7 +162,7 @@ const chartTabs = [
   </div>
 
   <div class="hub-panel" id="research-data" role="tabpanel" aria-labelledby="tab-research-data" tabindex="0" hidden>
-    <nav class="container data-jumps no-print" aria-label="数据与底稿页内导航">
+    <nav class="container research-jumps no-print" aria-label="数据与底稿页内导航">
       <ul>
         {dataSections.map(({ id, label }) => <li><a href={'#' + id}>{label}</a></li>)}
       </ul>
@@ -292,12 +291,23 @@ const chartTabs = [
       </div>
     </section>
   </div>
+  <section class="band band--tight" id="briefing-resources" role="tabpanel" aria-labelledby="tab-briefing-resources" tabindex="0" hidden>
+    <div class="container">
+      <BriefingLauncher />
+      <nav class="research-jumps" aria-label="打印摘要与原件">
+        <ul>
+          <li><a href={SITE.base + '/briefings/#print-summary'}>汇报一页打印摘要 →</a></li>
+          <li><a href={SITE.base + '/downloads/'}>查看 {resources.files.length} 份云端原件 →</a></li>
+        </ul>
+      </nav>
+    </div>
+  </section>
 </BaseLayout>
 
 <style>
   .research-tabs { flex-wrap: nowrap; gap: 0 clamp(0.1rem, 0.8vw, 0.5rem); overflow-x: auto; }
   .research-tabs > button { white-space: nowrap; }
-  .data-jumps ul {
+  .research-jumps ul {
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem 1.25rem;
@@ -306,13 +316,13 @@ const chartTabs = [
     list-style: none;
   }
 
-  .data-jumps a {
+  .research-jumps a {
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.2em;
   }
 
-  .data-jumps a:is(:hover, :focus-visible) { color: var(--accent); }
+  .research-jumps a:is(:hover, :focus-visible) { color: var(--accent); }
 
   @media (max-width: 28rem) {
     .research-tabs { gap: 0 0.1rem; }
@@ -345,31 +355,8 @@ const chartTabs = [
     color: var(--ink-secondary);
   }
 
-  #charts:has(#tab-essays[aria-selected="true"]) #toggle-all-charts,
-  #toggle-all-charts[aria-pressed="false"] span:last-child,
-  #toggle-all-charts[aria-pressed="true"] span:first-child {
-    display: none;
-  }
-
-  .chart-stage-bar { margin-block-end: 1.25rem; }
-
-  .charts-stack {
-    display: grid;
-    gap: 2.4rem;
-  }
-
-  @media print {
-    #charts:not(:has(#tab-essays[aria-selected="true"])) .chart-panel[hidden] { display: block !important; }
-  }
-
-  .charts-stack :global(.ic-figure) {
-    margin: 0;
-  }
-
-  #charts:has(#toggle-all-charts[aria-pressed="false"]) .charts-stack :global(.ic-figure) {
-    border-block-start: 0;
-    padding-block-start: 0.2rem;
-  }
+  .charts-stack { display: grid; gap: 2.4rem; margin-block-start: 1.35rem; }
+  .charts-stack :global(.ic-figure) { margin: 0; }
 
   /* 三轮备考路线图：开放细线三栏 */
   .roadmap-grid {

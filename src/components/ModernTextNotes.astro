@@ -1,0 +1,25 @@
+---
+import { unitModernNotes } from '../data/modern-texts';
+import { modernAnchor } from '../data/modern-texts/types';
+
+interface Props {
+  volume: string;
+  unit: number;
+  prefix?: string;
+}
+const { volume, unit, prefix = '' } = Astro.props;
+---
+{unitModernNotes(volume, unit).map(([title, theme, method, details, vocabulary, transfer], position) => (
+  <details class="study-note" id={prefix + modernAnchor(unit, position)}>
+    <summary>
+      <span class="study-note-title" data-pagefind-weight={prefix ? undefined : "2"}>《{title}》</span>
+      <span class="study-note-summary">{theme}</span>
+    </summary>
+    <dl class="study-note-body study-fields">
+      <div><dt>结构与写法</dt><dd>{method}</dd></div>
+      <div><dt>关键细节</dt><dd>{details}</dd></div>
+      <div><dt>Q8 易错字词</dt><dd>{vocabulary}</dd></div>
+      <div><dt>中考迁移</dt><dd>{transfer}</dd></div>
+    </dl>
+  </details>
+))}

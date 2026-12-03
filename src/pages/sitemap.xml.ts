@@ -20,7 +20,7 @@ export const GET: APIRoute = async () => {
     ...examTypes.map((t) => `/exams/types/${t.id}/`),
     ...exams.map((e) => `/exams/${e.id}/`),
     '/research/',
-    '/research/classics/',
+    '/tools/',
     ...research.map((r) => `/research/${r.id}/`),
     '/lessons/',
     ...lessons

@@ -1,0 +1,34 @@
+---
+import { unitClassics } from '../data/classics-notes';
+import { unitModernNotes } from '../data/modern-texts';
+import ModernTextNotes from './ModernTextNotes.astro';
+import ClassicNotesPanel from './ClassicNotesPanel.astro';
+
+interface Props {
+  volume: string;
+  unit: number;
+  prefix?: string;
+}
+const { volume, unit, prefix = '' } = Astro.props;
+const modern = unitModernNotes(volume, unit);
+const classics = unitClassics(volume, unit);
+const edition = volume === '9b' ? '九下 2018 年版底本（2027 春修订版待核）。' :
+  volume === '9a' && unit === 6 ? '九上 2026 年秋修订版第六单元。' : undefined;
+---
+{modern.length > 0 && (
+  <div class="unit-note-group">
+    <h3>现代文精要 <span>{modern.length} 篇</span></h3>
+    <ModernTextNotes {volume} {unit} {prefix} />
+  </div>
+)}
+{classics.length > 0 && (
+  <div class="unit-note-group">
+    <h3>古诗文精要 <span>{classics.length} 项</span></h3>
+    {classics.map((entry) => (
+      <ClassicNotesPanel {entry} showOriginal={!prefix} prefix={`${prefix}unit-${unit}-`} {edition}
+        context={entry.number === 43 ? volume === '8a'
+          ? '本单元合读《得道多助，失道寡助》《富贵不能淫》《生于忧患，死于安乐》。'
+          : '本单元学习《鱼我所欲也》。' : undefined} />
+    ))}
+  </div>
+)}

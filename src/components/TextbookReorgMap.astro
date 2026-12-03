@@ -1,0 +1,150 @@
+---
+import { dossiers } from '../data/textbook-dossiers';
+import { examBlocks, relevance, reorgUnits, textbookGrades, validateReorg } from '../data/textbook-reorg';
+import { questionHref, questionLabel } from '../data/exam-research';
+import { validateModernTexts } from '../data/modern-texts';
+import { validateClassics } from '../data/classics-notes';
+import { SITE } from '../data/site';
+import UnitStudyNotes from './UnitStudyNotes.astro';
+import FilterChoices from './FilterChoices.astro';
+
+validateReorg();
+validateModernTexts();
+validateClassics();
+---
+<div class="grade-map" data-grade-map>
+  <div class="grade-map-heading">
+    <p class="reference-note">原篇入题看真题，核心迁移练题型，素养奠基练基本读写动作。</p>
+    <a class="text-link" href={`${SITE.base}/tools/#themes`}>八大母题对读 →</a>
+  </div>
+  <form class="study-filters" aria-label="中考关联筛选" data-map-form>
+    <FilterChoices name="strength" label="关联强度" options={[[ '', '全部' ], ...relevance]} />
+    <FilterChoices name="block" label="山西中考板块" options={[[ '', '全部板块' ], ...examBlocks.map((block) => [block, block] as const)]} />
+    <button type="reset" class="btn btn--sm">重置</button>
+    <p class="study-count" role="status" aria-live="polite" data-map-count>初一 12 · 初二 12 · 初三 12</p>
+  </form>
+
+  <p class="study-empty" data-map-empty hidden>当前条件没有匹配单元。</p>
+  {textbookGrades.map((grade, index) => (
+    <section class="grade-section" data-map-grade={['初一', '初二', '初三'][index]} aria-labelledby={`grade-${index + 7}`}>
+      <div class="grade-heading">
+        <h2 id={`grade-${index + 7}`}>{grade.title}</h2>
+        <span>{grade.focus}</span>
+      </div>
+      <p class="reference-note" data-grade-empty hidden>本年级暂无匹配单元。</p>
+      <div class="grade-tracks">
+        {grade.tracks.map((track) => (
+          <section class="grade-track" data-map-track>
+            <h3>{track.title}</h3>
+            <p class="reference-note">{track.focus}</p>
+            {track.units.includes('9b-4') && <p><a href={`${SITE.base}/tools/#solo-aesthetic`}>查 SOLO 短评审美词 →</a></p>}
+            {track.units.map((key) => {
+              const unit = reorgUnits.get(key)!;
+              const study = dossiers[unit.volume].units[unit.number - 1];
+              const example = unit.direct ?? unit;
+              const prefix = `reorg-${unit.volume}-`;
+              return (
+                <details class="grade-unit" id={`reorg-${key}`} data-map-unit data-strength={unit.strength} data-blocks={unit.blocks.join(' ')}>
+                  <summary>
+                    <span class="grade-unit-label">{unit.label} · {unit.title}</span>
+                    <span class:list={['study-status', { 'study-status--tested': unit.strength === 'direct' }]}>
+                      {relevance.find(([id]) => id === unit.strength)?.[1]}
+                    </span>
+                  </summary>
+                  <div class="grade-unit-body">
+                    <p class="reference-note">{unit.blocks.join(' · ')}{unit.volume === '9b' && ' · 2018 版（2027 春修订版待核）'}</p>
+                    <dl class="study-fields">
+                      <div><dt>必考要点</dt><dd>{unit.method} {study.assessment[1]}</dd></div>
+                      <div><dt>写作线</dt><dd><strong>{study.writing[0]}</strong> {study.writing[1]}</dd></div>
+                    </dl>
+                    <div class="unit-reading-columns">
+                      <UnitStudyNotes volume={unit.volume} unit={unit.number} {prefix} />
+                    </div>
+                    <ul class="reference-links">
+                      <li><a href={unit.href}>进入分册单元 →</a></li>
+                      <li><a href={questionHref(example.year, example.question)}>{example.year} 年{questionLabel(example.question)} →</a></li>
+                    </ul>
+                  </div>
+                </details>
+              );
+            })}
+            {track.writing && (
+              <details class="study-note" id="grade-9-writing">
+                <summary><span class="study-note-title">初三全年写作线</span></summary>
+                <dl class="study-note-body study-fields">
+                  {track.writing.map((key) => {
+                    const unit = reorgUnits.get(key)!;
+                    const [topic, assignment] = dossiers[unit.volume].units[unit.number - 1].writing;
+                    return <div><dt><a href={`#reorg-${key}`}>{unit.label}</a></dt><dd><b>{topic}</b> {assignment}</dd></div>;
+                  })}
+                </dl>
+              </details>
+            )}
+          </section>
+        ))}
+      </div>
+    </section>
+  ))}
+</div>
+
+<script>
+  import { linkedTarget, openDetails, setChoice, syncQuery, updateQuery } from '../scripts/reference-controls';
+
+  const root = document.querySelector<HTMLElement>('[data-grade-map]')!;
+  const form = root.querySelector<HTMLFormElement>('[data-map-form]')!;
+  const strength = form.elements.namedItem('strength') as RadioNodeList;
+  const block = form.elements.namedItem('block') as RadioNodeList;
+  const units = Array.from(root.querySelectorAll<HTMLElement>('[data-map-unit]'));
+  const grades = Array.from(root.querySelectorAll<HTMLElement>('[data-map-grade]'));
+  const tracks = Array.from(root.querySelectorAll<HTMLElement>('[data-map-track]'));
+  const count = root.querySelector<HTMLElement>('[data-map-count]')!;
+  const empty = root.querySelector<HTMLElement>('[data-map-empty]')!;
+
+  function filter() {
+    for (const unit of units) {
+      unit.hidden = Boolean(strength.value && strength.value !== unit.dataset.strength ||
+        block.value && !unit.dataset.blocks?.split(' ').includes(block.value));
+    }
+    for (const track of tracks) track.hidden = !track.querySelector('[data-map-unit]:not([hidden])');
+    const counts = grades.map((grade) => {
+      const hits = grade.querySelectorAll('[data-map-unit]:not([hidden])').length;
+      grade.querySelector<HTMLElement>('[data-grade-empty]')!.hidden = hits > 0;
+      return `${grade.dataset.mapGrade} ${hits}`;
+    });
+    count.textContent = counts.join(' · ');
+    empty.hidden = units.some((unit) => !unit.hidden);
+  }
+
+  function commit() {
+    updateQuery({ strength: strength.value, block: block.value });
+    filter();
+  }
+
+  form.addEventListener('submit', (event) => event.preventDefault());
+  form.addEventListener('change', commit);
+  form.addEventListener('reset', (event) => {
+    event.preventDefault();
+    strength.value = '';
+    block.value = '';
+    commit();
+  });
+
+  syncQuery(() => {
+    const query = new URLSearchParams(location.search);
+    setChoice(strength, query.get('strength') ?? '');
+    setChoice(block, query.get('block') ?? '');
+    filter();
+  });
+
+  function revealLinkedUnit() {
+    const target = linkedTarget();
+    if (!target || !root.contains(target) || !target.closest('[data-map-unit]')) return;
+    const unit = target.closest<HTMLElement>('[data-map-unit]')!;
+    if (unit.hidden) form.reset();
+    openDetails(target);
+    requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
+  }
+  revealLinkedUnit();
+  window.addEventListener('hashchange', revealLinkedUnit);
+  root.addEventListener('section-anchor', revealLinkedUnit);
+</script>

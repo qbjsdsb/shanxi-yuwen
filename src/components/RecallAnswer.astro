@@ -1,0 +1,10 @@
+---
+interface Props {
+  label: string;
+}
+const { label } = Astro.props;
+---
+<div class="recall-answer" data-recall>
+  <button type="button" class="btn btn--sm no-print" data-recall-button aria-label={`核对${label}`} aria-expanded="false" hidden>核对</button>
+  <div data-recall-answer><slot /></div>
+</div>

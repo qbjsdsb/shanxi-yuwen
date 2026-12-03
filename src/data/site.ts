@@ -20,11 +20,13 @@ export const SITE = {
 };
 
 export const NAV_ITEMS = [
-  { label: '备课', href: SITE.base + '/textbooks/' },
-  { label: '真题', href: SITE.base + '/exams/' },
-  { label: '考情', href: SITE.base + '/research/' },
-  { label: '汇报与原件', href: SITE.base + '/briefings/' },
+  { label: '课本精读', href: SITE.base + '/textbooks/' },
+  { label: '真题题库', href: SITE.base + '/exams/' },
+  { label: '考点速查', href: SITE.base + '/tools/' },
+  { label: '考情与汇报', href: SITE.base + '/research/' },
 ];
+
+export const OFFICIAL_TEXTBOOKS = 'https://basic.smartedu.cn/tchMaterial';
 
 export const BRIEFING_LINKS = [
   { label: '教研汇报与一页摘要', href: SITE.base + '/briefings/' },

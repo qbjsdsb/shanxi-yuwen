@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PresentationDeck from '../../components/PresentationDeck.astro';
-import { examBriefing, examBriefingMetrics, literaryBriefingCases, textbookBriefing } from '../../data/briefings';
+import BriefingLauncher from '../../components/BriefingLauncher.astro';
+import { examBriefingMetrics, literaryBriefingCases } from '../../data/briefings';
 import { teachingResearchHref, teachingTopicHref, teachingTopics } from '../../data/teaching-topics';
 import {
   examMajorQuestionCount,
@@ -11,23 +11,6 @@ import {
   questionLabel,
 } from '../../data/exam-research';
 import { BRIEFING_LINKS, SITE } from '../../data/site';
-
-const briefings = [
-  {
-    id: 'exam-briefing',
-    title: '山西中考语文 · 5 分钟汇报',
-    range: '2021—2026 · 卷面变化、跨年例题、教材对读与备课安排',
-    href: '/research/',
-    slides: examBriefing,
-  },
-  {
-    id: 'textbook-briefing',
-    title: '统编语文六册 · 单元备课汇报',
-    range: '七上至九下 · 三年进阶、真题对读与单元作业',
-    href: '/textbooks/',
-    slides: textbookBriefing,
-  },
-];
 ---
 <BaseLayout title="教研汇报" description="山西中考语文 5 分钟汇报、统编初中语文六册汇报与可打印一页摘要。">
   <div class="container briefing-library">
@@ -40,23 +23,7 @@ const briefings = [
       </nav>
     </header>
 
-    <div class="briefing-launcher no-print">
-      {briefings.map((item) => (
-        <section class="briefing-entry" id={item.id} aria-labelledby={item.id + '-title'}>
-          <div>
-            <p>{item.range}</p>
-            <h2 id={item.id + '-title'}>{item.title}</h2>
-          </div>
-          <div class="briefing-actions">
-            <button class="btn btn--primary" type="button" data-open-pres={item.id + '-deck'}>投屏演示</button>
-            {item.id === 'exam-briefing' && (
-              <button class="btn" type="button" onclick="window.print()">打印一页摘要</button>
-            )}
-            <a href={SITE.base + item.href}>研究底稿 <span aria-hidden="true">↗</span></a>
-          </div>
-        </section>
-      ))}
-    </div>
+    <BriefingLauncher standalone />
 
     <article class="exec-sheet" id="print-summary" aria-labelledby="exec-sheet-title">
       <div class="exec-sheet-head">
@@ -135,8 +102,6 @@ const briefings = [
       </footer>
     </article>
   </div>
-
-  {briefings.map((item) => <PresentationDeck id={item.id + '-deck'} deckTitle={item.title} slides={item.slides} />)}
 </BaseLayout>
 
 <style>
@@ -148,27 +113,6 @@ const briefings = [
   .briefing-header {
     margin-block-end: 1rem;
   }
-
-  .briefing-launcher {
-    margin-block-end: 2.75rem;
-  }
-
-  .briefing-entry {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.2rem;
-    flex-wrap: wrap;
-    border-block-start: 1px solid var(--rule-strong);
-    padding: 1.25rem 0;
-  }
-
-  .briefing-entry:last-child { border-block-end: 1px solid var(--rule); }
-  .briefing-entry:target { box-shadow: -3px 0 var(--accent); padding-inline-start: 0.8rem; }
-  .briefing-entry p { margin: 0; color: var(--ink-tertiary); font-size: 0.82rem; }
-  .briefing-entry h2 { margin: 0.14rem 0 0; font: 700 clamp(1.3rem, 2.4vw, 1.72rem)/1.35 var(--font-serif); }
-  .briefing-actions { display: flex; align-items: center; gap: 0.85rem 1.1rem; flex-wrap: wrap; }
-  .briefing-actions a { text-underline-offset: 0.2em; font-size: 0.86rem; }
 
   /* 一页可打印领导汇报摘要 */
   .exec-sheet {

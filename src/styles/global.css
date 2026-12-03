@@ -37,13 +37,13 @@
   }
 
   /* 宣纸本色 × 松烟夜读：温润沉静，久读不累 */
-  --bg: light-dark(#F7F3EB, #151618);
+  --bg: light-dark(#FAF9F5, #151618);
   --bg-subtle: light-dark(#EFEAE0, #1B1D20);
   --bg-muted: light-dark(#E4DDD0, #25282E);
   --surface: light-dark(#FCF9F3, #1B1D20);
   --surface-hover: light-dark(#F3EEE3, #23262B);
 
-  --ink: light-dark(#1C1B18, #EEEAE1);
+  --ink: light-dark(#141413, #EEEAE1);
   --ink-secondary: light-dark(#4B463F, #B8B2A6);
   --ink-tertiary: light-dark(#6F695E, #948E83);
 
@@ -51,11 +51,11 @@
   --rule-strong: light-dark(#BFB4A1, #464B56);
 
   /* 克制东方矿石雅色：朱砂为主，石青/松青/檀金仅用于数据语义区分 */
-  --accent: light-dark(#9E2B25, #E07569);
-  --accent-soft: light-dark(rgba(158, 43, 37, 0.075), rgba(224, 117, 105, 0.14));
-  --accent-border: light-dark(rgba(158, 43, 37, 0.28), rgba(224, 117, 105, 0.36));
+  --accent: light-dark(#9E2A22, #E07569);
+  --accent-soft: light-dark(rgba(158, 42, 34, 0.075), rgba(224, 117, 105, 0.14));
+  --accent-border: light-dark(rgba(158, 42, 34, 0.28), rgba(224, 117, 105, 0.36));
   --on-fill: light-dark(#FFFFFF, #151618);
-  --seal-bg: light-dark(#9E2B25, #B53730);
+  --seal-bg: light-dark(#9E2A22, #B53730);
 
   --indigo: light-dark(#2C5266, #7CAEC9);
   --indigo-soft: light-dark(rgba(44, 82, 102, 0.08), rgba(124, 174, 201, 0.14));
@@ -1258,12 +1258,6 @@ details.editorial-disclosure[open] > summary::before { rotate: 0deg; }
   color: var(--accent);
 }
 
-.ic-tabs[data-section-tabs] {
-  flex-wrap: wrap;
-  gap: 0.1rem 1.1rem;
-  overflow: visible;
-}
-
 .hub-panel > .container > .ic-tabs {
   margin-block-start: 0.75rem;
 }
@@ -1285,4 +1279,30 @@ main:has([data-section-tabs]) [id] {
   main:has([data-section-tabs]) .data-table { min-inline-size: 0; }
   main:has([data-section-tabs]) .data-table thead { position: static; }
   main:has([data-section-tabs]) .data-table tr { break-inside: avoid; }
+}
+
+.section-tabs.tools-tabs {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.tools-tabs > button {
+  flex: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 32rem) {
+  .section-tabs.tools-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0 0.15rem;
+    overflow: visible;
+  }
+
+  .tools-tabs > button {
+    justify-content: center;
+    padding-inline: 0.15rem;
+    font-size: 0.75rem;
+    white-space: normal;
+  }
 }

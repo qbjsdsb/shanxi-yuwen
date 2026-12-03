@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { NAV_ITEMS, SITE } from '../data/site';
 
-const directories = ['教材 · 单元 · 课文', '历年试卷 · 题型', '对读 · 备考 · 图表', '投屏 · 摘要 · 原卷'];
+const directories = ['教材 · 单元 · 课文', '历年试卷 · 题型', '文言 · 名著 · 短评', '趋势 · 投屏 · 原件'];
 ---
 <BaseLayout title={SITE.name} description={SITE.description} indexable={false}>
   <section class="container home" aria-labelledby="home-title">
@@ -25,6 +25,12 @@ const directories = ['教材 · 单元 · 课文', '历年试卷 · 题型', '�
           <span class="home-arrow" aria-hidden="true">→</span>
         </a>
       ))}
+    </nav>
+    <nav class="home-shortcuts" aria-label="高频直达">
+      <a href={SITE.base + '/textbooks/#classics'}>78 篇古诗文原文</a>
+      <a href={SITE.base + '/tools/?word-quiz=1#classical-words'}>文言多义词自测</a>
+      <a href={SITE.base + '/tools/#themes'}>八大母题</a>
+      <a href={SITE.base + '/research/#briefing-launcher'}>5 分钟投屏汇报</a>
     </nav>
   </section>
 </BaseLayout>
@@ -108,6 +114,16 @@ const directories = ['教材 · 单元 · 课文', '历年试卷 · 题型', '�
     inset-inline-end: 0.7rem;
     color: var(--accent);
   }
+
+  .home-shortcuts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 1.1rem;
+    margin-block-start: 1.15rem;
+    font-size: 0.84rem;
+  }
+
+  .home-shortcuts a { text-underline-offset: 0.23em; }
 
   .home-entry:hover,
   .home-search:hover {

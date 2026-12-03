@@ -1,4 +1,6 @@
 ---
+import OfficialTextbooks from '../../../components/OfficialTextbooks.astro';
+import UnitStudyNotes from '../../../components/UnitStudyNotes.astro';
 import ResearchReferenceLayout from '../../../layouts/ResearchReferenceLayout.astro';
 import { SITE } from '../../../data/site';
 import volumes from '../../../data/textbook-studies.json';
@@ -6,6 +8,7 @@ import { dossiers, references } from '../../../data/textbook-dossiers';
 import { examTypeById, questionHref, questionLabel, typeHref } from '../../../data/exam-research';
 import { teachingTopicHref, teachingTopics } from '../../../data/teaching-topics';
 import { classicHref, classics, classicStatusText, lessonClassics, volumeGrades } from '../../../data/classics';
+import { unitClassics } from '../../../data/classics-notes';
 import { bookAnchor, bookHref, booksRadarHref } from '../../../data/books';
 
 export function getStaticPaths() {
@@ -39,6 +42,7 @@ const names = ['一', '二', '三', '四', '五', '六'];
 const volIdx = volumes.findIndex((v) => v.id === volume.id);
 const prevVol = volIdx > 0 ? volumes[volIdx - 1] : null;
 const nextVol = volIdx >= 0 && volIdx < volumes.length - 1 ? volumes[volIdx + 1] : null;
+const hasClassicNotes = volume.units.some(({ number }) => unitClassics(volume.id, number).length > 0);
 const mappedClassics = new Set(study.units.flatMap((unit) =>
   unit.texts.flatMap(([title]) => lessonClassics(volume.id, title).map((entry) => entry.number))
 ));
@@ -57,6 +61,7 @@ const bookTopics = teachingTopics.filter((topic) => topic.types.includes('books'
     <p class="edition">{study.edition}</p>
     <div class="vol-head-tools no-print">
       <button type="button" class="btn btn--sm" id="toggle-all-units" aria-pressed="false">展开全部 6 个单元</button>
+      {hasClassicNotes && <label class="vol-quiz-toggle study-check"><input type="checkbox" id="volume-classic-quiz" /> 遮罩自测</label>}
       <button type="button" class="btn btn--sm" onclick="window.print()">打印本册</button>
     </div>
   </div>
@@ -69,6 +74,8 @@ const bookTopics = teachingTopics.filter((topic) => topic.types.includes('books'
       <li><a href="#sources">来源</a></li>
     </ul>
   </nav>
+
+  <OfficialTextbooks />
 
   <section class="reference-section study-overview" id="overview">
     <h2>全册脉络</h2>
@@ -135,6 +142,7 @@ const bookTopics = teachingTopics.filter((topic) => topic.types.includes('books'
             )}
           </div>
         </details>
+        <UnitStudyNotes volume={volume.id} unit={unit.number} />
         <p class="unit-links">
           <strong>山西真题</strong>
           <a href={questionHref(unit.year, unit.question)}>{unit.year} 年 {questionLabel(unit.question)}</a>
@@ -216,8 +224,24 @@ const bookTopics = teachingTopics.filter((topic) => topic.types.includes('books'
 </style>
 
 <script>
+  import { applyRecall, bindRecall, linkedTarget, openDetails, syncQuery, updateQuery } from '../../../scripts/reference-controls';
+
   const unitDetails = Array.from(document.querySelectorAll<HTMLDetailsElement>('.study-unit details.unit-details'));
   const toggleBtn = document.getElementById('toggle-all-units');
+  const quizToggle = document.querySelector<HTMLInputElement>('#volume-classic-quiz');
+  const quizRoot = quizToggle?.closest<HTMLElement>('.research-reference');
+
+  if (quizToggle && quizRoot) {
+    bindRecall(quizRoot);
+    quizToggle.addEventListener('change', () => {
+      updateQuery({ 'classic-quiz': quizToggle.checked ? '1' : '' });
+      applyRecall(quizRoot, quizToggle.checked);
+    });
+    syncQuery(() => {
+      quizToggle.checked = new URLSearchParams(location.search).get('classic-quiz') === '1';
+      applyRecall(quizRoot, quizToggle.checked);
+    });
+  }
 
   function syncToggleBtn() {
     if (!toggleBtn || unitDetails.length === 0) return;
@@ -237,15 +261,16 @@ const bookTopics = teachingTopics.filter((topic) => topic.types.includes('books'
   unitDetails.forEach((d) => d.addEventListener('toggle', syncToggleBtn));
 
   function openLinkedUnit() {
-    const hash = window.location.hash;
-    if (!/^#unit-[1-6]$/.test(hash)) return;
-    const unit = document.getElementById(hash.slice(1));
-    const details = unit?.querySelector('details');
-    if (details) {
-      details.open = true;
-      syncToggleBtn();
-      unit?.scrollIntoView();
+    const target = linkedTarget();
+    if (!target?.closest('.study-unit')) return;
+    if (target.matches('.study-unit')) {
+      const details = target.querySelector<HTMLDetailsElement>('details.unit-details');
+      if (details) details.open = true;
+    } else {
+      openDetails(target);
     }
+    syncToggleBtn();
+    requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
   }
   openLinkedUnit();
   window.addEventListener('hashchange', openLinkedUnit);
@@ -254,6 +279,7 @@ const bookTopics = teachingTopics.filter((topic) => topic.types.includes('books'
 <style>
   .vol-head-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-block: 0.5rem; }
   .vol-head-tools { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .vol-quiz-toggle { display: inline-flex; align-items: center; gap: 0.3rem; padding-inline: 0.35rem; font-size: 0.85rem; cursor: pointer; }
   .edition { margin: 0; font-size: 0.85rem; color: var(--ink-secondary); }
   .volume-pager { display: flex; justify-content: space-between; gap: 1rem; margin-block-start: 2.5rem; padding-block-start: 1.25rem; border-block-start: 1px solid var(--rule-strong); }
   .volume-pager-link { display: flex; flex-direction: column; gap: 0.15rem; text-decoration: none; }

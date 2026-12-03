@@ -1,4 +1,7 @@
 ---
+import ClassicNotesLibrary from '../../components/ClassicNotesLibrary.astro';
+import OfficialTextbooks from '../../components/OfficialTextbooks.astro';
+import TextbookReorgMap from '../../components/TextbookReorgMap.astro';
 import ResearchReferenceLayout from '../../layouts/ResearchReferenceLayout.astro';
 import { SITE } from '../../data/site';
 import { lessonAnchor, lessonGroups } from '../../data/lesson-groups';
@@ -44,20 +47,20 @@ const allUnits = volumes.flatMap((vol) => {
 });
 
 const tabs = [
-  { id: 'explorer', label: '六册教材' },
-  { id: 'matrix', label: '36 单元速查' },
+  { id: 'grades', label: '初一 · 初二 · 初三' },
+  { id: 'classics', label: '78 篇古诗文原文' },
   { id: 'lessons', label: '逐课与校勘' },
 ];
 const groups = await lessonGroups();
 const typeGroups = [...new Set(allUnits.map((u) => u.typeGroup))];
 ---
 <ResearchReferenceLayout
-  title="备课"
+  title="课本精读"
   description="七上至九下六册教材，涵盖 36 个单元的课文细读、写作进阶、整本书阅读与山西真题例题。"
   backHref={SITE.base + '/'}
   backLabel="首页"
 >
-  <div slot="header" class="section-tabs no-print" role="tablist" aria-label="备课" data-section-tabs>
+  <div slot="header" class="section-tabs no-print" role="tablist" aria-label="课本精读" data-section-tabs>
     {tabs.map(({ id, label }, index) => (
       <button type="button" id={'tab-' + id} role="tab" aria-controls={id} aria-selected={index === 0} tabindex={index === 0 ? 0 : -1}>
         {label}
@@ -65,83 +68,91 @@ const typeGroups = [...new Set(allUnits.map((u) => u.typeGroup))];
     ))}
   </div>
 
-  <section class="reference-section" id="explorer" role="tabpanel" aria-labelledby="tab-explorer" tabindex="0">
-    <div class="volume-grid">
+  <section id="grades" role="tabpanel" aria-labelledby="tab-grades" tabindex="0">
+    <nav id="explorer" class="volume-shortcuts" aria-label="六册快捷直达">
       {volumes.map((volume) => (
-        <a class="volume-entry" href={SITE.base + '/textbooks/volumes/' + volume.id + '/'}>
-          <span>{dossiers[volume.id as keyof typeof dossiers].edition}</span>
-          <h2>{volume.title} <span aria-hidden="true">↗</span></h2>
-          <p>{volume.focus}</p>
-        </a>
+        <a href={`${SITE.base}/textbooks/volumes/${volume.id}/`}>{shortVol[volume.id]}</a>
       ))}
+    </nav>
+    <OfficialTextbooks />
+    <div class="filter-chips textbook-views no-print" role="group" aria-label="教材单元视图">
+      <button class="filter-chip" id="tab-explorer" type="button" data-textbook-view="grades" aria-pressed="true" aria-controls="grade-cards">卡片分组</button>
+      <button class="filter-chip" id="tab-matrix" type="button" data-textbook-view="matrix" aria-pressed="false" aria-controls="matrix">36 单元紧凑总表</button>
     </div>
-  </section>
-
-  <section class="reference-section" id="matrix" role="tabpanel" aria-labelledby="tab-matrix" tabindex="0" hidden>
-    <div class="reference-heading-line">
-      <h2 id="matrix-heading">教材单元与真题</h2>
-      <span class="reference-note tabular" id="tb-count" role="status">{allUnits.length} 个单元</span>
+    <div id="grade-cards">
+      <TextbookReorgMap />
     </div>
-    <p class="reference-note">每单元一则真题例题，选题依据见<a href={teachingResearchHref}>教材与真题对读</a>。</p>
 
-    <div class="tb-controls">
-      <div class="tb-row">
-        <div class="tb-group" role="group" aria-label="按册次筛选单元">
-          <button type="button" class="tb-btn is-active" data-tb-vol="all">全部六册 ({allUnits.length})</button>
-          {volumes.map((v) => (
-            <button type="button" class="tb-btn" data-tb-vol={v.id}>{shortVol[v.id]}</button>
-          ))}
+    <section class="reference-section" id="matrix" hidden>
+      <div class="reference-heading-line">
+        <h2 id="matrix-heading">教材单元与真题</h2>
+        <span class="reference-note tabular" id="tb-count" role="status">{allUnits.length} 个单元</span>
+      </div>
+      <p class="reference-note">每单元一则真题例题，选题依据见<a href={teachingResearchHref}>教材与真题对读</a>。</p>
+
+      <div class="tb-controls">
+        <div class="tb-row">
+          <div class="tb-group" role="group" aria-label="按册次筛选单元">
+            <button type="button" class="tb-btn is-active" data-tb-vol="all">全部六册 ({allUnits.length})</button>
+            {volumes.map((v) => (
+              <button type="button" class="tb-btn" data-tb-vol={v.id}>{shortVol[v.id]}</button>
+            ))}
+          </div>
+          <div class="tb-search-wrap">
+            <label for="tb-search" class="visually-hidden">搜索课文、写作专题或真题题型</label>
+            <input id="tb-search" type="search" class="tb-search" placeholder="搜课文、写作专题或题型" />
+            <button type="button" class="btn btn--sm" id="tb-reset" hidden>重置</button>
+          </div>
         </div>
-        <div class="tb-search-wrap">
-          <label for="tb-search" class="visually-hidden">搜索课文、写作专题或真题题型</label>
-          <input id="tb-search" type="search" class="tb-search" placeholder="搜课文、写作专题或题型" />
-          <button type="button" class="btn btn--sm" id="tb-reset" hidden>重置</button>
+
+        <div class="tb-row tb-row--sub">
+          <div class="tb-group tb-group--chips" role="group" aria-label="按关联真题板块筛选">
+            <button type="button" class="tb-chip is-active" data-tb-group="all">全部关联题型</button>
+            {typeGroups.map((g) => (
+              <button type="button" class="tb-chip" data-tb-group={g}>{g}</button>
+            ))}
+          </div>
         </div>
       </div>
 
-      <div class="tb-row tb-row--sub">
-        <div class="tb-group tb-group--chips" role="group" aria-label="按关联真题板块筛选">
-          <button type="button" class="tb-chip is-active" data-tb-group="all">全部关联题型</button>
-          {typeGroups.map((g) => (
-            <button type="button" class="tb-chip" data-tb-group={g}>{g}</button>
-          ))}
-        </div>
-      </div>
-    </div>
-
-    <div class="reference-table" tabindex="0" role="region" aria-labelledby="matrix-heading">
-      <table id="tb-matrix-table" data-external-filter="true">
-        <caption class="visually-hidden">统编初中语文七上至九下 36 个单元课文、写作专题与山西中考真题对照表</caption>
-        <thead>
-          <tr>
-            <th scope="col">册次与单元</th>
-            <th scope="col">单元主题与核心选文</th>
-            <th scope="col">写作专题</th>
-            <th scope="col">对应山西真题与题型</th>
-          </tr>
-        </thead>
-        <tbody>
-          {allUnits.map((u) => (
-            <tr data-tb-row data-vol={u.vid} data-group={u.typeGroup} data-search={u.search}>
-              <th scope="row">
-                <a href={u.unitHref}>{u.unitLabel}</a>
-              </th>
-              <td class="tb-texts-cell">
-                <strong>{u.title}</strong>
-                <div class="tb-texts-sub">{u.texts}</div>
-              </td>
-              <td class="tb-writing-cell">{u.writing}</td>
-              <td class="tb-exam-cell">
-                <a class="tb-q-link tabular" href={questionHref(u.year, u.question)}>{u.year} · {questionLabel(u.question)}</a>
-                <span class="unit-relation">{u.relation}</span>
-                <a class="tb-type-link" href={typeHref(u.typeId)}>{u.typeTitle}</a>
-              </td>
+      <div class="reference-table" tabindex="0" role="region" aria-labelledby="matrix-heading">
+        <table id="tb-matrix-table" data-external-filter="true">
+          <caption class="visually-hidden">统编初中语文七上至九下 36 个单元课文、写作专题与山西中考真题对照表</caption>
+          <thead>
+            <tr>
+              <th scope="col">册次与单元</th>
+              <th scope="col">单元主题与核心选文</th>
+              <th scope="col">写作专题</th>
+              <th scope="col">对应山西真题与题型</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            {allUnits.map((u) => (
+              <tr data-tb-row data-vol={u.vid} data-group={u.typeGroup} data-search={u.search}>
+                <th scope="row">
+                  <a href={u.unitHref}>{u.unitLabel}</a>
+                </th>
+                <td class="tb-texts-cell">
+                  <strong>{u.title}</strong>
+                  <div class="tb-texts-sub">{u.texts}</div>
+                </td>
+                <td class="tb-writing-cell">{u.writing}</td>
+                <td class="tb-exam-cell">
+                  <a class="tb-q-link tabular" href={questionHref(u.year, u.question)}>{u.year} · {questionLabel(u.question)}</a>
+                  <span class="unit-relation">{u.relation}</span>
+                  <a class="tb-type-link" href={typeHref(u.typeId)}>{u.typeTitle}</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
   </section>
+
+  <div id="classics" role="tabpanel" aria-labelledby="tab-classics" tabindex="0" hidden>
+    <ClassicNotesLibrary />
+  </div>
 
   <div id="lessons" role="tabpanel" aria-labelledby="tab-lessons" tabindex="0" hidden>
     <section class="reference-section" id="lesson-catalog">
@@ -197,14 +208,6 @@ const typeGroups = [...new Set(allUnits.map((u) => u.typeGroup))];
 </ResearchReferenceLayout>
 
 <style>
-  .volume-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(0.8rem, 2vw, 1.35rem); }
-  .volume-entry { display: block; padding: 1.15rem; border: 1px solid var(--rule); border-block-start: 2px solid var(--rule-strong); border-radius: var(--radius-sm); text-decoration: none; background: var(--surface); transition: border-color 0.15s, background-color 0.15s; }
-  .volume-entry:hover { border-block-start-color: var(--accent); background: var(--surface-hover); }
-  .volume-entry > span { color: var(--ink-secondary); font-size: 0.78rem; }
-  .volume-entry h2 { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; font: 700 clamp(1.25rem, 2.25vw, 1.55rem)/1.38 var(--font-serif); margin: 0.4rem 0; }
-  .volume-entry h2 span { color: var(--accent); font-size: 0.92rem; }
-  .volume-entry p { margin: 0; color: var(--ink-secondary); font-size: 0.88rem; }
-
   .tb-controls {
     padding-block: 0.8rem;
     border-block: 1px solid var(--rule-strong);
@@ -301,9 +304,6 @@ const typeGroups = [...new Set(allUnits.map((u) => u.typeGroup))];
   .proof-grid.is-quiz .proof-item:not(.is-revealed) .proof-new { color: transparent; background: var(--bg-muted); user-select: none; }
   .proof-grid.is-quiz .proof-item:not(.is-revealed) .proof-reveal::after { content: "点击核对"; margin-inline-start: 0.5rem; font-size: 0.76rem; font-weight: 600; color: var(--accent); }
 
-  @media (max-width: 53rem) {
-    .volume-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
   @media (max-width: 40rem) {
     #matrix :global(.reference-heading-line) {
       flex-direction: column;
@@ -314,7 +314,7 @@ const typeGroups = [...new Set(allUnits.map((u) => u.typeGroup))];
     .tb-search-wrap { max-inline-size: none; flex: 1 1 100%; }
   }
   @media (max-width: 33rem) {
-    .volume-grid, .proof-grid { grid-template-columns: 1fr; }
+    .proof-grid { grid-template-columns: 1fr; }
     .proof-tools { flex-wrap: wrap; }
   }
 </style>
@@ -402,4 +402,39 @@ const typeGroups = [...new Set(allUnits.map((u) => u.typeGroup))];
       });
     });
   })();
+</script>
+
+<script>
+  import { linkedTarget } from '../../scripts/reference-controls';
+
+  const grades = document.getElementById('grades')!;
+  const cards = document.getElementById('grade-cards')!;
+  const matrix = document.getElementById('matrix')!;
+  const buttons = grades.querySelectorAll<HTMLButtonElement>('[data-textbook-view]');
+
+  function showMatrix(enabled: boolean) {
+    cards.hidden = enabled;
+    matrix.hidden = !enabled;
+    for (const button of buttons) button.setAttribute('aria-pressed', String((button.dataset.textbookView === 'matrix') === enabled));
+  }
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const enabled = button.dataset.textbookView === 'matrix';
+      showMatrix(enabled);
+      const hash = enabled ? '#matrix' : '#grades';
+      if (location.hash !== hash) history.pushState(null, '', hash);
+    });
+  }
+
+  function revealView(target: HTMLElement | null) {
+    if (target && grades.contains(target)) showMatrix(matrix.contains(target) || target.id === 'tab-matrix');
+    else if (!location.hash) showMatrix(false);
+  }
+
+  grades.addEventListener('section-anchor', (event) => {
+    if (event.target instanceof HTMLElement) revealView(event.target);
+  });
+  window.addEventListener('hashchange', () => revealView(linkedTarget()));
+  revealView(linkedTarget());
 </script>

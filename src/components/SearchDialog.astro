@@ -634,18 +634,22 @@ const hotQueries = [
     }
 
     function matchKnowledge(raw, index) {
-      const tokens = normalizeQuery(raw).toLowerCase().split(/[\s《》〈〉·]+/).filter(Boolean);
+      const tokens = normalizeQuery(raw).toLowerCase().split(/[\p{P}\s]+/u).filter(Boolean);
       const phrase = tokens.join('');
-      if (phrase.length < 2) return [];
+      if (!phrase.length) return [];
 
-      const compact = (value) => normalizeQuery(value).toLowerCase().replace(/[\s《》〈〉·]/g, '');
+      const compact = (value) => normalizeQuery(value).toLowerCase().replace(/[\p{P}\s]+/gu, '');
       return index
         .map((item) => {
           const names = [item.title, ...item.aliases].map(compact);
           let score = 0;
-          if (names.includes(phrase)) score = 3;
-          else if (names.some((name) => name.startsWith(phrase))) score = 2;
-          else if (names.some((name) => tokens.every((token) => name.includes(token)))) score = 1;
+          if (names[0] === phrase) score = 5;
+          else if (names.includes(phrase)) score = 4;
+          else if (phrase.length >= 2) {
+            if (names.some((name) => name.startsWith(phrase))) score = 3;
+            else if (names.some((name) => tokens.every((token) => name.includes(token)))) score = 2;
+            else if (tokens.every((token) => compact(item.keywords || '').includes(token))) score = 1;
+          }
           return { item, score, tokens };
         })
         .filter((match) => match.score > 0)

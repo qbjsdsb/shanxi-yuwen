@@ -1,0 +1,113 @@
+---
+import { classicNotes, noteHref } from '../data/classics-notes';
+import { particles, realWords, wordAnchor } from '../data/exam-toolkit';
+import RecallAnswer from './RecallAnswer.astro';
+
+const groups = [
+  { title: '多义实词', words: realWords },
+  { title: '常用虚词', words: particles },
+];
+---
+<section id="classical-words" class="reference-section study-library" aria-labelledby="classical-words-heading" data-word-library>
+  <h2 id="classical-words-heading">文言多义词迁移</h2>
+  <p class="reference-note">24 个实词和 6 个虚词。先读课内语境，再代入工具书义项核对；同一个字的解释随句法位置和上下文变化。</p>
+  <form class="study-filters" aria-label="文言实词与虚词检索" data-word-form>
+    <label class="study-search">按词或原句检索
+      <input type="search" name="word-q" placeholder="如：属、故、去、以" />
+    </label>
+    <label class="study-check"><input type="checkbox" name="word-quiz" /> 遮罩自测</label>
+    <button type="reset" class="btn btn--sm">重置</button>
+    <p class="study-count" role="status" data-word-count>30 词</p>
+  </form>
+  <p class="study-empty" data-word-empty hidden>没有匹配的文言词语。</p>
+  {groups.map(({ title, words }, index) => (
+    <section class="word-group" data-word-group aria-labelledby={`word-group-${index}`}>
+      <h3 id={`word-group-${index}`}>{title}</h3>
+      {words.map(([term, usages, method]) => (
+        <details class="study-note" id={wordAnchor(term)} data-word-item data-term={term} data-keywords={[term, ...usages.flatMap(([, line, meaning]) => [line, meaning]), method].join(' ')}>
+          <summary><span class="study-note-title">{term}</span><span class="study-kind">{usages.length} 个语境</span></summary>
+          <div class="study-note-body">
+            <dl class="study-answers">
+              {usages.map(([source, line, meaning]) => {
+                const item = typeof source === 'number'
+                  ? { title: classicNotes.find(({ number }) => number === source)!.title, href: noteHref(source) }
+                  : source;
+                return <div>
+                  <dt><span class="study-context">{line}</span> <a href={item.href}>{item.title}</a></dt>
+                  <dd><RecallAnswer label={`“${term}”在此句的含义`}>{meaning}</RecallAnswer></dd>
+                </div>;
+              })}
+            </dl>
+            <h4>语境辨析</h4>
+            <RecallAnswer label={`“${term}”的辨析方法`}>{method}</RecallAnswer>
+          </div>
+        </details>
+      ))}
+    </section>
+  ))}
+</section>
+
+<script>
+  import { applyRecall, bindRecall, linkedTarget, openDetails, syncQuery, updateQuery } from '../scripts/reference-controls';
+
+  const root = document.querySelector<HTMLElement>('[data-word-library]')!;
+  const form = root.querySelector<HTMLFormElement>('[data-word-form]')!;
+  const search = form.elements.namedItem('word-q') as HTMLInputElement;
+  const quiz = form.elements.namedItem('word-quiz') as HTMLInputElement;
+  const items = Array.from(root.querySelectorAll<HTMLElement>('[data-word-item]'));
+  const groups = Array.from(root.querySelectorAll<HTMLElement>('[data-word-group]'));
+  const count = root.querySelector<HTMLElement>('[data-word-count]')!;
+  const empty = root.querySelector<HTMLElement>('[data-word-empty]')!;
+  bindRecall(root);
+
+  function filter() {
+    const query = search.value.trim().toLowerCase();
+    const tokens = query.split(/\s+/);
+    const exact = items.find((item) => item.dataset.term === query);
+    for (const item of items) {
+      item.hidden = exact ? item !== exact : !tokens.every((token) => item.dataset.keywords?.toLowerCase().includes(token));
+    }
+    for (const group of groups) group.hidden = !group.querySelector('[data-word-item]:not([hidden])');
+    const hits = items.filter((item) => !item.hidden).length;
+    count.textContent = `${hits} / ${items.length} 词`;
+    empty.hidden = hits > 0;
+  }
+
+  function commit() {
+    updateQuery({ 'word-q': search.value.trim(), 'word-quiz': quiz.checked ? '1' : '' });
+    filter();
+  }
+
+  form.addEventListener('submit', (event) => event.preventDefault());
+  search.addEventListener('input', commit);
+  quiz.addEventListener('input', () => {
+    applyRecall(root, quiz.checked);
+    commit();
+  });
+  form.addEventListener('reset', (event) => {
+    event.preventDefault();
+    search.value = '';
+    quiz.checked = false;
+    applyRecall(root, false);
+    commit();
+  });
+
+  syncQuery(() => {
+    const query = new URLSearchParams(location.search);
+    search.value = query.get('word-q') ?? '';
+    quiz.checked = query.get('word-quiz') === '1';
+    applyRecall(root, quiz.checked);
+    filter();
+  });
+
+  root.addEventListener('section-anchor', (event) => {
+    if (!(event.target instanceof HTMLElement) || !event.target.matches('[data-word-item]')) return;
+    if (event.target.hidden) {
+      search.value = '';
+      commit();
+    }
+    openDetails(event.target);
+  });
+  const target = linkedTarget();
+  if (target && root.contains(target)) target.dispatchEvent(new Event('section-anchor', { bubbles: true }));
+</script>

@@ -10,7 +10,9 @@ const { currentPath } = Astro.props;
 function isCurrent(href: string) {
   const path = currentPath.replace(/\/$/, '') + '/';
   if (path.startsWith(`${SITE.base}/lessons/`)) return href === `${SITE.base}/textbooks/`;
-  if (path.startsWith(`${SITE.base}/downloads/`)) return href === `${SITE.base}/briefings/`;
+  if (['briefings', 'downloads'].some((section) => path.startsWith(`${SITE.base}/${section}/`))) {
+    return href === `${SITE.base}/research/`;
+  }
   return path.startsWith(href);
 }
 ---
@@ -103,34 +105,29 @@ function isCurrent(href: string) {
     });
     if (!tabs.length) continue;
 
-    const expand = document.getElementById(list.dataset.tabsExpand ?? '');
-    const expandable = document.getElementById(expand?.getAttribute('aria-controls') ?? '');
     const initial = tabs.find(({ button }) => button.getAttribute('aria-selected') === 'true') ?? tabs[0];
     if (list.dataset.defaultAnchor) defaultPanels.set(list.dataset.defaultAnchor, initial.panel);
-    let active = initial;
 
-    function select(tab: typeof active, showAll = false) {
-      active = tab;
+    function select(tab: typeof initial) {
       for (const item of tabs) {
         const selected = item === tab;
         item.button.setAttribute('aria-selected', String(selected));
         item.button.tabIndex = selected ? 0 : -1;
-        item.panel.hidden = !selected && !(showAll && expandable?.contains(item.panel));
+        item.panel.hidden = !selected;
       }
-      expand?.setAttribute('aria-pressed', String(showAll));
     }
 
-    function navigate(tab: typeof active) {
+    function navigate(tab: typeof initial) {
       select(tab);
       const anchor = tab.button.dataset.tabAnchor ?? tab.panel.id;
       const defaultPanel = defaultPanels.get(anchor);
       if (defaultPanel) revealPanel.get(defaultPanel)?.();
       const hash = `#${anchor}`;
       if (location.hash !== hash) history.pushState(null, '', hash);
+      document.getElementById(anchor)?.dispatchEvent(new Event('section-anchor', { bubbles: true }));
     }
 
     defaultTabs.push(() => select(initial));
-    expand?.addEventListener('click', () => select(active, expand.getAttribute('aria-pressed') !== 'true'));
 
     tabs.forEach((tab, index) => {
       revealPanel.set(tab.panel, () => select(tab));

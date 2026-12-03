@@ -3,6 +3,9 @@ import volumes from '../../data/textbook-studies.json';
 import { dossiers } from '../../data/textbook-dossiers';
 import { SITE } from '../../data/site';
 import { volumeGrades } from '../../data/classics';
+import { noteKeywords, unitClassics } from '../../data/classics-notes';
+import { unitModernNotes } from '../../data/modern-texts';
+import { textbookGrades } from '../../data/textbook-reorg';
 
 export interface UnitIndexEntry {
   vid: string;
@@ -29,7 +32,15 @@ export const GET: APIRoute = () => {
       const textTitles = detail
         ? detail.texts.map(([title]) => title)
         : unit.texts.split(/(?=《)/).filter(Boolean);
+      const key = `${volume.id}-${unit.number}`;
+      const modern = unitModernNotes(volume.id, unit.number);
+      const classics = unitClassics(volume.id, unit.number);
+      const grade = textbookGrades.find(({ tracks }) => tracks.some(({ units }) => units.some((id) => id === key)));
+      const track = grade?.tracks.find(({ units }) => units.some((id) => id === key));
       const kwParts = [
+        grade?.title, track?.title,
+        ...modern.map((note) => note.join(' ')),
+        ...classics.map((note) => [note.title, noteKeywords(note)].join(' ')),
         unit.texts,
         detail ? detail.texts.map(([, reading]) => reading).join(' ') : '',
         detail?.writing?.[1] || '',
@@ -43,7 +54,7 @@ export const GET: APIRoute = () => {
         n: unit.number,
         t: unit.title,
         w: detail?.writing?.[0] || '',
-        tx: textTitles,
+        tx: [...new Set([...textTitles, ...modern.map(([title]) => `《${title}》`), ...classics.map(({ title }) => title)])],
         sn: detail?.question || unit.method,
         u: `${SITE.base}/textbooks/volumes/${volume.id}/#unit-${unit.number}`,
         kw: kwParts.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim(),

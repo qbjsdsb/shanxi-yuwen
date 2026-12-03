@@ -1,0 +1,29 @@
+---
+import ResearchReferenceLayout from '../../layouts/ResearchReferenceLayout.astro';
+import ExamResearchTools from '../../components/ExamResearchTools.astro';
+import { SITE } from '../../data/site';
+
+const tabs = [
+  { id: 'word-lookup', anchor: 'classical-words', label: '文言多义词' },
+  { id: 'books-radar', label: '名著 12 部' },
+  { id: 'language-notes', label: '语法 · 修辞 · 逻辑' },
+  { id: 'themes', label: '八大母题' },
+  { id: 'solo-workbench', label: 'SOLO 短评与配速' },
+];
+---
+<ResearchReferenceLayout
+  title="考点速查"
+  description="文言多义词、名著六年考查、语法修辞逻辑、跨文本母题、SOLO 短评与答题配速。"
+  backHref={SITE.base + '/'}
+  backLabel="首页"
+>
+  <div slot="header" class="section-tabs tools-tabs no-print" role="tablist" aria-label="考点速查" data-section-tabs data-default-anchor="tools">
+    {tabs.map(({ id, anchor, label }, index) => (
+      <button type="button" id={'tab-' + id} role="tab" aria-controls={id} data-tab-anchor={anchor} aria-selected={index === 0} tabindex={index === 0 ? 0 : -1}>
+        {label}
+      </button>
+    ))}
+  </div>
+
+  <ExamResearchTools />
+</ResearchReferenceLayout>

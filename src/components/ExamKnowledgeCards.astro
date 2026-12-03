@@ -1,0 +1,53 @@
+---
+import { languageGroups, themeAnchor, themeLinks, themes, validateToolkit } from '../data/exam-toolkit';
+
+interface Props {
+  kind: 'language' | 'themes';
+}
+const { kind } = Astro.props;
+validateToolkit();
+---
+{kind === 'language' ? (
+  <section class="study-tools" aria-labelledby="language-tool-title">
+    <h3 id="language-tool-title">语法 · 修辞 · 逻辑</h3>
+    <p class="reference-note">从课内例句理解结构，练习 Q8 语境辨析与 Q14 论证检验。语基题的具体考点以当年题面为准。</p>
+    {languageGroups.map(({ title, cards, id }) => (
+      <section aria-labelledby={id} class="word-group">
+        <h4 id={id}>{title}</h4>
+        {cards.map(([topic, example, guide, application], index) => (
+          <details class="study-note" id={`${id}-${index + 1}`}>
+            <summary><span class="study-note-title">{topic}</span></summary>
+            <dl class="study-note-body study-fields">
+              <div><dt>课内例句</dt><dd>{example}</dd></div>
+              <div><dt>判断方法</dt><dd>{guide}</dd></div>
+              <div><dt>山西题型</dt><dd>{application}</dd></div>
+            </dl>
+          </details>
+        ))}
+      </section>
+    ))}
+  </section>
+) : (
+  <section class="study-tools" aria-labelledby="theme-tool-title">
+    <h3 id="theme-tool-title">八大母题群像</h3>
+    <p class="reference-note">打开母题，直达现代文、文言文、古诗词和整本书的对读条目。</p>
+    <div class="theme-list">
+      {themes.map((theme) => (
+        <details class="study-note" id={themeAnchor(theme.id)}>
+          <summary><span class="study-note-title">{theme.title}</span></summary>
+          <div class="study-note-body">
+            <p>{theme.guide}</p>
+            <dl class="study-fields">
+              {themeLinks(theme).map(({ label, items }) => (
+                <div>
+                  <dt>{label}</dt>
+                  <dd><ul class="reference-links">{items.map(({ href, title }) => <li><a href={href}>{title}</a></li>)}</ul></dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </details>
+      ))}
+    </div>
+  </section>
+)}
