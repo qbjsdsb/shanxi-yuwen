@@ -1,0 +1,22 @@
+---
+import { transferReference, type TextTransfer } from '../data/textbook-transfer';
+
+interface Props {
+  transfer: TextTransfer;
+}
+const { transfer } = Astro.props;
+---
+<section class="text-transfer" aria-label="山西中考迁移">
+  <h4>山西中考迁移</h4>
+  <dl class="study-fields">
+    <div><dt>对应板块与题型</dt><dd>{transfer.exam}</dd></div>
+    <div><dt>可迁移实操动作</dt><dd>{transfer.action}</dd></div>
+    <div><dt>考场避坑与表达转化</dt><dd>{transfer.pitfall}</dd></div>
+  </dl>
+  <ul class="reference-links" aria-label="山西真题原题">
+    {transfer.refs.map((ref) => {
+      const { label, title, href } = transferReference(ref);
+      return <li><a href={href}>{label} · {title} →</a></li>;
+    })}
+  </ul>
+</section>

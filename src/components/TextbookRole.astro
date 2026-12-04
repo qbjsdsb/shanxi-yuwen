@@ -1,0 +1,11 @@
+---
+import { roleLabels, type TextRole } from '../data/textbook-architecture';
+
+interface Props {
+  role: TextRole;
+  starred?: boolean;
+  label?: string;
+}
+const { role, starred, label } = Astro.props;
+---
+<span class="textbook-role">{label && label + ' · '}{roleLabels[role]}{starred && role === 'inquiry' ? '（目录 *）' : ''}</span>

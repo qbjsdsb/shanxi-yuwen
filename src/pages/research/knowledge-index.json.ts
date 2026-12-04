@@ -8,6 +8,10 @@ import { languageGroups, languageHref, modernIndex, particles, realWords, themeH
 import { modernHref } from '../../data/modern-texts';
 import { examTypes, typeHref } from '../../data/exam-research';
 import { teachingTopicHref, teachingTopics } from '../../data/teaching-topics';
+import { arrangement, chapterArchitecture, textbooksHref, unitSectionHref, volumeArchitecture, volumeSectionHref } from '../../data/textbook-architecture';
+import { transferKeywords } from '../../data/textbook-transfer';
+import { dossiers } from '../../data/textbook-dossiers';
+import volumes from '../../data/textbook-studies.json';
 
 const typeAliases: Record<string, string[]> = {
   books: ['名著阅读', '名著'],
@@ -16,6 +20,24 @@ const typeAliases: Record<string, string[]> = {
 
 export const GET: APIRoute = () => {
   const entries = [
+    {
+      title: '三年编排总论', category: '教材编排', summary: arrangement[0][1],
+      aliases: arrangement.map(([title]) => title), keywords: arrangement.flat().join(' '), url: textbooksHref + '#arrangement',
+    },
+    ...volumes.flatMap(({ id, title, units }) => {
+      const { revision, bridge, language, exam, milestone, rubrics } = volumeArchitecture[id];
+      return [{
+        title: title + '编排与跨册衔接', category: '教材编排', summary: dossiers[id].sequence,
+        aliases: [volumeGrades[id], milestone], keywords: [revision, ...bridge, language, exam, ...rubrics].join(' '),
+        url: volumeSectionHref(id),
+      }, ...units.map(({ number, title: unitTitle }) => {
+        const { skill, chapterBridge, internalLinks } = chapterArchitecture(id, number);
+        return {
+          title: `${volumeGrades[id]} · 第${number}单元 · ${unitTitle}`, category: '教材编排', summary: chapterBridge,
+          aliases: [skill], keywords: internalLinks, url: unitSectionHref(id, number),
+        };
+      })];
+    }),
     ...[...realWords, ...particles].map(([term, usages, method]) => ({
       title: term,
       category: '文言多义词',
@@ -33,7 +55,7 @@ export const GET: APIRoute = () => {
     }))),
     ...classicNotes.map((note) => ({
       title: note.title,
-      category: note.number <= 60 ? '课标古诗文原文' : '课内拓展原文',
+      category: note.genre,
       summary: note.theme,
       aliases: note.words.map(([word]) => word),
       keywords: `${classicOriginal(note.number)} ${noteKeywords(note)}`,
@@ -42,7 +64,7 @@ export const GET: APIRoute = () => {
     ...modernIndex.map(({ note: [title, theme, method, details, vocabulary, transfer], volume, unit, position }) => ({
       title, category: '现代文精要', summary: `${volumeGrades[volume]} · ${theme}`,
       aliases: vocabulary.replace(/（[^）]+）/g, '').split('、'),
-      keywords: [theme, method, details, vocabulary, transfer].join(' '),
+      keywords: [theme, method, details, vocabulary, transferKeywords(transfer)].join(' '),
       url: modernHref(volume, unit, position),
     })),
     ...books.map((book) => ({

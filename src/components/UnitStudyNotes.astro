@@ -1,8 +1,9 @@
 ---
-import { unitClassics } from '../data/classics-notes';
+import { noteAnchor, noteHref, unitClassics } from '../data/classics-notes';
 import { unitModernNotes } from '../data/modern-texts';
 import ModernTextNotes from './ModernTextNotes.astro';
 import ClassicNotesPanel from './ClassicNotesPanel.astro';
+import TextbookRole from './TextbookRole.astro';
 
 interface Props {
   volume: string;
@@ -24,8 +25,18 @@ const edition = volume === '9b' ? '九下 2018 年版底本（2027 春修订版�
 {classics.length > 0 && (
   <div class="unit-note-group">
     <h3>古诗文精要 <span>{classics.length} 项</span></h3>
-    {classics.map((entry) => (
-      <ClassicNotesPanel {entry} showOriginal={!prefix} prefix={`${prefix}unit-${unit}-`} {edition}
+    {classics.map((entry) => prefix ? (
+      <div class="classic-summary-card" id={`${prefix}unit-${unit}-${noteAnchor(entry.number)}`}>
+        <div><a href={noteHref(entry.number)}><strong>{entry.title}</strong></a>
+          <TextbookRole role={entry.role} starred={entry.starred} />
+          <span class="study-status">{entry.examStatusLabel}</span>
+        </div>
+        <p>{entry.theme}</p>
+        <p>{entry.transfer.action}</p>
+        <a class="text-link" href={noteHref(entry.number)}>到{entry.genre}馆读原文与详解 →</a>
+      </div>
+    ) : (
+      <ClassicNotesPanel {entry} role={entry.role} starred={entry.starred} prefix={`unit-${unit}-`} {edition}
         context={entry.number === 43 ? volume === '8a'
           ? '本单元合读《得道多助，失道寡助》《富贵不能淫》《生于忧患，死于安乐》。'
           : '本单元学习《鱼我所欲也》。' : undefined} />

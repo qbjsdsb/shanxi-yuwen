@@ -54,6 +54,7 @@ export function bindRecall(root: HTMLElement) {
 }
 
 export function setChoice(field: RadioNodeList, value: string) {
-  field.value = Array.from(field).some((item) => item instanceof HTMLInputElement && item.value === value)
-    ? value : '';
+  const radios = Array.from(field).filter((item): item is HTMLInputElement => item instanceof HTMLInputElement);
+  const selected = radios.find((radio) => radio.value === value) ?? radios.find((radio) => radio.value === '');
+  for (const radio of radios) radio.checked = radio === selected;
 }

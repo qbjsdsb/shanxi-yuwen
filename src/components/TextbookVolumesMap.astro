@@ -1,0 +1,228 @@
+---
+import { dossiers, references } from '../data/textbook-dossiers';
+import volumes from '../data/textbook-studies.json';
+import { examBlocks, relevance, reorgUnits, validateReorg, type UnitKey } from '../data/textbook-reorg';
+import { arrangement, chapterArchitecture, validateArchitecture, volumeArchitecture, volumeLabel } from '../data/textbook-architecture';
+import { classicNotes, validateClassics } from '../data/classics-notes';
+import { validateModernTexts } from '../data/modern-texts';
+import { examTypeById, questionHref, questionLabel, typeHref } from '../data/exam-research';
+import { transferReference } from '../data/textbook-transfer';
+import { capabilities } from '../data/textbook-architecture';
+import { SITE } from '../data/site';
+import FilterChoices from './FilterChoices.astro';
+import OfficialTextbooks from './OfficialTextbooks.astro';
+import TextbookChapter from './TextbookChapter.astro';
+import TextbookVolumeEnd from './TextbookVolumeEnd.astro';
+import TextbookVolumeOverview from './TextbookVolumeOverview.astro';
+
+validateReorg();
+validateArchitecture();
+validateModernTexts();
+validateClassics();
+for (const { units, links } of capabilities) {
+  if (new Set(units).size !== units.length || !units.every((unit) => reorgUnits.has(unit as UnitKey))) throw new Error('思维导图能力单元失配');
+  for (const [block, refs] of Object.entries(links)) {
+    if (!refs.every((ref) => transferReference(ref).block === block)) throw new Error(`思维导图例题板块失配 ${block}`);
+  }
+}
+for (const { recitation } of Object.values(volumeArchitecture)) {
+  for (const { number, title } of recitation.flat()) {
+    if (number && !classicNotes.some((entry) => entry.number === number && entry.title === title && entry.genre === '古诗词')) {
+      throw new Error(`课外诵读直链失配 ${title}`);
+    }
+  }
+}
+
+const numbers = ['一', '二', '三', '四', '五', '六'];
+const allUnits = [...reorgUnits].map(([key, unit]) => {
+  const study = dossiers[unit.volume].units[unit.number - 1];
+  return {
+    key, ...unit, writing: study.writing[0],
+    search: `${volumeLabel(unit.volume)} ${unit.label} ${unit.title} ${study.texts.map(([title]) => title).join(' ')} ${study.writing[0]} ${examTypeById.get(unit.type)?.title ?? ''} ${unit.year}`,
+  };
+});
+---
+<div data-volumes-map>
+  <details class="textbook-disclosure textbook-arrangement" id="arrangement">
+    <summary>三年编排总论</summary>
+    <dl class="study-fields">
+      {arrangement.map(([title, detail]) => <div><dt>{title}</dt><dd>{detail}</dd></div>)}
+    </dl>
+    <ul class="reference-links">
+      {['curriculum', 'pep7a', 'integrated', 'writing'].map((key) => <li><a href={references[key].url}>{references[key].title} ↗</a></li>)}
+    </ul>
+  </details>
+  <form class="study-filters textbook-controls no-print" aria-label="六册精读筛选" data-volume-filters>
+    <FilterChoices name="volume" label="册次" options={[[ '', '全部六册' ], ...volumes.map(({ id }) => [id, volumeLabel(id)] as const)]} />
+    <FilterChoices name="strength" label="关联强度" options={[[ '', '全部' ], ...relevance]} />
+    <FilterChoices name="block" label="山西中考板块" options={[[ '', '全部板块' ], ...examBlocks.map((block) => [block, block] as const)]} />
+    <div class="textbook-view-tools">
+      <div class="filter-chips" role="group" aria-label="教材单元视图">
+        <button class="filter-chip" type="button" data-textbook-view="volumes" aria-pressed="true" aria-controls="volume-cards">六册分卷</button>
+        <button class="filter-chip" type="button" data-textbook-view="matrix" aria-pressed="false" aria-controls="matrix">36 单元总表</button>
+      </div>
+      <label class="study-search">搜单元或课文 <input type="search" name="unit-q" /></label>
+      <button type="reset" class="btn btn--sm">重置</button>
+      <span class="reference-note tabular" data-tb-count role="status">36 个单元</span>
+    </div>
+    <div class="textbook-view-tools">
+      <OfficialTextbooks />
+      <a class="text-link" href={SITE.base + '/textbooks/#mindmap'}>课本全景思维导图 →</a>
+    </div>
+  </form>
+  <p class="study-empty" data-volumes-empty hidden>当前条件没有匹配单元。</p>
+  <div id="volume-cards">
+    {volumes.map((volume, index) => (
+      <section class="textbook-volume" id={'volume-' + volume.id} data-volume-card={volume.id} aria-labelledby={'volume-title-' + volume.id}>
+        {index % 2 === 0 && <span id={'grade-' + (7 + index / 2)}></span>}
+        <header class="grade-heading">
+          <div>
+            <h2 id={'volume-title-' + volume.id}>{volume.title}</h2>
+            <p>{dossiers[volume.id].edition} · {volumeArchitecture[volume.id].milestone}</p>
+          </div>
+          <a class="text-link" href={`${SITE.base}/textbooks/volumes/${volume.id}/`}>分册详研与打印 →</a>
+        </header>
+        <details class="textbook-disclosure" id={volume.id === '9a' ? 'grade-9-writing' : undefined}>
+          <summary>全册编排与跨册衔接</summary>
+          <TextbookVolumeOverview volume={volume.id} />
+        </details>
+        <nav class="chapter-sequence" aria-label={volume.title + '六章能力链'}>
+          {volume.units.map(({ number }) => (
+            <a href={`#reorg-${volume.id}-${number}`} data-chapter-jump={`${volume.id}-${number}`}>
+              <span>U{number}</span> {chapterArchitecture(volume.id, number).skill}
+            </a>
+          ))}
+        </nav>
+        <div class="textbook-chapters">
+          {allUnits.filter((unit) => unit.volume === volume.id).map((unit) => (
+            <details class="grade-unit" id={'reorg-' + unit.key} data-volume-unit={unit.key}>
+              <summary><strong>第{numbers[unit.number - 1]}单元 · {unit.title}</strong>
+                <span class="study-status">{unit.strengthLabel}</span>
+                <span class="chapter-skill">{chapterArchitecture(volume.id, unit.number).skill}</span>
+              </summary>
+              <TextbookChapter volume={volume.id} unit={unit.number} prefix={`reorg-${volume.id}-`} />
+            </details>
+          ))}
+        </div>
+        <TextbookVolumeEnd volume={volume.id} />
+      </section>
+    ))}
+  </div>
+  <section class="reference-section" id="matrix" hidden>
+    <h2 id="matrix-heading">36 单元总表</h2>
+    <div class="reference-table" tabindex="0" role="region" aria-labelledby="matrix-heading">
+      <table data-no-enhance="1" data-external-filter="true">
+        <thead><tr><th scope="col">册次与单元</th><th scope="col">主题与核心选文</th><th scope="col">写作与实践</th><th scope="col">山西真题</th></tr></thead>
+        <tbody>
+          {allUnits.map((unit) => (
+            <tr data-matrix-unit={unit.key} data-volume={unit.volume} data-strength={unit.strength} data-blocks={unit.blocks.join(' ')} data-search={unit.search}>
+              <th scope="row"><a href={'#reorg-' + unit.key}>{unit.label}</a></th>
+              <td><strong>{unit.title}</strong><div>{unit.texts}</div></td>
+              <td>{unit.writing}</td>
+              <td><a href={questionHref(unit.year, unit.question)}>{unit.year} 年 {questionLabel(unit.question)}</a>
+                <div>{unit.blocks.join(' · ')} · {unit.strengthLabel}</div>
+                <a href={typeHref(unit.type)}>{examTypeById.get(unit.type)?.title}</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+  import { linkedTarget, openDetails, setChoice, syncQuery, updateQuery } from '../scripts/reference-controls';
+
+  const root = document.querySelector<HTMLElement>('[data-volumes-map]')!;
+  const form = root.querySelector<HTMLFormElement>('[data-volume-filters]')!;
+  const volume = form.elements.namedItem('volume') as RadioNodeList;
+  const strength = form.elements.namedItem('strength') as RadioNodeList;
+  const block = form.elements.namedItem('block') as RadioNodeList;
+  const search = form.elements.namedItem('unit-q') as HTMLInputElement;
+  const count = root.querySelector('[data-tb-count]')!;
+  const empty = root.querySelector<HTMLElement>('[data-volumes-empty]')!;
+  const cards = root.querySelectorAll<HTMLElement>('[data-volume-card]');
+  const tree = document.getElementById('volume-cards')!;
+  const matrix = document.getElementById('matrix')!;
+  const views = root.querySelectorAll<HTMLButtonElement>('[data-textbook-view]');
+  const rows = Array.from(root.querySelectorAll<HTMLTableRowElement>('[data-matrix-unit]'), (row) => {
+    const key = row.dataset.matrixUnit!;
+    return { row, unit: document.getElementById('reorg-' + key)!, jump: root.querySelector<HTMLElement>(`[data-chapter-jump="${key}"]`)! };
+  });
+
+  function filter() {
+    const tokens = search.value.trim().toLowerCase().split(/\s+/);
+    let shown = 0;
+    for (const { row, unit, jump } of rows) {
+      const dataset = row.dataset;
+      const visible = (!volume.value || dataset.volume === volume.value) && (!strength.value || dataset.strength === strength.value) &&
+        (!block.value || dataset.blocks?.split(' ').includes(block.value)) &&
+        tokens.every((token) => dataset.search?.toLowerCase().includes(token));
+      row.hidden = unit.hidden = !visible;
+      jump.toggleAttribute('data-filtered', !visible);
+      if (visible) shown++;
+    }
+    for (const card of cards) card.hidden = !card.querySelector('[data-volume-unit]:not([hidden])');
+    count.textContent = `${shown} / ${rows.length} 个单元`;
+    empty.hidden = shown > 0;
+  }
+
+  function commit() {
+    updateQuery({ volume: volume.value, strength: strength.value, block: block.value, 'unit-q': search.value.trim() });
+    filter();
+  }
+
+  function showMatrix(enabled: boolean) {
+    tree.hidden = enabled;
+    matrix.hidden = !enabled;
+    views.forEach((button) => button.setAttribute('aria-pressed', String((button.dataset.textbookView === 'matrix') === enabled)));
+  }
+
+  function reveal(target: HTMLElement | null) {
+    const showTable = Boolean(target && matrix.contains(target));
+    if (target && !root.contains(target) && target.id !== 'volumes') return;
+    showMatrix(showTable);
+    const targetCard = target?.closest<HTMLElement>('[data-volume-card]');
+    const targetUnit = target?.closest<HTMLElement>('[data-volume-unit]');
+    if (targetCard?.hidden || targetUnit?.hidden) {
+      setChoice(volume, targetCard?.dataset.volumeCard ?? '');
+      setChoice(strength, '');
+      setChoice(block, '');
+      search.value = '';
+      commit();
+    }
+    if (target && targetCard) openDetails(target);
+  }
+
+  form.addEventListener('submit', (event) => event.preventDefault());
+  form.addEventListener('input', commit);
+  form.addEventListener('reset', (event) => {
+    event.preventDefault();
+    [volume, strength, block].forEach((choice) => setChoice(choice, ''));
+    search.value = '';
+    commit();
+  });
+
+  for (const button of views) {
+    button.addEventListener('click', () => {
+      const enabled = button.dataset.textbookView === 'matrix';
+      showMatrix(enabled);
+      const hash = enabled ? '#matrix' : '#volumes';
+      if (location.hash !== hash) history.pushState(null, '', hash);
+    });
+  }
+
+  syncQuery(() => {
+    const query = new URLSearchParams(location.search);
+    setChoice(volume, query.get('volume') ?? '');
+    setChoice(strength, query.get('strength') ?? '');
+    setChoice(block, query.get('block') ?? '');
+    search.value = query.get('unit-q') ?? '';
+    filter();
+    reveal(linkedTarget());
+  });
+  root.closest('#volumes')?.addEventListener('section-anchor', (event) => {
+    if (event.target instanceof HTMLElement) reveal(event.target);
+  });
+  window.addEventListener('hashchange', () => reveal(linkedTarget()));
+</script>

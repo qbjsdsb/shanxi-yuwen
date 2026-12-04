@@ -1,0 +1,72 @@
+---
+import { chapterArchitecture, chapterLessons } from '../data/textbook-architecture';
+import { dossiers, references } from '../data/textbook-dossiers';
+import { examTypeById, questionHref, questionLabel, typeHref } from '../data/exam-research';
+import { teachingTopicHref, teachingTopics } from '../data/teaching-topics';
+import { reorgUnits, type UnitKey } from '../data/textbook-reorg';
+import TextbookRole from './TextbookRole.astro';
+import UnitStudyNotes from './UnitStudyNotes.astro';
+
+interface Props {
+  volume: string;
+  unit: number;
+  prefix?: string;
+}
+const { volume, unit, prefix } = Astro.props;
+const key = `${volume}-${unit}` as UnitKey;
+const detail = dossiers[volume].units[unit - 1];
+const metadata = reorgUnits.get(key)!;
+const { chapterBridge, internalLinks } = chapterArchitecture(volume, unit);
+const lessons = chapterLessons(volume, unit);
+const topics = teachingTopics.filter((topic) => topic.units.includes(key));
+const sourceHref = (name: string) => (prefix ? metadata.href.split('#')[0] : '') + '#source-' + name;
+---
+<div class="textbook-chapter-body">
+  <p class="reference-note">{metadata.blocks.join(' · ')}</p>
+  <p class="chapter-question">{detail.question}</p>
+  <dl class="study-fields">
+    <div><dt>章间衔接</dt><dd>{chapterBridge}</dd></div>
+    <div><dt>章内咬合</dt><dd>{internalLinks}</dd></div>
+    <div><dt>读写任务</dt><dd>{metadata.method} {metadata.product}</dd></div>
+  </dl>
+  <section class="chapter-readings">
+    <h3>选文分工与细读</h3>
+    <dl class="study-fields">
+      {lessons.map(({ title, reading, roles }) => (
+        <div>
+          <dt>{title}</dt>
+          <dd>
+            <div class="classic-roles">{roles.map((entry) =>
+              <TextbookRole role={entry.role} starred={entry.starred} label={entry.title} />)}</div>
+            {reading}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+  <div class="chapter-lesson-grid">
+    <section>
+      <h3>课堂步骤</h3>
+      <ol>{detail.steps.map((step) => <li>{step}</li>)}</ol>
+    </section>
+    <section>
+      <h3>{detail.writing[0]}</h3>
+      <p>{detail.writing[1]}</p>
+      <dl class="study-fields">
+        <div><dt>常见误判</dt><dd>{detail.assessment[0]}</dd></div>
+        <div><dt>达成证据</dt><dd>{detail.assessment[1]}</dd></div>
+      </dl>
+    </section>
+  </div>
+  <UnitStudyNotes {volume} {unit} {prefix} />
+  <ul class="reference-links" aria-label="山西真题与教研对读">
+    <li><a href={questionHref(metadata.year, metadata.question)}>{metadata.year} 年 {questionLabel(metadata.question)} · {metadata.relation}</a></li>
+    <li><a href={typeHref(metadata.type)}>{examTypeById.get(metadata.type)?.title}</a></li>
+    {metadata.direct && (metadata.direct.year !== metadata.year || metadata.direct.question !== metadata.question) && (
+      <li><a href={questionHref(metadata.direct.year, metadata.direct.question)}>{metadata.direct.year} 年 {questionLabel(metadata.direct.question)} · 原篇入题</a></li>
+    )}
+    {topics.map((topic) => <li><a href={teachingTopicHref(topic)}>{topic.title}</a></li>)}
+    {detail.references?.map((key) => <li><a href={sourceHref(key)}>{references[key].title.split('《')[0].replace(/ · $/, '') || '教研案例'}</a></li>)}
+    {prefix && <li><a href={metadata.href}>分册详研与打印 →</a></li>}
+  </ul>
+</div>

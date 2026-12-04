@@ -47,8 +47,11 @@ export function validateClassicTexts(numbers: number[]) {
   if (!classicTexts.get(31)?.edition?.includes('词人（苏轼）')) throw new Error('《水调歌头》题注不符');
 }
 
-export function annotateOriginal(body: string, words: readonly (readonly [string, string, ...unknown[]])[]) {
+type HighlightWords = readonly (readonly [string, string, ...unknown[]])[];
+
+function annotateOriginal(body: string, words: HighlightWords, seen: Set<number>) {
   const spans = words.flatMap(([term, context], index) => {
+    if (seen.has(index)) return [];
     const contextStart = body.indexOf(context);
     const offset = context.indexOf(term);
     return contextStart < 0 || offset < 0 ? [] : [{ start: contextStart + offset, term, index }];
@@ -58,8 +61,20 @@ export function annotateOriginal(body: string, words: readonly (readonly [string
   for (const { start, term, index } of spans) {
     if (start < cursor) continue;
     parts.push({ value: body.slice(cursor, start) }, { value: term, word: index });
+    seen.add(index);
     cursor = start + term.length;
   }
   parts.push({ value: body.slice(cursor) });
   return parts;
+}
+
+export function annotatedClassic(number: number, title: string, words: HighlightWords) {
+  const original = classicTexts.get(number)!;
+  const seen = new Set<number>();
+  const annotatedTitle = words.some(([, context]) => context === title) ? annotateOriginal(title, words, seen) : undefined;
+  const sections = original.sections.map((section) => ({
+    title: section.title,
+    lines: section.text.split('\n').map((line) => annotateOriginal(line, words, seen)),
+  }));
+  return { annotatedTitle, sections, seen };
 }

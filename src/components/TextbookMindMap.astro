@@ -1,0 +1,370 @@
+---
+import { classicHref } from '../data/classics';
+import { classicNotes } from '../data/classics-notes';
+import { modernHref, unitModernNotes } from '../data/modern-texts';
+import { examPapers, questionHref, questionLabel } from '../data/exam-research';
+import { activityUnits, arrangement, capabilities, chapterArchitecture, chapterLessons, mapGrades, unitSectionHref,
+  volumeArchitecture, volumeLabel, volumeSectionHref } from '../data/textbook-architecture';
+import { dossiers } from '../data/textbook-dossiers';
+import volumes from '../data/textbook-studies.json';
+import { reorgUnits, type UnitKey } from '../data/textbook-reorg';
+import { transferReference } from '../data/textbook-transfer';
+import TextbookMapDiagram from './TextbookMapDiagram.astro';
+import TextbookRole from './TextbookRole.astro';
+
+const sections = examPapers.at(-1)!.sections;
+const views = [['overview', '三年六册'], ['chapter', '单册六章'], ['transfer', '中考 120 分']] as const;
+const branches = [
+  ['guide', '教读授法'], ['independent', '自读 * 验证'], ['write', '写作与实践'], ['exam', '山西真题'],
+] as const;
+const volumeX = 568;
+const mapY = [40, 102, 165, 228, 291, 353];
+const rootNode = { id: 'root', title: '双线组元', sub: '人文主题 × 语文要素', x: 101, y: 196, width: 172 };
+const panoramaNodes = [rootNode, ...mapGrades.flatMap((grade, index) => {
+  const y = (mapY[index * 2] + mapY[index * 2 + 1]) / 2;
+  return [
+    { id: 'g' + index, title: grade.label, sub: grade.detail, x: 321, y, width: 170, depth: 1 },
+    ...grade.volumes.map((volume, offset) => ({
+      id: volume, title: volumeLabel(volume), sub: volumeArchitecture[volume].milestone,
+      x: volumeX, y: mapY[index * 2 + offset], width: 186, depth: 2,
+    })),
+  ];
+})];
+
+const curve = (x1: number, y1: number, x2: number, y2: number) => {
+  const mid = (x1 + x2) / 2;
+  return `M${x1} ${y1} C${mid} ${y1} ${mid} ${y2} ${x2} ${y2}`;
+};
+
+const panoramaEdges = mapGrades.flatMap((grade, index) => {
+  const y = (mapY[index * 2] + mapY[index * 2 + 1]) / 2;
+  const id = 'g' + index;
+  return [
+    { from: 'root', to: id, path: curve(187, 196, 236, y) },
+    ...grade.volumes.map((volume, offset) => ({ from: id, to: volume, path: curve(406, y, 475, mapY[index * 2 + offset]) })),
+  ];
+}).concat(volumes.slice(1).map(({ id }, index) => ({
+  from: volumes[index].id, to: id, kind: 'bridge',
+  path: `M661 ${mapY[index]} C745 ${mapY[index]} 745 ${mapY[index + 1]} 663 ${mapY[index + 1]}`,
+})));
+
+function chapterDiagram(volume: (typeof volumes)[number]) {
+  const nodes = [];
+  const edges = [];
+  for (const { number } of volume.units) {
+    const x = 68 + (number - 1) * 124;
+    const main = 'u' + number;
+    const inquiry = activityUnits.has(`${volume.id}-${number}`);
+    const selfRead = chapterLessons(volume.id, number).some(({ roles }) => roles.some(({ starred }) => starred));
+    nodes.push({ id: main, title: chapterArchitecture(volume.id, number).skill, sub: 'U' + number, x, y: 56, width: 96 });
+    if (number < 6) {
+      nodes.push({
+        id: 'bridge' + number, title: '→', label: `U${number} 到 U${number + 1} 的衔接`,
+        kind: 'bridge', x: x + 62, y: 56, width: 26,
+      });
+      edges.push({ from: main, to: 'u' + (number + 1), path: `M${x + 48} 56 H${x + 76}`, kind: 'chain' });
+    }
+    for (const [index, [key, title]] of branches.entries()) {
+      const y = 125 + index * 47;
+      const label = key === 'guide' && inquiry ? '活动·探究' : key === 'independent' && !selfRead ? '独立验证' : title;
+      nodes.push({ id: key + number, title: label, x: x + 9, y, width: 96, depth: 1, parent: main, kind: 'branch' });
+      edges.push({ from: main, to: key + number, path: `M${x - 47} 79 V${y - 8} Q${x - 47} ${y} ${x - 39} ${y}` });
+    }
+  }
+  nodes.push({ id: 'end', title: '整本书与课外诵读', x: 380, y: 329, width: 206, kind: 'end' });
+  for (const { number } of volume.units) {
+    const x = 68 + (number - 1) * 124;
+    edges.push({ from: 'u' + number, to: 'end', kind: 'extension', path: `M${x} 285 Q${x} 295 380 307` });
+  }
+  return { nodes, edges };
+}
+
+const transferNodes = [
+  ...capabilities.map(({ title }, index) => ({ id: 'c' + index, title, x: 143, y: 44 + index * 67, width: 220, kind: 'capability' })),
+  ...sections.map(({ name, score }, index) => ({ id: 'b' + index, title: name, sub: `${score} 分`, x: 610, y: 59 + index * 82, width: 206, kind: 'block' })),
+];
+const transferEdges = capabilities.flatMap(({ links }, index) => sections.flatMap(({ name }, section) => links[name] ? [{
+  from: 'c' + index, to: 'b' + section, path: curve(253, 44 + index * 67, 507, 59 + section * 82),
+}] : []));
+
+type LessonExample = string | number;
+const examples: Record<number, Record<string, LessonExample[]>> = {
+  0: { 古典之美: [51, 42], 现实之思: [43] },
+  1: { 文学之约: ['秋天的怀念', '我爱这土地'], 心灵之旅: ['台阶', '社戏'] },
+  2: { 文学之约: ['从百草园到三味书屋', '有为有不为'], 现实之思: ['最后一次讲演', '不求甚解'], 心灵之旅: ['往事依依', '有为有不为'] },
+  3: { 古典之美: [67, 72], 现实之思: ['中国石拱桥', '怀疑与学问'] },
+  4: { 文学之约: ['小圣施威降大圣', '故乡'], 现实之思: ['在长江源头各拉丹冬', '一滴水经过丽江'], 心灵之旅: ['孤独之旅', '台阶'] },
+};
+const modernExamples = new Map(volumes.flatMap(({ id, units }) => units.flatMap(({ number }) =>
+  unitModernNotes(id, number).map(([title, , , , , transfer], index) => [title, {
+    title, transfer, href: modernHref(id, number, index),
+  }] as const))));
+function getExample(example: LessonExample) {
+  if (typeof example === 'string') {
+    const note = modernExamples.get(example);
+    if (!note) throw new Error(`导图代表课文未找到 ${example}`);
+    return note;
+  }
+  const note = classicNotes[example - 1];
+  if (!note) throw new Error(`导图代表古诗文未找到 ${example}`);
+  return { ...note, href: classicHref(example) };
+}
+const transferRoutes = capabilities.flatMap(({ title, units, links }, capability) =>
+  Object.entries(links).map(([block, refs]) => ({
+    capability, title, block, refs,
+    units: units.filter((key) => reorgUnits.get(key as UnitKey)?.blocks.some((name) => name === block)),
+    examples: examples[capability][block].map(getExample),
+  })));
+if (transferRoutes.some(({ units, examples }) => !units.length || !examples.length)) throw new Error('导图迁移路径缺少单元或代表课文');
+---
+<div class="textbook-mind-map" data-mind-map data-map-view="overview">
+  <header class="mind-map-heading">
+    <h2>课本全景思维导图</h2>
+    <button class="btn btn--sm" type="button" data-map-fullscreen aria-pressed="false">全屏演示</button>
+  </header>
+  <div class="mind-map-controls">
+    <div class="filter-chips mind-map-switch" role="group" aria-label="导图视角">
+      {views.map(([id, label]) => <button class="filter-chip" type="button" data-map-view-button={id}
+        aria-controls={`map-view-${id}`} aria-pressed={id === 'overview'}>{label}</button>)}
+    </div>
+    <div class="filter-chips mind-map-volumes" role="group" aria-label="选择微观导图册次" data-map-volume-picker hidden>
+      {volumes.map(({ id }) => <button class="filter-chip" type="button" data-map-volume-button={id} aria-pressed={id === '7a'}>{volumeLabel(id)}</button>)}
+    </div>
+  </div>
+  <div class="mind-map-view" id="map-view-overview" data-map-panel="overview">
+    <TextbookMapDiagram id="overview" title="三年六册编排与跨册衔接" height={396} nodes={panoramaNodes} edges={panoramaEdges} selected="root" />
+    <div class="mind-map-detail" aria-live="polite">
+      <section data-map-detail="root">
+        <h3>双线组元贯穿三年</h3>
+        <p>{arrangement[0][1]}</p>
+        <p>{arrangement[1][1]}</p>
+        <a class="text-link" href="#arrangement">读三年编排总论 →</a>
+      </section>
+      {mapGrades.map(({ label, detail, volumes: ids }, index) => (
+        <section data-map-detail={'g' + index} hidden>
+          <h3>{label} · {detail}</h3>
+          {ids.map((id) => <p><strong>{volumeLabel(id)}</strong> {dossiers[id].sequence}</p>)}
+        </section>
+      ))}
+      {volumes.map(({ id, title, units }) => (
+        <section data-map-detail={id} hidden>
+          <h3>{title} · {volumeArchitecture[id].milestone}</h3>
+          <p>{dossiers[id].sequence}</p>
+          <p><strong>承上</strong> {volumeArchitecture[id].bridge[0]} <strong>启下</strong> {volumeArchitecture[id].bridge[1]}</p>
+          <ul class="reference-links" aria-label="六章脉络">
+            {units.map(({ number }) => <li><a href={unitSectionHref(id, number)}>U{number} {chapterArchitecture(id, number).skill}</a></li>)}
+          </ul>
+          <dl class="study-fields">
+            <div><dt>写作</dt><dd>{dossiers[id].writing}</dd></div>
+            <div><dt>语法、修辞与逻辑</dt><dd>{volumeArchitecture[id].language}</dd></div>
+            <div><dt>整本书</dt><dd>{dossiers[id].books.map(([title]) => title).join('、')}</dd></div>
+          </dl>
+          <button class="btn btn--sm" type="button" data-map-drill={id}>查看本册六章导图 →</button>
+          <a class="text-link" href={volumeSectionHref(id)}>进入本册精读 →</a>
+        </section>
+      ))}
+    </div>
+  </div>
+  <div class="mind-map-view" id="map-view-chapter" data-map-panel="chapter" hidden>
+    {volumes.map((volume) => {
+      const { id, title, units } = volume;
+      return (
+        <div data-map-volume={id} hidden={id !== '7a'}>
+          <TextbookMapDiagram id={id} title={title + '六章能力链'} height={360} {...chapterDiagram(volume)} selected="u1" />
+          <div class="mind-map-detail" aria-live="polite">
+            {units.map(({ number, title, year, question }) => {
+              const chapter = chapterArchitecture(id, number);
+              const study = dossiers[id].units[number - 1];
+              const lessons = chapterLessons(id, number);
+              return (
+                <section data-map-unit-detail={'u' + number} hidden={number !== 1}>
+                  <h3>U{number} · {title}</h3>
+                  <p><strong>章间衔接</strong> {chapter.chapterBridge}</p>
+                  <p><strong>章内咬合</strong> {chapter.internalLinks}</p>
+                  <ul class="chapter-role-list" data-map-branch-info="guide">
+                    {lessons.map(({ title, roles }) => <li>{title} {roles.map((role) =>
+                      <TextbookRole role={role.role} starred={role.starred} label={role.title} />)}</li>)}
+                  </ul>
+                  <p data-map-branch-info="independent"><strong>迁移检验</strong> {study.assessment[1]}</p>
+                  <p data-map-branch-info="write"><strong>{study.writing[0]}</strong> {study.writing[1]}</p>
+                  <ul class="reference-links" data-map-branch-info="exam">
+                    <li><a href={questionHref(year, question)}>{year} 年 {questionLabel(question)} · 山西真题 →</a></li>
+                  </ul>
+                  <a class="text-link" href={unitSectionHref(id, number)}>进入本章精读 →</a>
+                </section>
+              );
+            })}
+            {units.slice(1).map(({ number, title }, index) => (
+              <section data-map-detail={'bridge' + (index + 1)} hidden>
+                <h3>U{number - 1} → U{number} · {title}</h3>
+                <p>{chapterArchitecture(id, number - 1).chapterBridge}</p>
+                <p>{chapterArchitecture(id, number).chapterBridge}</p>
+                <p>{chapterArchitecture(id, number).internalLinks}</p>
+                <a class="text-link" href={unitSectionHref(id, number)}>进入 U{number} 精读 →</a>
+              </section>
+            ))}
+            <section data-map-detail="end" hidden>
+              <h3>整本书与课外诵读</h3>
+              {dossiers[id].books.map(([title, task]) => <p><strong>{title}</strong> {task}</p>)}
+              <p>{volumeArchitecture[id].recitation.flat().map(({ title }) => title).join('、')}</p>
+              <a class="text-link" href={volumeSectionHref(id)}>查本册书尾任务 →</a>
+            </section>
+          </div>
+        </div>
+      );
+    })}
+  </div>
+  <div class="mind-map-view" id="map-view-transfer" data-map-panel="transfer" hidden>
+    <TextbookMapDiagram id="transfer" title="教材五条能力线与山西中考四板块" height={360} nodes={transferNodes} edges={transferEdges} selected="c0" />
+    <div class="mind-map-detail" aria-live="polite">
+      <h3 data-transfer-heading>{capabilities[0].title}</h3>
+      {transferRoutes.map((route) => (
+        <section class="mind-map-route" data-transfer-from={'c' + route.capability}
+          data-transfer-to={'b' + sections.findIndex(({ name }) => name === route.block)} hidden={route.capability !== 0}>
+          <h4>{route.title} ↔ {route.block}</h4>
+          <ul class="reference-links" aria-label="命中单元">
+            {route.units.map((key) => {
+              const { volume, number, label } = reorgUnits.get(key as UnitKey)!;
+              return <li><a href={unitSectionHref(volume, number)}>{label}</a></li>;
+            })}
+          </ul>
+          {route.examples.map(({ title, transfer, href }) => <p><a href={href}>{title}</a> · {transfer.action}</p>)}
+          <ul class="reference-links" aria-label="山西真题原题">
+            {route.refs.map((ref) => {
+              const { href, label, title } = transferReference(ref);
+              return <li><a href={href}>{label} · {title} →</a></li>;
+            })}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-mind-map]')!;
+  const picker = root.querySelector<HTMLElement>('[data-map-volume-picker]')!;
+  const fullscreen = root.querySelector<HTMLButtonElement>('[data-map-fullscreen]')!;
+  const viewButtons = root.querySelectorAll<HTMLButtonElement>('[data-map-view-button]');
+  const volumeButtons = root.querySelectorAll<HTMLButtonElement>('[data-map-volume-button]');
+  const panels = root.querySelectorAll<HTMLElement>('[data-map-panel]');
+  const volumes = root.querySelectorAll<HTMLElement>('[data-map-volume]');
+  let view = 'overview';
+  let volume = '7a';
+
+  function showView(next: string) {
+    view = next;
+    root.dataset.mapView = view;
+    panels.forEach((panel) => { panel.hidden = panel.dataset.mapPanel !== view; });
+    viewButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.mapViewButton === view)));
+    picker.hidden = view !== 'chapter';
+  }
+
+  function showVolume(next: string) {
+    volume = next;
+    volumes.forEach((panel) => { panel.hidden = panel.dataset.mapVolume !== volume; });
+    volumeButtons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.mapVolumeButton === volume)));
+  }
+
+  function selectNode(button: HTMLButtonElement) {
+    const id = button.dataset.mapNode!;
+    const graph = button.closest<HTMLElement>('[data-diagram]')!;
+    const panel = graph.parentElement!;
+    const nodes = graph.querySelectorAll<HTMLButtonElement>('[data-map-node]');
+    const edges = graph.querySelectorAll<SVGPathElement>('[data-map-edge]');
+    const micro = view === 'chapter';
+    const unitId = button.dataset.mapParent ?? (id.startsWith('bridge') ? 'u' + Number(id.slice(6)) : id);
+    const connected = new Set([id, unitId]);
+    for (const edge of edges) {
+      const { from, to } = edge.dataset;
+      const highlighted = view === 'transfer' ? from === id || to === id : from === unitId || to === unitId;
+      edge.classList.toggle('is-highlighted', highlighted);
+      if (highlighted && (view !== 'chapter' || edge.classList.contains('chain'))) {
+        if (from) connected.add(from);
+        if (to) connected.add(to);
+      }
+    }
+    for (const node of nodes) {
+      const selected = node === button;
+      node.setAttribute('aria-pressed', String(selected));
+      node.classList.toggle('is-related', connected.has(node.dataset.mapNode!) || node.dataset.mapParent === unitId);
+    }
+    panel.querySelectorAll<HTMLElement>('[data-map-detail]').forEach((detail) => { detail.hidden = detail.dataset.mapDetail !== id; });
+    if (micro) {
+      const branch = button.dataset.mapParent ? id.replace(/\d+$/, '') : '';
+      for (const detail of panel.querySelectorAll<HTMLElement>('[data-map-unit-detail]')) {
+        detail.hidden = detail.dataset.mapUnitDetail !== unitId || id.startsWith('bridge');
+        detail.querySelectorAll<HTMLElement>('[data-map-branch-info]').forEach((part) => {
+          part.classList.toggle('is-focused', part.dataset.mapBranchInfo === branch);
+        });
+      }
+    }
+    if (view === 'transfer') {
+      panel.querySelector('[data-transfer-heading]')!.textContent = button.querySelector('strong')!.textContent;
+      for (const detail of panel.querySelectorAll<HTMLElement>('[data-transfer-from]')) {
+        detail.hidden = detail.dataset.transferFrom !== id && detail.dataset.transferTo !== id;
+      }
+    }
+    graph.classList.add('has-selection');
+  }
+
+  root.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element)) return;
+    const node = event.target.closest<HTMLButtonElement>('[data-map-node]');
+    const switcher = event.target.closest<HTMLButtonElement>('[data-map-view-button]');
+    const chooser = event.target.closest<HTMLButtonElement>('[data-map-volume-button]');
+    const drill = event.target.closest<HTMLButtonElement>('[data-map-drill]');
+    if (node) selectNode(node);
+    if (switcher) {
+      showView(switcher.dataset.mapViewButton!);
+      const selection = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-map-node][aria-pressed="true"]'))
+        .find((selected) => !selected.closest('[hidden]'));
+      if (selection) selectNode(selection);
+    }
+    if (chooser || drill) {
+      showVolume((chooser?.dataset.mapVolumeButton ?? drill?.dataset.mapDrill)!);
+      showView('chapter');
+      const selected = root.querySelector<HTMLButtonElement>('[data-map-volume]:not([hidden]) [data-map-node][aria-pressed="true"]');
+      if (selected) selectNode(selected);
+      if (drill) selected?.focus();
+    }
+  });
+
+  function syncFullscreen() {
+    const enabled = document.fullscreenElement === root || root.hasAttribute('data-map-presenting');
+    fullscreen.setAttribute('aria-pressed', String(enabled));
+    fullscreen.textContent = enabled ? '退出全屏' : '全屏演示';
+  }
+
+  fullscreen.addEventListener('click', async () => {
+    if (document.fullscreenElement === root) await document.exitFullscreen();
+    else if (root.hasAttribute('data-map-presenting')) root.removeAttribute('data-map-presenting');
+    else {
+      try {
+        await root.requestFullscreen();
+      } catch {
+        root.setAttribute('data-map-presenting', '');
+      }
+    }
+    syncFullscreen();
+  });
+  document.addEventListener('fullscreenchange', syncFullscreen);
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && root.hasAttribute('data-map-presenting')) {
+      root.removeAttribute('data-map-presenting');
+      syncFullscreen();
+      fullscreen.focus();
+    }
+  });
+
+  for (const link of root.querySelectorAll<HTMLAnchorElement>('a[href]')) {
+    link.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      if (document.fullscreenElement === root) void document.exitFullscreen();
+      root.removeAttribute('data-map-presenting');
+      syncFullscreen();
+    });
+  }
+  const initial = root.querySelector<HTMLButtonElement>('[data-map-node="root"]');
+  if (initial) selectNode(initial);
+</script>

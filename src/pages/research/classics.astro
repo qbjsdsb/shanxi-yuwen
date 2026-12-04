@@ -9,6 +9,8 @@ const words = SITE.base + '/tools/#classical-words';
 const anchors = Object.fromEntries([
   ['#classical-words', words],
   ['#tab-classical-words', words],
+  ['#prose', SITE.base + '/textbooks/#prose'],
+  ['#poetry', SITE.base + '/textbooks/#poetry'],
   ...[...realWords, ...particles].map(([term]) => [`#word-${term}`, wordHref(term)]),
   ...classicNotes.flatMap(({ number }) => [
     [`#classic-${number}`, classicHref(number)],

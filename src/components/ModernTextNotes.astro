@@ -1,6 +1,8 @@
 ---
-import { unitModernNotes } from '../data/modern-texts';
+import { modernRole, unitModernNotes } from '../data/modern-texts';
 import { modernAnchor } from '../data/modern-texts/types';
+import TextbookRole from './TextbookRole.astro';
+import TextTransfer from './TextTransfer.astro';
 
 interface Props {
   volume: string;
@@ -13,13 +15,16 @@ const { volume, unit, prefix = '' } = Astro.props;
   <details class="study-note" id={prefix + modernAnchor(unit, position)}>
     <summary>
       <span class="study-note-title" data-pagefind-weight={prefix ? undefined : "2"}>《{title}》</span>
+      <TextbookRole {...modernRole(volume, unit, title)} />
       <span class="study-note-summary">{theme}</span>
     </summary>
-    <dl class="study-note-body study-fields">
-      <div><dt>结构与写法</dt><dd>{method}</dd></div>
-      <div><dt>关键细节</dt><dd>{details}</dd></div>
-      <div><dt>Q8 易错字词</dt><dd>{vocabulary}</dd></div>
-      <div><dt>中考迁移</dt><dd>{transfer}</dd></div>
-    </dl>
+    <div class="study-note-body">
+      <dl class="study-fields">
+        <div><dt>结构与写法</dt><dd>{method}</dd></div>
+        <div><dt>关键细节</dt><dd>{details}</dd></div>
+        <div><dt>Q8 易错字词</dt><dd>{vocabulary}</dd></div>
+      </dl>
+      <TextTransfer {transfer} />
+    </div>
   </details>
 ))}

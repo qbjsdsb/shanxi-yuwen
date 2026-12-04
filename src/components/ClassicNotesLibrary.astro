@@ -1,72 +1,100 @@
 ---
-import { classicNotes, noteKeywords, validateClassics } from '../data/classics-notes';
-import { annotateOriginal, classicOriginal, classicTexts, validateClassicTexts } from '../data/classics-texts';
+import { classicGalleryId, type ClassicGenre } from '../data/classics';
+import { classicNotes, noteKeywords } from '../data/classics-notes';
+import { classicTopics } from '../data/classics-notes/types';
+import { classicOriginal } from '../data/classics-texts';
+import { typeHref } from '../data/exam-research';
+import { SITE } from '../data/site';
+import { volumeArchitecture, volumeLabel } from '../data/textbook-architecture';
 import ClassicNotesPanel from './ClassicNotesPanel.astro';
 import FilterChoices from './FilterChoices.astro';
 
-validateClassics();
-validateClassicTexts(classicNotes.map(({ number }) => number));
-
-const entries = classicNotes.map((entry) => {
-  const original = classicTexts.get(entry.number)!;
-  const lines = [entry.title, ...original.sections.flatMap(({ text }) => text.split('\n'))];
-  const matches = new Set(lines.flatMap((line) => annotateOriginal(line, entry.words).flatMap(({ word }) => word ?? [])));
-  if (matches.size !== entry.words.length) {
-    const missing = entry.words.filter((_, index) => !matches.has(index)).map(([word]) => word);
-    throw new Error(`古诗文原文重点词未定位 #${entry.number}：${missing.join('、')}`);
-  }
-  const grades = Array.from(new Set(entry.grade.match(/[六七八九](?=[上下])/g) ?? []));
-  return {
-    entry, grades,
-    keywords: `${entry.title} ${entry.author} ${entry.grade} ${classicOriginal(entry.number)} ${noteKeywords(entry)}`,
-  };
-});
+interface Props {
+  genre: ClassicGenre;
+}
+const { genre } = Astro.props;
+const id = classicGalleryId[genre];
+const poetry = genre === '古诗词';
+const entries = classicNotes.filter((note) => note.genre === genre);
+const standardCount = entries.filter(({ number }) => number <= 60).length;
+const grades = [['七', '初一'], ['八', '初二'], ['九', '初三'], ...(!poetry ? [['六', '课标衔接']] : [])];
+const recitation = Object.entries(volumeArchitecture);
+const heading = `${entries.length} ${poetry ? '首' : '篇'}${genre}`;
 ---
-<section class="reference-section study-library" aria-labelledby="classic-library-heading" data-classic-library>
+<section class="reference-section study-library" aria-labelledby={id + '-heading'} data-classic-library={id}>
   <div class="reference-heading-line">
-    <h2 id="classic-library-heading">78 篇古诗文原文</h2>
-    <span class="reference-note tabular" data-library-count role="status">78 项</span>
+    <h2 id={id + '-heading'}>{heading}</h2>
+    <span class="reference-note tabular" data-library-count role="status">{entries.length} 项</span>
   </div>
-  <p class="reference-note">
-    43 首古诗词、35 项文言文，含 <a href="https://www.moe.gov.cn/srcsite/A26/s8001/202204/W020220420582344386456.pdf#page=69">课标推荐背诵 60 项</a>与课内拓展 18 篇。
-  </p>
-  <form class="study-filters classic-filters no-print" aria-label="古诗文筛选" data-library-form>
-    <FilterChoices name="scope" label="范围" options={[[ '', '全部 78' ], ['curriculum', '课标 60'], ['extension', '课内拓展 18']]} />
-    <FilterChoices name="genre" label="体裁" options={[[ '', '全部' ], ['古诗词', '古诗词'], ['文言文', '文言文']]} />
+  <form class="study-filters classic-filters no-print" aria-label={genre + '筛选'} data-library-form>
+    <FilterChoices name="scope" label="范围" options={[[ '', `全部 ${entries.length}` ], ['curriculum', `课标 ${standardCount}`], ['extension', `课内拓展 ${entries.length - standardCount}`]]} />
+    <FilterChoices name="topic" label="题材" options={[[ '', '全部' ], ...classicTopics[genre].map((topic) => [topic, topic] as const)]} />
     <FilterChoices name="status" label="考查" options={[[ '', '全部' ], ['tested', '已考'], ['dictation', '默写／迁移'], ['reading', '阅读／赏析'], ['zero', '未考']]} />
-    <FilterChoices name="grade" label="年级" options={[[ '', '全部' ], ['七', '初一'], ['八', '初二'], ['九', '初三'], ['六', '课标补查']]} />
+    <FilterChoices name="grade" label="年级" options={[[ '', '全部' ], ...grades.map(([grade, label]) => [grade, label] as const)]} />
     <div class="classic-filter-actions">
       <label class="study-search">搜篇目、原文或考点
-        <input type="search" name="classic-q" placeholder="如：抟扶摇、先天下之忧" />
+        <input type="search" name="q" placeholder={poetry ? '如：明月、送别' : '如：抟扶摇、先天下之忧'} />
       </label>
       <button type="reset" class="btn btn--sm">重置</button>
     </div>
   </form>
   <div class="classic-actions no-print">
-    <button type="button" class="btn btn--sm" data-classic-mode="read" aria-pressed="false">纯原文朗读</button>
+    <button type="button" class="btn btn--sm" data-classic-mode="read" aria-pressed="false">{poetry ? '纯诗文朗读' : '纯原文朗读'}</button>
     <button type="button" class="btn btn--sm" data-classic-mode="quiz" aria-pressed="false">遮罩自测</button>
-    <button type="button" class="btn btn--sm" data-classic-print>打印当前筛选背默单</button>
+    <button type="button" class="btn btn--sm" data-classic-print>打印{genre}背默单</button>
+    <a class="text-link" href={poetry ? typeHref('poetry') : SITE.base + '/tools/#classical-words'}>
+      {poetry ? '古诗词赏析真题' : '文言多义词迁移'} →
+    </a>
   </div>
   <p class="study-empty" data-library-empty hidden>当前条件没有匹配篇目。</p>
   <div data-classic-results>
-    {entries.map(({ entry, grades, keywords }) => (
-      <div data-library-item data-number={entry.number} data-scope={entry.number <= 60 ? 'curriculum' : 'extension'}
-        data-status={entry.examStatus} data-tested={String(entry.tested)} data-genre={entry.genre} data-grades={grades.join('')} data-keywords={keywords}>
-        <ClassicNotesPanel {entry} library />
-      </div>
-    ))}
+    {grades.map(([grade, label]) => {
+      const group = entries.filter((entry) => entry.primaryGrade === grade);
+      return (
+        <section class="classic-grade" data-library-grade aria-labelledby={`${id}-grade-${grade}`}>
+          <h3 id={`${id}-grade-${grade}`}>{label} <span class="reference-note" data-grade-count>{group.length} 项</span></h3>
+          {group.map((entry) => (
+            <div data-library-item data-number={entry.number} data-scope={entry.number <= 60 ? 'curriculum' : 'extension'}
+              data-status={entry.examStatus} data-tested={String(entry.tested)} data-topic={entry.topic} data-grade={grade}
+              data-keywords={`${entry.title} ${entry.author} ${entry.grade} ${classicOriginal(entry.number)} ${noteKeywords(entry)}`}>
+              <ClassicNotesPanel {entry} library />
+            </div>
+          ))}
+        </section>
+      );
+    })}
   </div>
-
-  <section class="classic-sheet" aria-labelledby="classic-sheet-title" data-pagefind-ignore="all">
-    <h2 id="classic-sheet-title">古诗文背诵／默写自查单</h2>
-    <p>姓名 __________　日期 __________　共 <span data-sheet-count>78</span> 项</p>
+  {poetry && (
+    <details class="textbook-disclosure" id="poetry-recitation">
+      <summary>六册课外古诗词诵读目录</summary>
+      <p class="reference-note">按教材列出单元后的诵读篇目。已收入本馆的篇目可点开原文详解。</p>
+      {recitation.map(([volume, { recitation: sets }]) => (
+        <div class="recitation-index">
+          <h3>{volumeLabel(volume)}</h3>
+          {sets.map((set, slot) => (
+            <div>
+              <strong>第{slot ? '六' : '三'}单元后</strong>
+              <ul class="reference-links">
+                {set.map(({ title, number }, index) => (
+                  <li id={`recitation-${volume}-${slot + 1}-${index + 1}`}>{number ? <a href={'#classic-' + number}>{title}</a> : title}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      ))}
+    </details>
+  )}
+  <section class="classic-sheet" aria-labelledby={id + '-sheet-title'} data-pagefind-ignore="all">
+    <h2 id={id + '-sheet-title'}>{genre}背诵／默写自查单</h2>
+    <p>姓名 __________　日期 __________　共 <span data-sheet-count>{entries.length}</span> 项</p>
     <table data-no-enhance="1">
       <thead><tr>
         <th scope="col">篇目</th><th scope="col">作者</th><th scope="col">册次</th>
         <th scope="col">六年考查</th><th scope="col">背诵</th><th scope="col">默写</th>
       </tr></thead>
       <tbody>
-        {entries.map(({ entry }) => (
+        {entries.map((entry) => (
           <tr data-sheet-row={entry.number}>
             <th scope="row">{entry.title}</th><td>{entry.author}</td><td>{entry.grade}</td>
             <td>{entry.examStatusLabel}</td><td>□</td><td>□</td>
@@ -80,112 +108,122 @@ const entries = classicNotes.map((entry) => {
 <script>
   import { applyRecall, bindRecall, linkedTarget, openDetails, setChoice, syncQuery, updateQuery } from '../scripts/reference-controls';
 
-  const root = document.querySelector<HTMLElement>('[data-classic-library]')!;
-  const form = root.querySelector<HTMLFormElement>('[data-library-form]')!;
-  const filters = ['scope', 'genre', 'status', 'grade'] as const;
-  const choices = Object.fromEntries(filters.map((name) => [name, form.elements.namedItem(name) as RadioNodeList]));
-  const search = form.elements.namedItem('classic-q') as HTMLInputElement;
-  const items = Array.from(root.querySelectorAll<HTMLElement>('[data-library-item]'));
-  const rows = new Map(Array.from(root.querySelectorAll<HTMLTableRowElement>('[data-sheet-row]')).map((row) => [row.dataset.sheetRow, row]));
-  const count = root.querySelector<HTMLElement>('[data-library-count]')!;
-  const sheetCount = root.querySelector<HTMLElement>('[data-sheet-count]')!;
-  const empty = root.querySelector<HTMLElement>('[data-library-empty]')!;
-  const printButton = root.querySelector<HTMLButtonElement>('[data-classic-print]')!;
-  const modeButtons = root.querySelectorAll<HTMLButtonElement>('[data-classic-mode]');
-  let mode = '';
-
+  const libraries = Array.from(document.querySelectorAll<HTMLElement>('[data-classic-library]'));
   const compact = (value: string) => value.toLowerCase().replace(/[\p{P}\s]/gu, '');
 
-  function filter() {
-    const tokens = search.value.trim().split(/\s+/).map(compact).filter(Boolean);
-    let hits = 0;
-    for (const item of items) {
-      const { scope, genre, status, tested, grades, keywords, number } = item.dataset;
-      const visible = (!choices.scope.value || choices.scope.value === scope) &&
-        (!choices.genre.value || choices.genre.value === genre) &&
-        (!choices.grade.value || grades?.includes(choices.grade.value)) &&
-        (!choices.status.value || (choices.status.value === 'tested' ? tested === 'true' : choices.status.value === status)) &&
-        tokens.every((token) => compact(keywords ?? '').includes(token));
-      item.hidden = rows.get(number)!.hidden = !visible;
-      if (visible) hits++;
+  for (const root of libraries) {
+    const prefix = root.dataset.classicLibrary + '-';
+    const form = root.querySelector<HTMLFormElement>('[data-library-form]')!;
+    const choices = ['scope', 'topic', 'status', 'grade'].map((name) => ({
+      name, field: form.elements.namedItem(name) as RadioNodeList,
+    }));
+    const search = form.elements.namedItem('q') as HTMLInputElement;
+    const groups = Array.from(root.querySelectorAll<HTMLElement>('[data-library-grade]'));
+    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-library-item]'), (node) => ({
+      node, keywords: compact(node.dataset.keywords ?? ''),
+    }));
+    const rows = new Map(Array.from(root.querySelectorAll<HTMLTableRowElement>('[data-sheet-row]')).map((row) => [row.dataset.sheetRow, row]));
+    const count = root.querySelector<HTMLElement>('[data-library-count]')!;
+    const sheetCount = root.querySelector<HTMLElement>('[data-sheet-count]')!;
+    const empty = root.querySelector<HTMLElement>('[data-library-empty]')!;
+    const printButton = root.querySelector<HTMLButtonElement>('[data-classic-print]')!;
+    const modeButtons = root.querySelectorAll<HTMLButtonElement>('[data-classic-mode]');
+    let mode = '';
+
+    function filter() {
+      const tokens = search.value.trim().split(/\s+/).map(compact).filter(Boolean);
+      let hits = 0;
+      for (const { node, keywords } of items) {
+        const visible = choices.every(({ name, field }) =>
+          !field.value || (name === 'status' && field.value === 'tested'
+            ? node.dataset.tested === 'true'
+            : node.dataset[name] === field.value)) && tokens.every((token) => keywords.includes(token));
+        node.hidden = rows.get(node.dataset.number)!.hidden = !visible;
+        if (visible) hits++;
+      }
+      for (const group of groups) {
+        const matches = group.querySelectorAll('[data-library-item]:not([hidden])').length;
+        group.hidden = matches === 0;
+        group.querySelector('[data-grade-count]')!.textContent = `${matches} 项`;
+      }
+      count.textContent = `${hits} / ${items.length} 项`;
+      sheetCount.textContent = String(hits);
+      empty.hidden = hits > 0;
+      printButton.disabled = hits === 0;
     }
-    count.textContent = `${hits} / ${items.length} 项`;
-    sheetCount.textContent = String(hits);
-    empty.hidden = hits > 0;
-    printButton.disabled = hits === 0;
-  }
 
-  function setMode(next: string) {
-    mode = next;
-    root.dataset.classicView = mode;
-    for (const button of modeButtons) button.setAttribute('aria-pressed', String(button.dataset.classicMode === mode));
-    for (const term of root.querySelectorAll<HTMLAnchorElement>('[data-definition]')) {
-      if (mode === 'read') term.removeAttribute('href');
-      else term.href = '#' + term.dataset.definition;
+    function setMode(next: string) {
+      if (root.dataset.classicView === next) return;
+      mode = next;
+      root.dataset.classicView = mode;
+      for (const button of modeButtons) button.setAttribute('aria-pressed', String(button.dataset.classicMode === mode));
+      for (const term of root.querySelectorAll<HTMLAnchorElement>('[data-definition]')) {
+        if (mode === 'read') term.removeAttribute('href');
+        else term.href = '#' + term.dataset.definition;
+      }
+      root.querySelectorAll<HTMLElement>('[data-definition-preview]').forEach((preview) => { preview.hidden = true; });
+      applyRecall(root, mode === 'quiz');
     }
-    root.querySelectorAll<HTMLElement>('[data-definition-preview]').forEach((preview) => { preview.hidden = true; });
-    applyRecall(root, mode === 'quiz');
-  }
 
-  function commit() {
-    updateQuery({
-      ...Object.fromEntries(filters.map((name) => [name, choices[name].value])),
-      'classic-q': search.value.trim(),
-      'classic-quiz': mode === 'quiz' ? '1' : '',
-      'classic-view': mode === 'read' ? 'read' : '',
-      untested: '',
-    });
-    filter();
-  }
+    function commit() {
+      updateQuery({
+        ...Object.fromEntries(choices.map(({ name, field }) => [prefix + name, field.value])),
+        [prefix + 'q']: search.value.trim(),
+        [prefix + 'mode']: mode,
+      });
+      filter();
+    }
 
-  function clearFilters() {
-    filters.forEach((name) => setChoice(choices[name], ''));
-    search.value = '';
-  }
+    function clearFilters() {
+      choices.forEach(({ field }) => setChoice(field, ''));
+      search.value = '';
+    }
 
-  bindRecall(root);
-  modeButtons.forEach((button) => button.addEventListener('click', () => {
-    setMode(button.dataset.classicMode === mode ? '' : button.dataset.classicMode ?? '');
-    commit();
-  }));
-  form.addEventListener('submit', (event) => event.preventDefault());
-  form.addEventListener('input', commit);
-  form.addEventListener('reset', (event) => {
-    event.preventDefault();
-    clearFilters();
-    setMode('');
-    commit();
-  });
-  printButton.addEventListener('click', () => window.print());
-  window.addEventListener('beforeprint', () => {
-    document.body.classList.toggle('print-classic-sheet', !root.closest('[hidden]') && !printButton.disabled);
-  });
-  window.addEventListener('afterprint', () => document.body.classList.remove('print-classic-sheet'));
-
-  syncQuery(() => {
-    const query = new URLSearchParams(location.search);
-    filters.forEach((name) => {
-      const fallback = name === 'status' && query.get('untested') === '1' ? 'zero' : '';
-      setChoice(choices[name], query.get(name) ?? fallback);
-    });
-    search.value = query.get('classic-q') ?? '';
-    setMode(query.get('classic-quiz') === '1' ? 'quiz' : query.get('classic-view') === 'read' ? 'read' : '');
-    filter();
-  });
-
-  function revealLinkedEntry(target: HTMLElement) {
-    const item = target.closest<HTMLElement>('[data-library-item]');
-    if (!item) return;
-    if (item.hidden) {
-      clearFilters();
+    bindRecall(root);
+    modeButtons.forEach((button) => button.addEventListener('click', () => {
+      setMode(button.dataset.classicMode === mode ? '' : button.dataset.classicMode ?? '');
       commit();
+    }));
+    form.addEventListener('submit', (event) => event.preventDefault());
+    form.addEventListener('input', commit);
+    form.addEventListener('reset', (event) => {
+      event.preventDefault();
+      clearFilters();
+      setMode('');
+      commit();
+    });
+    printButton.addEventListener('click', () => window.print());
+
+    syncQuery(() => {
+      const query = new URLSearchParams(location.search);
+      choices.forEach(({ name, field }) => setChoice(field, query.get(prefix + name) ?? ''));
+      search.value = query.get(prefix + 'q') ?? '';
+      const next = query.get(prefix + 'mode');
+      setMode(next === 'quiz' || next === 'read' ? next : '');
+      filter();
+    });
+
+    function revealLinkedEntry(target: HTMLElement) {
+      const item = target.closest<HTMLElement>('[data-library-item]');
+      if (!item) return;
+      if (item.hidden) {
+        clearFilters();
+        commit();
+      }
+      openDetails(target);
     }
-    openDetails(target);
+
+    root.addEventListener('section-anchor', (event) => {
+      if (event.target instanceof HTMLElement) revealLinkedEntry(event.target);
+    });
+    const target = linkedTarget();
+    if (target && root.contains(target)) revealLinkedEntry(target);
   }
 
-  root.addEventListener('section-anchor', (event) => {
-    if (event.target instanceof HTMLElement) revealLinkedEntry(event.target);
+  window.addEventListener('beforeprint', () => {
+    const active = libraries.find((root) => !root.closest('[hidden]'));
+    if (active) document.body.dataset.printClassicSheet = active.dataset.classicLibrary;
+    else delete document.body.dataset.printClassicSheet;
   });
-  const target = linkedTarget();
-  if (target && root.contains(target)) revealLinkedEntry(target);
+  window.addEventListener('afterprint', () => delete document.body.dataset.printClassicSheet);
 </script>

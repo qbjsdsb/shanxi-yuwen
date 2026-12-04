@@ -51,6 +51,7 @@ export const reorgUnits = new Map(volumes.flatMap((volume) => volume.units.map((
   const strength = direct ? 'direct' : foundations.has(key) ? 'foundation' : 'transfer';
   return [key, {
     ...unit, strength, direct, blocks: blockByUnit[key].map((index) => examBlocks[index]),
+    strengthLabel: relevance.find(([id]) => id === strength)![1],
     volume: volume.id, label: `${volumeGrades[volume.id]} · 第${unit.number}单元`,
     href: `${SITE.base}/textbooks/volumes/${volume.id}/#unit-${unit.number}`,
   }] as const;

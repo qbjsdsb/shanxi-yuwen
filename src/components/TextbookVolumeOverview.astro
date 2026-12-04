@@ -1,0 +1,30 @@
+---
+import { volumeArchitecture } from '../data/textbook-architecture';
+import { dossiers, references } from '../data/textbook-dossiers';
+
+interface Props {
+  volume: string;
+}
+const { volume } = Astro.props;
+const study = dossiers[volume];
+const { revision, bridge, language, exam } = volumeArchitecture[volume];
+const sources: Record<string, string[]> = {
+  '7a': ['pep7a'], '7b': ['pep7b'], '8a': ['edu8a'], '8b': ['catalog'], '9a': ['catalog', 'bjd9a'], '9b': ['catalog9b', 'edition9b'],
+};
+---
+<p>{study.sequence}</p>
+<dl class="study-fields textbook-overview">
+  <div>
+    <dt>版本与修订</dt>
+    <dd>{revision}
+      <ul class="reference-links">
+        {sources[volume].map((key) => <li><a href={references[key].url} target="_blank" rel="noopener noreferrer">{references[key].title} ↗</a></li>)}
+      </ul>
+    </dd>
+  </div>
+  <div><dt>阅读</dt><dd>{study.reading}</dd></div>
+  <div><dt>写作</dt><dd>{study.writing}</dd></div>
+  <div><dt>语法、修辞与逻辑</dt><dd>{language}</dd></div>
+  <div><dt>山西中考重心</dt><dd>{exam}</dd></div>
+  <div><dt>跨册衔接</dt><dd><strong>承上</strong> {bridge[0]}<br /><strong>启下</strong> {bridge[1]}</dd></div>
+</dl>

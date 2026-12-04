@@ -53,6 +53,9 @@ export function classicHref(number: number) {
   return textbooksHref + '#' + classicAnchor(number);
 }
 
+export const classicGalleryId = { 文言文: 'prose', 古诗词: 'poetry' } as const;
+export type ClassicGenre = keyof typeof classicGalleryId;
+
 export function classicStatusText(status: string) {
   return status === 'zero' ? '六年 0 出镜' : status === 'dictation' ? '仅默写/迁移' : '已考阅读/赏析';
 }

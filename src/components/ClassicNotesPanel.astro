@@ -1,27 +1,31 @@
 ---
 import { classicAnchor } from '../data/classics';
-import { annotateOriginal, classicTexts } from '../data/classics-texts';
-import { noteAnchor, noteHref, noteVolumeLinks, type ClassicRecord } from '../data/classics-notes';
+import { annotatedClassic, classicTexts } from '../data/classics-texts';
+import { classicRoles, noteAnchor, noteHref, noteVolumeLinks, type ClassicRecord } from '../data/classics-notes';
 import { questionHref, questionLabel } from '../data/exam-research';
 import type { ExamReference } from '../data/classics-notes/types';
 import RecallAnswer from './RecallAnswer.astro';
+import TextbookRole from './TextbookRole.astro';
+import TextTransfer from './TextTransfer.astro';
+import type { TextRole } from '../data/textbook-architecture';
 
 interface Props {
   entry: ClassicRecord;
   prefix?: string;
   library?: boolean;
-  showOriginal?: boolean;
+  role?: TextRole;
+  starred?: boolean;
   edition?: string;
   context?: string;
 }
-const { entry, prefix = '', library = false, showOriginal = true, edition, context } = Astro.props;
+const { entry, prefix = '', library = false, role, starred, edition, context } = Astro.props;
 const id = library ? classicAnchor(entry.number) : prefix + noteAnchor(entry.number);
 const title = entry.title.startsWith('《') ? entry.title : `《${entry.title}》`;
 const poetry = entry.genre === '古诗词';
 const volumeLinks = library ? noteVolumeLinks(entry.number) : [];
 const original = classicTexts.get(entry.number)!;
 const definitionId = (index: number) => `${id}-word-${index + 1}`;
-const titleGloss = entry.words.some(([, context]) => context === entry.title);
+const { annotatedTitle, sections } = annotatedClassic(entry.number, entry.title, entry.words);
 const record = new Map<string, { year: number; question: string; kinds: Set<string> }>();
 function addRecord(year: number, question: string, kind: string) {
   const key = `${year}:${question}`;
@@ -52,30 +56,33 @@ const reference = (exam: ExamReference) => {
     <span class:list={['study-status', { 'study-status--tested': entry.tested }]}>
       {entry.examStatusLabel}
     </span>
+    {role && <TextbookRole {role} {starred} />}
+    {library && <span class="textbook-role">{entry.topic}</span>}
     {!library && <span class="study-note-summary">{entry.theme}</span>}
   </summary>
   <div class="study-note-body">
     {library && <span id={noteAnchor(entry.number)} class="classic-anchor" aria-hidden="true"></span>}
-    {showOriginal && (
-      <div class:list={['classic-original', poetry && 'classic-original--verse']}>
-        <h3>{titleGloss ? annotateOriginal(entry.title, entry.words).map(({ value, word }) => word === undefined ? value
-          : <a class="classic-term" href={'#' + definitionId(word)} data-definition={definitionId(word)}>{value}</a>) : '原文'}</h3>
-        <p class="classic-byline">{entry.author} · {entry.grade} · {entry.genre}</p>
-        {original.edition && <p class="classic-edition">{original.edition}</p>}
-        {original.preface && <p class="classic-preface">{original.preface}</p>}
-        {original.sections.map(({ title: subtitle, text }) => (
-          <div class="classic-section">
-            {subtitle && <h4>{subtitle}</h4>}
-            {text.split('\n').map((line) => (
-              <p>{annotateOriginal(line, entry.words).map(({ value, word }) => word === undefined ? value
-                : <a class="classic-term" href={'#' + definitionId(word)} data-definition={definitionId(word)}>{value}</a>)}</p>
-            ))}
-          </div>
-        ))}
-        <p class="classic-definition-preview" data-definition-preview role="status" hidden></p>
-      </div>
-    )}
+    <div class:list={['classic-original', poetry && 'classic-original--verse']}>
+      <h3>{annotatedTitle ? annotatedTitle.map(({ value, word }) => word === undefined ? value
+        : <a class="classic-term" href={'#' + definitionId(word)} data-definition={definitionId(word)}>{value}</a>) : '原文'}</h3>
+      <p class="classic-byline">{entry.author} · {entry.grade} · {entry.genre}</p>
+      {original.edition && <p class="classic-edition">{original.edition}</p>}
+      {original.preface && <p class="classic-preface">{original.preface}</p>}
+      {sections.map(({ title: subtitle, lines }) => (
+        <div class="classic-section">
+          {subtitle && <h4>{subtitle}</h4>}
+          {lines.map((line) => (
+            <p>{line.map(({ value, word }) => word === undefined ? value
+              : <a class="classic-term" href={'#' + definitionId(word)} data-definition={definitionId(word)}>{value}</a>)}</p>
+          ))}
+        </div>
+      ))}
+      <p class="classic-definition-preview" data-definition-preview role="status" hidden></p>
+    </div>
     <div class="classic-analysis" data-classic-analysis>
+      {library && <p class="classic-roles">{classicRoles(entry.number).map((placement) => <TextbookRole {...placement} />)}</p>}
+      {library && entry.number === 43 && <p class="reference-note">主归八上《孟子》三章，九下合读《鱼我所欲也》。</p>}
+      {library && entry.number === 26 && <p class="reference-note">课标推荐篇目。与八上朱敦儒的《相见欢（金陵城上西楼）》同调异篇。</p>}
       {context && <p class="reference-note">{context}</p>}
       {edition && <p class="reference-note">{edition}</p>}
       <h4>主旨与章法</h4>
@@ -110,8 +117,7 @@ const reference = (exam: ExamReference) => {
         ))}
       </dl>
       {entry.technique && <><h4>写作手法与意象群</h4><p>{entry.technique}</p></>}
-      <h4>中考迁移</h4>
-      <p>{entry.transfer}</p>
+      <TextTransfer transfer={entry.transfer} />
       {entry.memory && (
         <div>
           <h4>默写易错字</h4>
@@ -134,7 +140,7 @@ const reference = (exam: ExamReference) => {
           <>
             {volumeLinks.map(({ label, href }) => <li><a href={href}>{label} →</a></li>)}
           </>
-        ) : <li><a href={noteHref(entry.number)}>古诗文原文库 →</a></li>}
+        ) : <li><a href={noteHref(entry.number)}>{poetry ? '古诗词馆' : '文言文馆'} →</a></li>}
       </ul>
     </div>
   </div>

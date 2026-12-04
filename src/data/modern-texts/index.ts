@@ -1,6 +1,8 @@
 import { dossiers } from '../textbook-dossiers';
 import { lessonClassics } from '../classics';
 import { SITE } from '../site';
+import { hasStar, textbookRole } from '../textbook-architecture';
+import { validateTransfer } from '../textbook-transfer';
 import { g7a, g7b } from './grade7';
 import { g8a, g8b } from './grade8';
 import { g9a, g9b } from './grade9';
@@ -32,16 +34,32 @@ function modernTitles(volume: string, title: string) {
   return Array.from(title.matchAll(/《([^》]+)》/g), ([, name]) => name);
 }
 
+export function modernRole(volume: string, unit: number, title: string) {
+  const lesson = dossiers[volume]?.units[unit - 1]?.texts.find(([label]) => modernTitles(volume, label).includes(title));
+  if (!lesson) throw new Error(`现代文未匹配教材篇目 ${volume}-${unit} ${title}`);
+  const starredTitle = [title, ...Array.from(lesson[0].matchAll(/《([^》]+)》/g), ([, name]) => name)]
+    .find((name) => hasStar(volume, name) && (name === title || splitLessons[lesson[0]]?.includes(title)));
+  return { role: textbookRole(volume, unit, starredTitle ?? title), starred: Boolean(starredTitle) };
+}
+
 export function validateModernTexts() {
+  let count = 0;
   for (const [volume, dossier] of Object.entries(dossiers)) {
     const notes = modernVolumes[volume];
     if (notes?.length !== dossier.units.length) throw new Error(`现代文单元缺少册次 ${volume}`);
     dossier.units.forEach((unit, index) => {
       const expected = unit.texts.flatMap(([title]) => modernTitles(volume, title)).sort();
       const actual = notes[index].map(([title]) => title).sort();
-      if (actual.join('|') !== expected.join('|') || notes[index].some((note) => note.some((field) => !field.trim()))) {
+      if (actual.join('|') !== expected.join('|')) {
         throw new Error(`现代文精要失配 ${volume}-${index + 1}：${actual.join('、')} / ${expected.join('、')}`);
+      }
+      for (const [title, theme, method, details, vocabulary, transfer] of notes[index]) {
+        if ([title, theme, method, details, vocabulary].some((field) => !field.trim())) throw new Error(`现代文精要缺字段 ${title}`);
+        validateTransfer(transfer, `${volume} ${title}`);
+        modernRole(volume, index + 1, title);
+        count++;
       }
     });
   }
+  if (count !== 116) throw new Error(`现代文精要应为 116 篇，实际 ${count}`);
 }

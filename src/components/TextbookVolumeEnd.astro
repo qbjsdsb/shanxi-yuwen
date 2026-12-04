@@ -1,0 +1,44 @@
+---
+import { bookAnchor, bookHref, booksRadarHref } from '../data/books';
+import { recitationHref, volumeArchitecture } from '../data/textbook-architecture';
+import { dossiers } from '../data/textbook-dossiers';
+
+interface Props {
+  volume: string;
+  standalone?: boolean;
+}
+const { volume, standalone = false } = Astro.props;
+const { recitation, rubrics } = volumeArchitecture[volume];
+const { books } = dossiers[volume];
+const levels = ['基础保底', '良好达标', '优秀拔尖'];
+---
+<div class="textbook-volume-end">
+  <details class="textbook-disclosure" id={standalone ? 'books' : undefined} open={standalone}>
+    <summary>整本书阅读</summary>
+    <dl class="study-fields">
+      {books.map(([title, plan]) => (
+        <div id={standalone ? bookAnchor(title) : undefined}>
+          <dt><a href={bookHref(title)}>{title}</a></dt><dd>{plan}</dd>
+        </div>
+      ))}
+    </dl>
+    <a class="text-link" href={booksRadarHref}>整本书阅读六年考查表 →</a>
+  </details>
+  <details class="textbook-disclosure">
+    <summary>课外古诗词诵读</summary>
+    {recitation.map((group, slot) => (
+      <div class="recitation-index">
+        <strong>第{slot ? '六' : '三'}单元后</strong>
+        <ul class="reference-links">
+          {group.map((entry, index) => <li><a href={recitationHref(volume, slot, index, entry)}>{entry.title}</a></li>)}
+        </ul>
+      </div>
+    ))}
+  </details>
+  <details class="textbook-disclosure">
+    <summary>本册三层掌握标尺</summary>
+    <dl class="study-fields">
+      {rubrics.map((rubric, index) => <div><dt>{levels[index]}</dt><dd>{rubric}</dd></div>)}
+    </dl>
+  </details>
+</div>

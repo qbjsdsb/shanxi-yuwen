@@ -6,6 +6,8 @@ import { volumeGrades } from '../../data/classics';
 import { noteKeywords, unitClassics } from '../../data/classics-notes';
 import { unitModernNotes } from '../../data/modern-texts';
 import { textbookGrades } from '../../data/textbook-reorg';
+import { arrangement, chapterArchitecture, volumeArchitecture } from '../../data/textbook-architecture';
+import { transferKeywords } from '../../data/textbook-transfer';
 
 export interface UnitIndexEntry {
   vid: string;
@@ -26,6 +28,7 @@ export const GET: APIRoute = () => {
   for (const volume of volumes) {
     const study = dossiers[volume.id as keyof typeof dossiers];
     const sh = volumeGrades[volume.id] || volume.title;
+    const { revision, bridge, language, exam, milestone } = volumeArchitecture[volume.id];
 
     for (const unit of volume.units) {
       const detail = study.units[unit.number - 1];
@@ -37,10 +40,14 @@ export const GET: APIRoute = () => {
       const classics = unitClassics(volume.id, unit.number);
       const grade = textbookGrades.find(({ tracks }) => tracks.some(({ units }) => units.some((id) => id === key)));
       const track = grade?.tracks.find(({ units }) => units.some((id) => id === key));
+      const { skill, chapterBridge, internalLinks } = chapterArchitecture(volume.id, unit.number);
       const kwParts = [
         grade?.title, track?.title,
-        ...modern.map((note) => note.join(' ')),
-        ...classics.map((note) => [note.title, noteKeywords(note)].join(' ')),
+        skill, chapterBridge, internalLinks, revision, ...bridge, language, exam, milestone,
+        ...arrangement.flat(),
+        ...modern.map(([title, theme, method, details, vocabulary, transfer]) =>
+          [title, theme, method, details, vocabulary, transferKeywords(transfer)].join(' ')),
+        ...classics.map((note) => [note.title, note.genre, noteKeywords(note)].join(' ')),
         unit.texts,
         detail ? detail.texts.map(([, reading]) => reading).join(' ') : '',
         detail?.writing?.[1] || '',
