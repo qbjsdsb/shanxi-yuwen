@@ -10,6 +10,7 @@ interface Node {
   parent?: string;
   kind?: string;
   label?: string;
+  unit?: string;
 }
 interface Edge {
   from: string;
@@ -29,19 +30,19 @@ const { id, title, height, nodes, edges, selected } = Astro.props;
 ---
 <div class="textbook-diagram" role="group" aria-label={title} data-diagram={id} style={`--diagram-height:${height}`}>
   <svg viewBox={`0 0 760 ${height}`} preserveAspectRatio="none" aria-hidden="true">
-    <defs>
+    {edges.some(({ kind }) => kind === 'bridge') && <defs>
       <marker id={`map-arrow-${id}`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
         <path d="M0 0L8 4L0 8" fill="none" stroke="context-stroke" />
       </marker>
-    </defs>
+    </defs>}
     {edges.map(({ from, to, path, kind }) => (
       <path d={path} data-map-edge data-from={from} data-to={to} class={kind}
         marker-end={kind === 'bridge' ? `url(#map-arrow-${id})` : undefined} />
     ))}
   </svg>
-  {nodes.map(({ id: node, title, sub, x, y, width = 124, depth = 0, parent, kind, label }) => (
+  {nodes.map(({ id: node, title, sub, x, y, width = 124, depth = 0, parent, kind, label, unit }) => (
     <button type="button" class="textbook-map-node" data-map-node={node} data-map-parent={parent} data-map-kind={kind}
-      aria-label={label} aria-pressed={node === selected}
+      aria-label={label} aria-pressed={node === selected} data-map-unit={unit}
       style={`--node-x:${x / 7.6}%;--node-y:${100 * y / height}%;--node-width:${width / 7.6}%;--node-depth:${depth}`}>
       {sub && <span>{sub}</span>}<strong>{title}</strong>
     </button>

@@ -23,7 +23,7 @@ const edition = volume === '9b' ? '九下 2018 年版底本（2027 春修订版�
   </div>
 )}
 {classics.length > 0 && (
-  <div class="unit-note-group">
+  <div class="unit-note-group" data-quick-view-group={prefix ? true : undefined}>
     <h3>古诗文精要 <span>{classics.length} 项</span></h3>
     {classics.map((entry) => prefix ? (
       <div class="classic-summary-card" id={`${prefix}unit-${unit}-${noteAnchor(entry.number)}`}>
@@ -33,7 +33,10 @@ const edition = volume === '9b' ? '九下 2018 年版底本（2027 春修订版�
         </div>
         <p>{entry.theme}</p>
         <p>{entry.transfer.action}</p>
-        <a class="text-link" href={noteHref(entry.number)}>到{entry.genre}馆读原文与详解 →</a>
+        <div class="map-actions">
+          <a class="btn btn--sm no-print" href={noteHref(entry.number)} data-quick-view={entry.number}>速览原文</a>
+          <a class="text-link" href={noteHref(entry.number)}>去专馆 →</a>
+        </div>
       </div>
     ) : (
       <ClassicNotesPanel {entry} role={entry.role} starred={entry.starred} prefix={`unit-${unit}-`} {edition}

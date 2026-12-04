@@ -176,6 +176,7 @@ const reference = (exam: ExamReference) => {
       term.target.removeAttribute('aria-label');
       return;
     }
+    if (term.target.closest('[data-classic-view="read"]')) return;
     term.definition.focus({ preventScroll: true });
     term.definition.scrollIntoView({ block: 'center' });
   });

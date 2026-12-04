@@ -1,5 +1,6 @@
 ---
 import ClassicNotesLibrary from '../../components/ClassicNotesLibrary.astro';
+import ClassicQuickView from '../../components/ClassicQuickView.astro';
 import TextbookMindMap from '../../components/TextbookMindMap.astro';
 import TextbookVolumesMap from '../../components/TextbookVolumesMap.astro';
 import ResearchReferenceLayout from '../../layouts/ResearchReferenceLayout.astro';
@@ -10,7 +11,6 @@ import { proofing } from '../../data/textbook-proofing';
 
 const tabs = [
   { id: 'volumes', label: '六册精读' },
-  { id: 'mindmap', label: '思维导图' },
   { id: 'prose', label: '文言文' },
   { id: 'poetry', label: '古诗词' },
   { id: 'lessons', label: '逐课与校勘' },
@@ -19,7 +19,7 @@ const groups = await lessonGroups();
 ---
 <ResearchReferenceLayout
   title="课本精读"
-  description="七上至九下六册分卷、36 章编排与中考迁移，另设课本思维导图、文言文与古诗词专馆。"
+  description="从全景导图读懂六册编排与中考迁移，按册精读 36 个单元，速览古诗文原文，并查阅文言文、古诗词专馆和逐课校勘。"
   backHref={SITE.base + '/'}
   backLabel="首页"
 >
@@ -32,10 +32,8 @@ const groups = await lessonGroups();
   </div>
 
   <section id="volumes" role="tabpanel" aria-labelledby="tab-volumes" tabindex="0">
-    <TextbookVolumesMap />
-  </section>
-  <section id="mindmap" role="tabpanel" aria-labelledby="tab-mindmap" tabindex="0" hidden>
     <TextbookMindMap />
+    <TextbookVolumesMap />
   </section>
   <section id="prose" role="tabpanel" aria-labelledby="tab-prose" tabindex="0" hidden>
     <ClassicNotesLibrary genre="文言文" />
@@ -94,6 +92,7 @@ const groups = await lessonGroups();
       </div>
     </section>
   </div>
+  <ClassicQuickView />
 </ResearchReferenceLayout>
 
 <script is:inline>
@@ -101,16 +100,19 @@ const groups = await lessonGroups();
     const aliases = {
       '#grades': '#volumes', '#explorer': '#volumes', '#tab-grades': '#volumes',
       '#tab-explorer': '#volumes', '#grade-cards': '#volumes', '#tab-matrix': '#matrix',
+      '#tab-mindmap': '#mindmap',
     };
     function followLegacyAnchor() {
       const url = new URL(location.href);
       const oldHash = url.hash;
       const classicLink = /^#classic-(?:note-)?[0-9]+(?:-word-[0-9]+)?$/.test(oldHash);
-      const classicTab = oldHash === '#classics' || oldHash === '#tab-classics';
+      const genre = url.searchParams.get('genre');
+      const classicTab = oldHash === '#classics' || oldHash === '#tab-classics' ||
+        (!oldHash && ['文言文', '古诗词'].includes(genre));
       if (classicLink || classicTab) {
         const gallery = classicLink
           ? document.getElementById(oldHash.slice(1))?.closest('[data-classic-library]')?.dataset.classicLibrary
-          : url.searchParams.get('genre') === '古诗词' ? 'poetry' : 'prose';
+          : genre === '古诗词' ? 'poetry' : 'prose';
         if (gallery) {
           if (classicTab) url.hash = gallery;
           const fields = { scope: 'scope', status: 'status', grade: 'grade', 'classic-q': 'q' };
@@ -134,6 +136,7 @@ const groups = await lessonGroups();
       if (url.href !== location.href) {
         history.replaceState(null, '', url);
         window.dispatchEvent(new PopStateEvent('popstate'));
+        if (url.hash !== oldHash) window.dispatchEvent(new HashChangeEvent('hashchange'));
       }
     }
     followLegacyAnchor();

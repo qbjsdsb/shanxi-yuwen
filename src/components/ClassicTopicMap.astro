@@ -1,0 +1,58 @@
+---
+import type { ClassicRecord } from '../data/classics-notes';
+
+interface Props {
+  entries: ClassicRecord[];
+  topics: readonly string[];
+}
+const { entries, topics } = Astro.props;
+const states = [
+  { label: '已考真题', scope: 'curriculum', status: 'tested' },
+  { label: '课标未考', scope: 'curriculum', status: 'zero' },
+  { label: '课内拓展', scope: 'extension', status: '' },
+];
+const branches = topics.map((topic) => {
+  const group = entries.filter((entry) => entry.topic === topic);
+  const curriculum = group.filter(({ number }) => number <= 60);
+  const tested = curriculum.filter((entry) => entry.tested).length;
+  return {
+    topic, total: group.length,
+    rate: curriculum.length ? Math.round(100 * tested / curriculum.length) : undefined,
+    counts: [tested, curriculum.length - tested, group.length - curriculum.length],
+  };
+});
+const totals = states.map((_, index) => branches.reduce((sum, { counts }) => sum + counts[index], 0));
+---
+<details class="textbook-disclosure classic-topic-map no-print" open>
+  <summary>题材 × 考情导图</summary>
+  <div class="classic-topic-layout">
+    <div>
+      <div class="classic-topic-leaves classic-topic-totals" role="group" aria-label="全部题材的考情">
+        {states.map(({ label, scope, status }, index) => (
+          <button type="button" class="classic-topic-node" data-topic-node="" data-topic-scope={scope}
+            data-topic-status={status} aria-pressed="false" disabled={totals[index] === 0}>{label} <b class="tabular">{totals[index]}</b></button>
+        ))}
+      </div>
+      <ul class="classic-topic-tree" aria-label="按题材与考情筛选">
+        {branches.map(({ topic, total, rate, counts }) => (
+          <li class="classic-topic-branch">
+            <button type="button" class="classic-topic-node" data-topic-node={topic} aria-pressed="false">
+              <strong>{topic}</strong> <span class="tabular">{total} 项{rate !== undefined && ` · 课标 ${rate}% 已考`}</span>
+            </button>
+            <ul class="classic-topic-leaves">
+              {states.map(({ label, scope, status }, index) => (
+                <li><button type="button" class="classic-topic-node" data-topic-node={topic} data-topic-scope={scope}
+                  data-topic-status={status} aria-pressed="false" disabled={counts[index] === 0}>{label} <b class="tabular">{counts[index]}</b></button></li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="mind-map-detail classic-topic-results">
+      <h3>命中篇目 <span class="reference-note tabular" data-topic-count></span></h3>
+      <ul class="reference-links" data-topic-results></ul>
+      <p data-topic-empty hidden>当前条件没有匹配篇目。</p>
+    </div>
+  </div>
+</details>

@@ -1,0 +1,132 @@
+<dialog class="classic-quick-view no-print" closedby="any" aria-labelledby="quick-view-title" data-pagefind-ignore="all">
+  <header class="quick-view-header">
+    <h2 id="quick-view-title"></h2>
+    <div class="quick-view-tools">
+      <button type="button" class="btn btn--sm" data-quick-step="-1" aria-keyshortcuts="ArrowLeft">← 上一篇</button>
+      <button type="button" class="btn btn--sm" data-quick-step="1" aria-keyshortcuts="ArrowRight">下一篇 →</button>
+      <button type="button" class="btn btn--sm" data-quick-read aria-pressed="false">纯朗读</button>
+      <button type="button" class="btn btn--sm" data-quick-quiz aria-pressed="false">遮罩自测</button>
+      <a class="text-link" data-quick-gallery>去专馆打开 →</a>
+      <form method="dialog"><button class="btn btn--sm" autofocus>关闭</button></form>
+    </div>
+  </header>
+  <div class="quick-view-content" data-quick-content></div>
+</dialog>
+
+<script>
+  import { applyRecall, bindRecall } from '../scripts/reference-controls';
+
+  const dialog = document.querySelector<HTMLDialogElement>('.classic-quick-view')!;
+  const title = dialog.querySelector('#quick-view-title')!;
+  const content = dialog.querySelector<HTMLElement>('[data-quick-content]')!;
+  const gallery = dialog.querySelector<HTMLAnchorElement>('[data-quick-gallery]')!;
+  const previous = dialog.querySelector<HTMLButtonElement>('[data-quick-step="-1"]')!;
+  const next = dialog.querySelector<HTMLButtonElement>('[data-quick-step="1"]')!;
+  const read = dialog.querySelector<HTMLButtonElement>('[data-quick-read]')!;
+  const quiz = dialog.querySelector<HTMLButtonElement>('[data-quick-quiz]')!;
+  let pages: { panel: HTMLElement; trigger: HTMLAnchorElement }[] = [];
+  let index = 0;
+  let reading = false;
+  let testing = false;
+
+  function sourcePanel(trigger: HTMLAnchorElement) {
+    const number = trigger.dataset.quickView;
+    const unit = trigger.closest<HTMLElement>('[data-quick-view-unit]')?.dataset.quickViewUnit;
+    return document.getElementById(unit ? `unit-${unit}-classic-note-${number}` : `classic-${number}`);
+  }
+
+  function syncReading() {
+    dialog.dataset.classicView = reading ? 'read' : '';
+    read.setAttribute('aria-pressed', String(reading));
+    content.querySelectorAll<HTMLAnchorElement>('[data-definition]').forEach((term) => {
+      if (reading && !testing) term.removeAttribute('href');
+      else term.href = '#' + term.dataset.definition;
+    });
+    content.querySelectorAll<HTMLElement>('[data-definition-preview]').forEach((preview) => { preview.hidden = true; });
+  }
+
+  function syncRecall() {
+    quiz.setAttribute('aria-pressed', String(testing));
+    applyRecall(content, testing);
+  }
+
+  function showPage(target: number) {
+    const page = pages[target];
+    if (!page) return;
+    index = target;
+    const body = page.panel.querySelector('.study-note-body')!.cloneNode(true) as HTMLElement;
+    body.querySelectorAll('.classic-anchor').forEach((anchor) => anchor.remove());
+    const ids = new Map<string, string>();
+    for (const node of body.querySelectorAll<HTMLElement>('[id]')) {
+      ids.set(node.id, 'dialog-' + node.id);
+      node.id = ids.get(node.id)!;
+    }
+    for (const node of body.querySelectorAll<HTMLElement>('[data-definition], [href^="#"]')) {
+      const definition = ids.get(node.dataset.definition ?? '');
+      if (definition) node.dataset.definition = definition;
+      const href = ids.get(node.getAttribute('href')?.slice(1) ?? '');
+      if (href) node.setAttribute('href', '#' + href);
+    }
+    title.textContent = page.panel.querySelector('.study-note-title')!.textContent;
+    gallery.href = page.trigger.href;
+    const focused = document.activeElement;
+    previous.disabled = target === 0;
+    next.disabled = target === pages.length - 1;
+    if (focused === previous && previous.disabled) next.focus({ preventScroll: true });
+    else if (focused === next && next.disabled) previous.focus({ preventScroll: true });
+    else if (content.contains(focused)) {
+      (next.disabled ? previous : next).focus({ preventScroll: true });
+    }
+    content.replaceChildren(body);
+    syncReading();
+    syncRecall();
+    content.scrollTop = 0;
+  }
+
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const trigger = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[data-quick-view]') : null;
+    if (!trigger || !sourcePanel(trigger) || typeof dialog.showModal !== 'function') return;
+    event.preventDefault();
+    const group = trigger.closest('[data-quick-view-group]');
+    const links = group ? [...group.querySelectorAll<HTMLAnchorElement>('a[data-quick-view]')] : [trigger];
+    pages = links.flatMap((link) => {
+      const panel = sourcePanel(link);
+      return panel ? [{ panel, trigger: link }] : [];
+    });
+    reading = testing = false;
+    showPage(pages.findIndex((page) => page.trigger === trigger));
+    trigger.focus({ preventScroll: true });
+    dialog.showModal();
+  });
+
+  bindRecall(content);
+  previous.addEventListener('click', () => showPage(index - 1));
+  next.addEventListener('click', () => showPage(index + 1));
+  read.addEventListener('click', () => { reading = !reading; syncReading(); });
+  quiz.addEventListener('click', () => { testing = !testing; syncReading(); syncRecall(); });
+  document.addEventListener('keydown', (event) => {
+    if (!dialog.open || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.isComposing ||
+      (event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.matches('input, textarea, select')))) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    showPage(index + (event.key === 'ArrowLeft' ? -1 : 1));
+  });
+  gallery.addEventListener('click', (event) => {
+    if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) dialog.close();
+  });
+  dialog.addEventListener('close', () => {
+    if (dialog.open) return;
+    content.replaceChildren();
+    pages = [];
+  });
+  if (!('closedBy' in dialog)) {
+    let startedOutside = false;
+    function outside(event: MouseEvent) {
+      const { left, right, top, bottom } = dialog.getBoundingClientRect();
+      return event.target === dialog && (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom);
+    }
+    dialog.addEventListener('pointerdown', (event) => { startedOutside = outside(event); });
+    dialog.addEventListener('click', (event) => { if (startedOutside && outside(event)) dialog.close(); });
+  }
+</script>

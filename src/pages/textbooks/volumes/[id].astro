@@ -1,7 +1,9 @@
 ---
 import OfficialTextbooks from '../../../components/OfficialTextbooks.astro';
+import ClassicQuickView from '../../../components/ClassicQuickView.astro';
 import TextbookChapter from '../../../components/TextbookChapter.astro';
 import TextbookVolumeEnd from '../../../components/TextbookVolumeEnd.astro';
+import TextbookVolumeMap from '../../../components/TextbookVolumeMap.astro';
 import TextbookVolumeOverview from '../../../components/TextbookVolumeOverview.astro';
 import ResearchReferenceLayout from '../../../layouts/ResearchReferenceLayout.astro';
 import { SITE } from '../../../data/site';
@@ -60,6 +62,7 @@ const bookTopics = teachingTopics.filter((topic) => topic.types.includes('books'
 
   <div class="textbook-dossier">
     <OfficialTextbooks />
+    <TextbookVolumeMap {volume} standalone />
 
     <section class="reference-section study-overview" id="overview">
       <h2>全册编排与跨册衔接</h2>
@@ -120,6 +123,7 @@ const bookTopics = teachingTopics.filter((topic) => topic.types.includes('books'
       </a>
     )}
   </nav>
+  <ClassicQuickView />
 </ResearchReferenceLayout>
 
 <script>
@@ -128,7 +132,7 @@ const bookTopics = teachingTopics.filter((topic) => topic.types.includes('books'
   const unitDetails = Array.from(document.querySelectorAll<HTMLDetailsElement>('.study-unit details.unit-details'));
   const toggleBtn = document.getElementById('toggle-all-units');
   const quizToggle = document.querySelector<HTMLInputElement>('#volume-classic-quiz');
-  const quizRoot = quizToggle?.closest<HTMLElement>('.research-reference');
+  const quizRoot = document.querySelector<HTMLElement>('.textbook-dossier');
 
   if (quizToggle && quizRoot) {
     bindRecall(quizRoot);
@@ -173,11 +177,16 @@ const bookTopics = teachingTopics.filter((topic) => topic.types.includes('books'
   }
   openLinkedUnit();
   window.addEventListener('hashchange', openLinkedUnit);
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href^="#"]') : null;
+    if (link?.hash && link.hash === location.hash) openLinkedUnit();
+  });
   document.getElementById('print-volume')?.addEventListener('click', () => window.print());
   let closedDetails: HTMLDetailsElement[] | undefined;
   window.addEventListener('beforeprint', () => {
     if (closedDetails) return;
-    closedDetails = Array.from(document.querySelectorAll<HTMLDetailsElement>('.textbook-dossier details:not([open])'));
+    closedDetails = Array.from(document.querySelectorAll<HTMLDetailsElement>('.textbook-dossier details:not([open], .no-print)'));
     closedDetails.forEach((details) => { details.open = true; });
   });
   window.addEventListener('afterprint', () => {

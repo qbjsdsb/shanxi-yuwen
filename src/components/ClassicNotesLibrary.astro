@@ -1,12 +1,12 @@
 ---
 import { classicGalleryId, type ClassicGenre } from '../data/classics';
-import { classicNotes, noteKeywords } from '../data/classics-notes';
+import { classicNotes } from '../data/classics-notes';
 import { classicTopics } from '../data/classics-notes/types';
-import { classicOriginal } from '../data/classics-texts';
 import { typeHref } from '../data/exam-research';
 import { SITE } from '../data/site';
 import { volumeArchitecture, volumeLabel } from '../data/textbook-architecture';
 import ClassicNotesPanel from './ClassicNotesPanel.astro';
+import ClassicTopicMap from './ClassicTopicMap.astro';
 import FilterChoices from './FilterChoices.astro';
 
 interface Props {
@@ -19,6 +19,8 @@ const entries = classicNotes.filter((note) => note.genre === genre);
 const standardCount = entries.filter(({ number }) => number <= 60).length;
 const grades = [['七', '初一'], ['八', '初二'], ['九', '初三'], ...(!poetry ? [['六', '课标衔接']] : [])];
 const recitation = Object.entries(volumeArchitecture);
+const recitalEntries = recitation.flatMap(([, volume]) => volume.recitation.flat());
+const recitalCount = recitalEntries.filter(({ number }) => number).length;
 const heading = `${entries.length} ${poetry ? '首' : '篇'}${genre}`;
 ---
 <section class="reference-section study-library" aria-labelledby={id + '-heading'} data-classic-library={id}>
@@ -26,6 +28,7 @@ const heading = `${entries.length} ${poetry ? '首' : '篇'}${genre}`;
     <h2 id={id + '-heading'}>{heading}</h2>
     <span class="reference-note tabular" data-library-count role="status">{entries.length} 项</span>
   </div>
+  <ClassicTopicMap {entries} topics={classicTopics[genre]} />
   <form class="study-filters classic-filters no-print" aria-label={genre + '筛选'} data-library-form>
     <FilterChoices name="scope" label="范围" options={[[ '', `全部 ${entries.length}` ], ['curriculum', `课标 ${standardCount}`], ['extension', `课内拓展 ${entries.length - standardCount}`]]} />
     <FilterChoices name="topic" label="题材" options={[[ '', '全部' ], ...classicTopics[genre].map((topic) => [topic, topic] as const)]} />
@@ -55,8 +58,7 @@ const heading = `${entries.length} ${poetry ? '首' : '篇'}${genre}`;
           <h3 id={`${id}-grade-${grade}`}>{label} <span class="reference-note" data-grade-count>{group.length} 项</span></h3>
           {group.map((entry) => (
             <div data-library-item data-number={entry.number} data-scope={entry.number <= 60 ? 'curriculum' : 'extension'}
-              data-status={entry.examStatus} data-tested={String(entry.tested)} data-topic={entry.topic} data-grade={grade}
-              data-keywords={`${entry.title} ${entry.author} ${entry.grade} ${classicOriginal(entry.number)} ${noteKeywords(entry)}`}>
+              data-status={entry.examStatus} data-tested={String(entry.tested)} data-topic={entry.topic} data-grade={grade}>
               <ClassicNotesPanel {entry} library />
             </div>
           ))}
@@ -67,7 +69,7 @@ const heading = `${entries.length} ${poetry ? '首' : '篇'}${genre}`;
   {poetry && (
     <details class="textbook-disclosure" id="poetry-recitation">
       <summary>六册课外古诗词诵读目录</summary>
-      <p class="reference-note">按教材列出单元后的诵读篇目。已收入本馆的篇目可点开原文详解。</p>
+      <p class="reference-note">课标必背 {recitalCount} 首可打开原文，教材拓展目录 {recitalEntries.length - recitalCount} 首未收全文。</p>
       {recitation.map(([volume, { recitation: sets }]) => (
         <div class="recitation-index">
           <h3>{volumeLabel(volume)}</h3>
@@ -111,17 +113,46 @@ const heading = `${entries.length} ${poetry ? '首' : '篇'}${genre}`;
   const libraries = Array.from(document.querySelectorAll<HTMLElement>('[data-classic-library]'));
   const compact = (value: string) => value.toLowerCase().replace(/[\p{P}\s]/gu, '');
 
+  function searchableText(node: HTMLElement) {
+    const walker = document.createTreeWalker(node, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+      acceptNode(child) {
+        if (child instanceof Element) {
+          return child.matches('[data-recall-button], [data-definition-preview]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      },
+    });
+    const parts: string[] = [];
+    while (walker.nextNode()) parts.push(walker.currentNode.textContent ?? '');
+    return compact(parts.join(' '));
+  }
+
   for (const root of libraries) {
     const prefix = root.dataset.classicLibrary + '-';
     const form = root.querySelector<HTMLFormElement>('[data-library-form]')!;
-    const choices = ['scope', 'topic', 'status', 'grade'].map((name) => ({
-      name, field: form.elements.namedItem(name) as RadioNodeList,
-    }));
+    const choices = {
+      scope: form.elements.namedItem('scope') as RadioNodeList,
+      topic: form.elements.namedItem('topic') as RadioNodeList,
+      status: form.elements.namedItem('status') as RadioNodeList,
+      grade: form.elements.namedItem('grade') as RadioNodeList,
+    };
+    const fields = Object.entries(choices);
     const search = form.elements.namedItem('q') as HTMLInputElement;
     const groups = Array.from(root.querySelectorAll<HTMLElement>('[data-library-grade]'));
-    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-library-item]'), (node) => ({
-      node, keywords: compact(node.dataset.keywords ?? ''),
-    }));
+    const items = root.querySelectorAll<HTMLElement>('[data-library-item]');
+    const keywords = new WeakMap<HTMLElement, string>();
+    const topicNodes = root.querySelectorAll<HTMLButtonElement>('[data-topic-node]');
+    const topicResults = root.querySelector<HTMLElement>('[data-topic-results]')!;
+    const topicCount = root.querySelector<HTMLElement>('[data-topic-count]')!;
+    const topicEmpty = root.querySelector<HTMLElement>('[data-topic-empty]')!;
+    const topicLinks = Array.from(items, (node) => {
+      const link = document.createElement('a');
+      link.href = '#classic-' + node.dataset.number;
+      link.textContent = node.querySelector('.study-note-title')!.textContent;
+      const item = document.createElement('li');
+      item.append(link);
+      return item;
+    });
     const rows = new Map(Array.from(root.querySelectorAll<HTMLTableRowElement>('[data-sheet-row]')).map((row) => [row.dataset.sheetRow, row]));
     const count = root.querySelector<HTMLElement>('[data-library-count]')!;
     const sheetCount = root.querySelector<HTMLElement>('[data-sheet-count]')!;
@@ -130,26 +161,58 @@ const heading = `${entries.length} ${poetry ? '首' : '篇'}${genre}`;
     const modeButtons = root.querySelectorAll<HTMLButtonElement>('[data-classic-mode]');
     let mode = '';
 
+    function syncTopicMap(matches: HTMLLIElement[], visibleLeaves: Set<string>) {
+      for (const button of topicNodes) {
+        const { topicNode, topicScope, topicStatus } = button.dataset;
+        const selected = topicNode === choices.topic.value;
+        const scope = choices.scope.value;
+        const status = choices.status.value;
+        const exact = selected && (!topicScope || (topicScope === scope && topicStatus === status));
+        const leaf = topicScope === 'extension' ? 'extension' : topicStatus;
+        button.setAttribute('aria-pressed', String(exact));
+        button.classList.toggle('is-related', Boolean(topicScope && (scope || status) && visibleLeaves.has(topicNode + ':' + leaf)));
+      }
+      topicResults.replaceChildren(...matches);
+      topicCount.textContent = `${matches.length} 项`;
+      topicEmpty.hidden = matches.length > 0;
+    }
+
     function filter() {
       const tokens = search.value.trim().split(/\s+/).map(compact).filter(Boolean);
-      let hits = 0;
-      for (const { node, keywords } of items) {
-        const visible = choices.every(({ name, field }) =>
+      const matches: HTMLLIElement[] = [];
+      const visibleLeaves = new Set<string>();
+      items.forEach((node, index) => {
+        const visible = fields.every(([name, field]) =>
           !field.value || (name === 'status' && field.value === 'tested'
             ? node.dataset.tested === 'true'
-            : node.dataset[name] === field.value)) && tokens.every((token) => keywords.includes(token));
+            : node.dataset[name] === field.value)) && tokens.every((token) => {
+          let cached = keywords.get(node);
+          if (cached === undefined) {
+            cached = searchableText(node);
+            keywords.set(node, cached);
+          }
+          return cached.includes(token);
+        });
         node.hidden = rows.get(node.dataset.number)!.hidden = !visible;
-        if (visible) hits++;
-      }
+        if (visible) {
+          matches.push(topicLinks[index]);
+          const { topic, scope, tested } = node.dataset;
+          const leaf = scope === 'extension' ? 'extension' : tested === 'true' ? 'tested' : 'zero';
+          visibleLeaves.add(topic + ':' + leaf);
+          visibleLeaves.add(':' + leaf);
+        }
+      });
       for (const group of groups) {
         const matches = group.querySelectorAll('[data-library-item]:not([hidden])').length;
         group.hidden = matches === 0;
         group.querySelector('[data-grade-count]')!.textContent = `${matches} 项`;
       }
+      const hits = matches.length;
       count.textContent = `${hits} / ${items.length} 项`;
       sheetCount.textContent = String(hits);
       empty.hidden = hits > 0;
       printButton.disabled = hits === 0;
+      syncTopicMap(matches, visibleLeaves);
     }
 
     function setMode(next: string) {
@@ -167,7 +230,7 @@ const heading = `${entries.length} ${poetry ? '首' : '篇'}${genre}`;
 
     function commit() {
       updateQuery({
-        ...Object.fromEntries(choices.map(({ name, field }) => [prefix + name, field.value])),
+        ...Object.fromEntries(fields.map(([name, field]) => [prefix + name, field.value])),
         [prefix + 'q']: search.value.trim(),
         [prefix + 'mode']: mode,
       });
@@ -175,8 +238,20 @@ const heading = `${entries.length} ${poetry ? '首' : '篇'}${genre}`;
     }
 
     function clearFilters() {
-      choices.forEach(({ field }) => setChoice(field, ''));
+      fields.forEach(([, field]) => setChoice(field, ''));
       search.value = '';
+    }
+
+    for (const button of topicNodes) {
+      button.addEventListener('click', () => {
+        const { topicNode, topicScope, topicStatus } = button.dataset;
+        const active = choices.topic.value === topicNode && choices.scope.value === (topicScope ?? '') &&
+          choices.status.value === (topicStatus ?? '');
+        setChoice(choices.topic, active ? '' : topicNode ?? '');
+        setChoice(choices.scope, active ? '' : topicScope ?? '');
+        setChoice(choices.status, active ? '' : topicStatus ?? '');
+        commit();
+      });
     }
 
     bindRecall(root);
@@ -196,7 +271,7 @@ const heading = `${entries.length} ${poetry ? '首' : '篇'}${genre}`;
 
     syncQuery(() => {
       const query = new URLSearchParams(location.search);
-      choices.forEach(({ name, field }) => setChoice(field, query.get(prefix + name) ?? ''));
+      fields.forEach(([name, field]) => setChoice(field, query.get(prefix + name) ?? ''));
       search.value = query.get(prefix + 'q') ?? '';
       const next = query.get(prefix + 'mode');
       setMode(next === 'quiz' || next === 'read' ? next : '');

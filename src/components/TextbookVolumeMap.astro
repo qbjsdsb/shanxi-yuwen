@@ -1,0 +1,119 @@
+---
+import { noteHref, unitClassics } from '../data/classics-notes';
+import { questionHref, questionLabel } from '../data/exam-research';
+import { activityUnits, chapterArchitecture, chapterLessons } from '../data/textbook-architecture';
+import { dossiers } from '../data/textbook-dossiers';
+import type volumes from '../data/textbook-studies.json';
+import TextbookMapDiagram from './TextbookMapDiagram.astro';
+
+interface Props {
+  volume: (typeof volumes)[number];
+  standalone?: boolean;
+}
+const { volume: { id, title, units }, standalone = false } = Astro.props;
+const branches = [
+  ['guide', '教读授法'], ['independent', '自读 * 验证'], ['write', '写作与实践'], ['exam', '山西真题'],
+] as const;
+const nodes = [];
+const edges = [];
+const unitInfo = units.map((unit) => ({
+  ...unit,
+  ...chapterArchitecture(id, unit.number),
+  classics: unitClassics(id, unit.number),
+  lessons: chapterLessons(id, unit.number),
+  study: dossiers[id].units[unit.number - 1],
+}));
+for (const { number, skill, lessons } of unitInfo) {
+  const x = 68 + (number - 1) * 124;
+  const main = 'u' + number;
+  const inquiry = activityUnits.has(`${id}-${number}`);
+  const selfRead = lessons.some(({ roles }) => roles.some(({ starred }) => starred));
+  nodes.push({ id: main, title: skill, sub: main.toUpperCase(), x, y: 48, width: 96, unit: `${id}-${number}` });
+  for (const [index, [key, title]] of branches.entries()) {
+    const y = 110 + index * 44;
+    const label = key === 'guide' && inquiry ? '活动·探究' : key === 'independent' && !selfRead ? '独立验证' : title;
+    nodes.push({ id: key + number, title: label, x: x + 9, y, width: 96, depth: 1, parent: main, kind: 'branch', unit: `${id}-${number}` });
+    edges.push({ from: main, to: key + number, path: `M${x - 47} 73 V${y - 8} Q${x - 47} ${y} ${x - 39} ${y}` });
+  }
+  if (number < units.length) {
+    nodes.push({
+      id: 'bridge' + number, title: '→', label: `U${number} 到 U${number + 1} 的衔接`,
+      kind: 'bridge', x: x + 62, y: 48, width: 26,
+    });
+    edges.push({ from: main, to: 'u' + (number + 1), path: `M${x + 48} 48 H${x + 76}`, kind: 'chain' });
+  }
+  edges.push({ from: main, to: 'end', kind: 'extension', path: `M${x} 263 Q${x} 274 380 288` });
+}
+nodes.push({ id: 'end', title: '整本书与课外诵读', x: 380, y: 310, width: 206, kind: 'end' });
+const chapterHref = (number: number) => standalone ? `#unit-${number}` : `#reorg-${id}-${number}`;
+---
+<details class="textbook-disclosure volume-map no-print" id={`volume-map-${id}`} open={standalone}>
+  <summary><span class="map-expand-label">展开本册导图</span><span class="map-collapse-label">收起本册导图</span></summary>
+  <div class="textbook-mind-map" data-chapter-map>
+    <header class="mind-map-heading">
+      <h3>{title}六章导图</h3>
+      <button class="btn btn--sm" type="button" data-map-fullscreen aria-pressed="false">全屏演示</button>
+    </header>
+    <div class="mind-map-view chapter-map-view">
+      <TextbookMapDiagram id={`chapter-${id}`} title={title + '六章能力链'} height={338} {nodes} {edges} selected="u1" />
+      <div class="mind-map-detail" aria-live="polite">
+        {unitInfo.map(({ number, title, lessons, study, year, question, classics }) => (
+          <section data-chapter-detail={`u${number}`} hidden={number !== 1}>
+            <h3>U{number} · {title}</h3>
+            <p data-chapter-branch="guide" hidden>{lessons.filter(({ roles }) => roles.some(({ starred }) => !starred)).map(({ title }) => title).join('、')}</p>
+            <p data-chapter-branch="independent" hidden>{study.assessment[1]}</p>
+            <p data-chapter-branch="write" hidden>{study.writing[0]} · {study.writing[1]}</p>
+            <p data-chapter-branch="exam" hidden><a href={questionHref(year, question)}>{year} 年 {questionLabel(question)} · 山西真题 →</a></p>
+            <a class="text-link" href={chapterHref(number)}>展开本章精读 ↓</a>
+            {classics.length > 0 && (
+              <ul class="reference-links" data-quick-view-group data-quick-view-unit={standalone ? number : undefined}>
+                {classics.map((entry) => <li><a href={noteHref(entry.number)} data-quick-view={entry.number}>速览{entry.title.startsWith('《') ? entry.title : `《${entry.title}》`}</a></li>)}
+              </ul>
+            )}
+          </section>
+        ))}
+        {unitInfo.slice(0, -1).map(({ number, chapterBridge }) => (
+          <section data-chapter-detail={`bridge${number}`} hidden>
+            <h3>U{number} → U{number + 1}</h3>
+            <p>{chapterBridge}</p>
+            <a class="text-link" href={chapterHref(number + 1)}>展开 U{number + 1} 精读 ↓</a>
+          </section>
+        ))}
+        <section data-chapter-detail="end" hidden>
+          <h3>整本书与课外诵读</h3>
+          <ul class="reference-links">
+            <li><a href={standalone ? '#books' : `#books-${id}`}>整本书阅读 ↓</a></li>
+            <li><a href={`#volume-recitation-${id}`}>课外古诗词诵读 ↓</a></li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </div>
+</details>
+
+<script>
+  import { bindPresentation, selectMapNode } from '../scripts/textbook-map';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-chapter-map]')) {
+    bindPresentation(root);
+    function select(button: HTMLButtonElement) {
+      const id = button.dataset.mapNode!;
+      const unit = button.dataset.mapParent ?? (id.startsWith('bridge') ? 'u' + id.slice(6) : id);
+      const branch = button.dataset.mapParent ? id.replace(/\d+$/, '') : '';
+      selectMapNode(button, unit);
+      for (const detail of root.querySelectorAll<HTMLElement>('[data-chapter-detail]')) {
+        detail.hidden = detail.dataset.chapterDetail !== (button.dataset.mapParent ?? id);
+        if (!detail.hidden) {
+          for (const part of detail.querySelectorAll<HTMLElement>('[data-chapter-branch]')) {
+            part.hidden = part.dataset.chapterBranch !== branch;
+          }
+        }
+      }
+    }
+    root.addEventListener('click', (event) => {
+      const node = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-map-node]') : null;
+      if (node) select(node);
+    });
+    select(root.querySelector<HTMLButtonElement>('[data-map-node="u1"]')!);
+  }
+</script>
